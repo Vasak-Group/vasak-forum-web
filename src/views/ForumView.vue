@@ -48,9 +48,9 @@ onMounted(() => {
   <div class="space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Comunidad</p>
-        <h1 class="mt-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">Foro VasakOS</h1>
-        <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
+        <p class="text-xs font-semibold uppercase tracking-widest text-primary">Comunidad</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-tx sm:text-3xl">Foro VasakOS</h1>
+        <p class="mt-1 max-w-2xl text-sm text-tx-muted">
           Comparte conocimiento, resuelve dudas y colabora con la comunidad.
         </p>
       </div>
@@ -64,26 +64,26 @@ onMounted(() => {
 
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section class="card overflow-hidden">
-        <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Foros</h2>
-          <span class="text-xs text-gray-500 dark:text-gray-400">{{ totalThreads }} hilos · {{ totalPosts }} mensajes</span>
+        <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+          <h2 class="text-sm font-semibold text-tx">Foros</h2>
+          <span class="text-xs text-tx-muted">{{ totalThreads }} hilos · {{ totalPosts }} mensajes</span>
         </div>
 
-        <div v-if="loading" class="divide-y divide-gray-200 dark:divide-gray-700/70">
+        <div v-if="loading" class="divide-y divide-line">
           <div v-for="i in 5" :key="i" class="flex items-center gap-4 px-4 py-4">
-            <div class="h-11 w-11 shrink-0 animate-pulse rounded-lg bg-gray-200 dark:bg-gray-700"></div>
+            <div class="h-11 w-11 shrink-0 animate-pulse rounded-lg bg-veil-strong"></div>
             <div class="flex-1 space-y-2">
-              <div class="h-4 w-1/3 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-              <div class="h-3 w-2/3 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+              <div class="h-4 w-1/3 animate-pulse rounded bg-veil-strong"></div>
+              <div class="h-3 w-2/3 animate-pulse rounded bg-veil-strong"></div>
             </div>
           </div>
         </div>
 
-        <ul v-else class="divide-y divide-gray-200 dark:divide-gray-700/70">
+        <ul v-else class="divide-y divide-line">
           <li v-for="category in categories" :key="category.id">
             <RouterLink
               :to="{ name: 'category', params: { categorySlug: category.slug } }"
-              class="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 px-4 py-4 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/40 md:grid-cols-[auto_minmax(0,1fr)_6rem_13rem]"
+              class="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 px-4 py-4 transition-colors hover:bg-veil md:grid-cols-[auto_minmax(0,1fr)_6rem_13rem]"
             >
               <span
                 class="grid h-11 w-11 shrink-0 place-items-center rounded-lg"
@@ -93,27 +93,27 @@ onMounted(() => {
               </span>
 
               <span class="min-w-0">
-                <span class="block truncate text-[15px] font-semibold text-gray-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300">
+                <span class="block truncate text-[15px] font-semibold text-tx transition-colors group-hover:text-primary">
                   {{ category.name }}
                 </span>
-                <span v-if="category.description" class="mt-0.5 line-clamp-1 block text-sm text-gray-500 dark:text-gray-400">
+                <span v-if="category.description" class="mt-0.5 line-clamp-1 block text-sm text-tx-muted">
                   {{ category.description }}
                 </span>
               </span>
 
-              <span class="hidden gap-4 text-xs text-gray-500 dark:text-gray-400 md:flex">
+              <span class="hidden gap-4 text-xs text-tx-muted md:flex">
                 <span>
-                  <span class="block text-sm font-semibold leading-tight text-gray-900 dark:text-white">{{ category.thread_count }}</span>
+                  <span class="block text-sm font-semibold leading-tight text-tx">{{ category.thread_count }}</span>
                   hilos
                 </span>
                 <span>
-                  <span class="block text-sm font-semibold leading-tight text-gray-900 dark:text-white">{{ category.post_count }}</span>
+                  <span class="block text-sm font-semibold leading-tight text-tx">{{ category.post_count }}</span>
                   mensajes
                 </span>
               </span>
 
-              <span class="hidden min-w-0 text-xs text-gray-500 dark:text-gray-400 md:block">
-                <span v-if="category.last_thread" class="block truncate font-medium text-gray-900 dark:text-white">
+              <span class="hidden min-w-0 text-xs text-tx-muted md:block">
+                <span v-if="category.last_thread" class="block truncate font-medium text-tx">
                   {{ category.last_thread.title }}
                 </span>
                 <span v-if="category.last_thread" class="mt-0.5 block">
@@ -122,7 +122,7 @@ onMounted(() => {
                 <span v-else>Sin mensajes</span>
               </span>
 
-              <span class="col-span-2 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 md:hidden">
+              <span class="col-span-2 flex items-center gap-2 text-xs text-tx-muted md:hidden">
                 <span>{{ category.thread_count }} hilos</span>
                 <span aria-hidden="true">·</span>
                 <span>{{ category.post_count }} mensajes</span>
@@ -135,52 +135,52 @@ onMounted(() => {
         </ul>
 
         <div v-if="!loading && categories.length === 0" class="px-4 py-12 text-center">
-          <h3 class="text-sm font-medium text-gray-900 dark:text-white">No hay categorías</h3>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">No hay categorías disponibles en este momento.</p>
+          <h3 class="text-sm font-medium text-tx">No hay categorías</h3>
+          <p class="mt-1 text-sm text-tx-muted">No hay categorías disponibles en este momento.</p>
         </div>
       </section>
 
       <aside class="space-y-6">
         <section class="card overflow-hidden">
-          <div class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
-            <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Últimos mensajes</h2>
+          <div class="border-b border-line px-4 py-3">
+            <h2 class="text-sm font-semibold text-tx">Últimos mensajes</h2>
           </div>
-          <ul class="divide-y divide-gray-200 dark:divide-gray-700/70">
+          <ul class="divide-y divide-line">
             <li v-for="thread in latestThreads" :key="thread.id">
               <RouterLink
                 :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug } }"
-                class="block px-4 py-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/40"
+                class="block px-4 py-3 transition-colors hover:bg-veil"
               >
-                <span class="line-clamp-2 block text-sm font-medium text-gray-900 dark:text-white">{{ thread.title }}</span>
-                <span class="mt-1 block text-xs text-gray-500 dark:text-gray-400">
+                <span class="line-clamp-2 block text-sm font-medium text-tx">{{ thread.title }}</span>
+                <span class="mt-1 block text-xs text-tx-muted">
                   {{ thread.author_username }} · {{ formatRelativeTime(thread.last_activity_at) }}
                 </span>
               </RouterLink>
             </li>
-            <li v-if="!loading && latestThreads.length === 0" class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+            <li v-if="!loading && latestThreads.length === 0" class="px-4 py-8 text-center text-sm text-tx-muted">
               Todavía no hay mensajes.
             </li>
           </ul>
         </section>
 
         <section class="card p-4">
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Estadísticas</h2>
+          <h2 class="text-sm font-semibold text-tx">Estadísticas</h2>
           <dl class="mt-3 grid grid-cols-2 gap-3 text-center">
-            <div class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/60">
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Hilos</dt>
-              <dd class="text-lg font-semibold text-gray-900 dark:text-white">{{ totalThreads }}</dd>
+            <div class="rounded-lg bg-veil px-3 py-2">
+              <dt class="text-xs text-tx-muted">Hilos</dt>
+              <dd class="text-lg font-semibold text-tx">{{ totalThreads }}</dd>
             </div>
-            <div class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/60">
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Mensajes</dt>
-              <dd class="text-lg font-semibold text-gray-900 dark:text-white">{{ totalPosts }}</dd>
+            <div class="rounded-lg bg-veil px-3 py-2">
+              <dt class="text-xs text-tx-muted">Mensajes</dt>
+              <dd class="text-lg font-semibold text-tx">{{ totalPosts }}</dd>
             </div>
-            <div class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/60">
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Foros</dt>
-              <dd class="text-lg font-semibold text-gray-900 dark:text-white">{{ categories.length }}</dd>
+            <div class="rounded-lg bg-veil px-3 py-2">
+              <dt class="text-xs text-tx-muted">Foros</dt>
+              <dd class="text-lg font-semibold text-tx">{{ categories.length }}</dd>
             </div>
-            <div class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/60">
-              <dt class="text-xs text-gray-500 dark:text-gray-400">Mi cuenta</dt>
-              <dd class="truncate text-sm font-semibold text-gray-900 dark:text-white">
+            <div class="rounded-lg bg-veil px-3 py-2">
+              <dt class="text-xs text-tx-muted">Mi cuenta</dt>
+              <dd class="truncate text-sm font-semibold text-tx">
                 {{ authStore.user?.username ?? 'Invitado' }}
               </dd>
             </div>

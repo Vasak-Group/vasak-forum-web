@@ -52,12 +52,12 @@ const handleSubmit = async (e: Event) => {
 <template>
   <div class="mx-auto max-w-3xl space-y-6">
     <header>
-      <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Crear nuevo hilo</h1>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Compartí tu conocimiento o hacé una pregunta a la comunidad.</p>
+      <h1 class="text-2xl font-bold tracking-tight text-tx">Crear nuevo hilo</h1>
+      <p class="mt-1 text-sm text-tx-muted">Compartí tu conocimiento o hacé una pregunta a la comunidad.</p>
     </header>
 
     <form class="card space-y-5 p-6" @submit="handleSubmit">
-      <div v-if="error" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300">
+      <div v-if="error" class="rounded-lg border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">
         {{ error }}
       </div>
 
@@ -72,20 +72,20 @@ const handleSubmit = async (e: Event) => {
       <div>
         <label for="title" class="label">Título</label>
         <input id="title" v-model="title" type="text" required maxlength="200" class="input" placeholder="Un título descriptivo" />
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Máximo 200 caracteres. Cuanto más específico, mejores respuestas.</p>
+        <p class="mt-1 text-xs text-tx-muted">Máximo 200 caracteres. Cuanto más específico, mejores respuestas.</p>
       </div>
 
       <div>
         <label for="content" class="label">Contenido</label>
         <textarea id="content" v-model="content" required rows="10" class="input resize-y font-mono text-sm" placeholder="Contá tu pregunta o tema con detalle. Se acepta Markdown."></textarea>
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <p class="mt-1 text-xs text-tx-muted">
           Podés usar
-          <a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">Markdown</a>
+          <a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer" class="font-medium text-primary hover:underline">Markdown</a>
           para formatear el texto.
         </p>
       </div>
 
-      <div class="flex justify-end gap-3 border-t border-gray-200 pt-4 dark:border-gray-700">
+      <div class="flex justify-end gap-3 border-t border-line pt-4">
         <RouterLink to="/forum" class="btn-secondary">Cancelar</RouterLink>
         <button type="submit" :disabled="submitting" class="btn-primary">{{ submitting ? 'Publicando...' : 'Publicar hilo' }}</button>
       </div>

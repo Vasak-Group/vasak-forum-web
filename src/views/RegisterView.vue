@@ -45,15 +45,15 @@ const handleSubmit = async (e: Event) => {
   <div class="mx-auto max-w-md py-6">
     <div class="card p-6 sm:p-8">
       <div class="text-center">
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Crear tu cuenta</h1>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <h1 class="text-2xl font-bold tracking-tight text-tx">Crear tu cuenta</h1>
+        <p class="mt-1 text-sm text-tx-muted">
           ¿Ya tenés cuenta?
-          <RouterLink to="/login" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">Iniciá sesión</RouterLink>
+          <RouterLink to="/login" class="font-medium text-primary hover:underline">Iniciá sesión</RouterLink>
         </p>
       </div>
 
       <form class="mt-6 space-y-4" @submit="handleSubmit">
-        <div v-if="error || authStore.error" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300">
+        <div v-if="error || authStore.error" class="rounded-lg border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-danger">
           {{ error || authStore.error }}
         </div>
 
@@ -68,7 +68,7 @@ const handleSubmit = async (e: Event) => {
         </div>
 
         <div>
-          <label for="display_name" class="label">Nombre para mostrar <span class="text-gray-400">(opcional)</span></label>
+          <label for="display_name" class="label">Nombre para mostrar <span class="text-tx-muted">(opcional)</span></label>
           <input id="display_name" v-model="displayName" name="display_name" type="text" autocomplete="name" class="input" placeholder="Cómo te van a ver" />
         </div>
 

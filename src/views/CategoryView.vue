@@ -85,16 +85,16 @@ const getVisiblePages = computed(() => {
 
 <template>
   <div class="space-y-6">
-    <nav class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400" aria-label="Ruta de navegación">
-      <RouterLink to="/forum" class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Foro</RouterLink>
+    <nav class="flex items-center gap-1.5 text-xs text-tx-muted" aria-label="Ruta de navegación">
+      <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
       <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
-      <span class="text-gray-900 dark:text-gray-200">{{ category?.name ?? 'Categoría' }}</span>
+      <span class="text-tx">{{ category?.name ?? 'Categoría' }}</span>
     </nav>
 
     <section class="card overflow-hidden">
-      <div class="flex flex-wrap items-center gap-4 border-b border-gray-200 px-5 py-4 dark:border-gray-700">
+      <div class="flex flex-wrap items-center gap-4 border-b border-line px-5 py-4">
         <span
           class="grid h-12 w-12 shrink-0 place-items-center rounded-xl"
           :style="{ backgroundColor: tint(category?.color ?? null), color: category?.color ?? '#4F46E5' }"
@@ -102,8 +102,8 @@ const getVisiblePages = computed(() => {
           <ForumIcon :name="category?.icon" />
         </span>
         <div class="min-w-0 flex-1">
-          <h1 class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">{{ category?.name ?? 'Categoría' }}</h1>
-          <p v-if="category?.description" class="mt-0.5 line-clamp-1 text-sm text-gray-500 dark:text-gray-400">
+          <h1 class="text-xl font-bold tracking-tight text-tx">{{ category?.name ?? 'Categoría' }}</h1>
+          <p v-if="category?.description" class="mt-0.5 line-clamp-1 text-sm text-tx-muted">
             {{ category.description }}
           </p>
         </div>
@@ -115,14 +115,14 @@ const getVisiblePages = computed(() => {
         </RouterLink>
       </div>
 
-      <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-2.5 dark:border-gray-700">
-        <p class="text-xs text-gray-500 dark:text-gray-400">{{ pagination.total }} hilos</p>
-        <label class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+      <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-2.5">
+        <p class="text-xs text-tx-muted">{{ pagination.total }} hilos</p>
+        <label class="flex items-center gap-2 text-xs text-tx-muted">
           Ordenar
           <select
             id="sort"
             v-model="sort"
-            class="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+            class="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-tx focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25"
             @change="handleSortChange(sort)"
           >
             <option value="newest">Mas recientes</option>
@@ -133,56 +133,56 @@ const getVisiblePages = computed(() => {
         </label>
       </div>
 
-      <div v-if="loading" class="divide-y divide-gray-200 dark:divide-gray-700/70">
+      <div v-if="loading" class="divide-y divide-line">
         <div v-for="i in 5" :key="i" class="flex items-center gap-4 px-5 py-4">
-          <div class="h-9 w-9 shrink-0 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
+          <div class="h-9 w-9 shrink-0 animate-pulse rounded-full bg-veil-strong"></div>
           <div class="flex-1 space-y-2">
-            <div class="h-4 w-2/3 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-            <div class="h-3 w-1/3 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+            <div class="h-4 w-2/3 animate-pulse rounded bg-veil-strong"></div>
+            <div class="h-3 w-1/3 animate-pulse rounded bg-veil-strong"></div>
           </div>
         </div>
       </div>
 
       <div v-else>
-        <ul class="divide-y divide-gray-200 dark:divide-gray-700/70">
+        <ul class="divide-y divide-line">
           <li v-for="thread in threads" :key="thread.id">
             <RouterLink
               :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug } }"
-              class="group grid gap-3 px-5 py-4 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/40 md:grid-cols-[minmax(0,1fr)_6rem_13rem] md:items-center"
+              class="group grid gap-3 px-5 py-4 transition-colors hover:bg-veil md:grid-cols-[minmax(0,1fr)_6rem_13rem] md:items-center"
             >
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="truncate text-[15px] font-semibold text-gray-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300">
+                  <span class="truncate text-[15px] font-semibold text-tx transition-colors group-hover:text-primary">
                     {{ thread.title }}
                   </span>
                   <span v-if="thread.is_pinned" class="badge badge-warning">Fijado</span>
                   <span v-if="thread.is_locked" class="badge badge-danger">Cerrado</span>
                 </div>
-                <p class="mt-0.5 line-clamp-1 text-sm text-gray-500 dark:text-gray-400">{{ thread.content }}</p>
-                <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                  <span class="grid h-5 w-5 place-items-center rounded-full bg-indigo-100 text-[10px] font-medium text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300">
+                <p class="mt-0.5 line-clamp-1 text-sm text-tx-muted">{{ thread.content }}</p>
+                <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-tx-muted">
+                  <span class="grid h-5 w-5 place-items-center rounded-full bg-primary-soft text-[10px] font-medium text-primary">
                     {{ thread.author_username.charAt(0).toUpperCase() }}
                   </span>
-                  <span class="font-medium text-gray-700 dark:text-gray-300">{{ thread.author_username }}</span>
+                  <span class="font-medium text-tx">{{ thread.author_username }}</span>
                   <span aria-hidden="true">·</span>
                   <span>{{ formatDate(thread.created_at) }}</span>
                   <span class="md:hidden">{{ thread.reply_count }} respuestas · {{ thread.view_count }} vistas</span>
                 </div>
               </div>
 
-              <div class="hidden gap-4 text-xs text-gray-500 dark:text-gray-400 md:flex">
+              <div class="hidden gap-4 text-xs text-tx-muted md:flex">
                 <span>
-                  <span class="block text-sm font-semibold leading-tight text-gray-900 dark:text-white">{{ thread.reply_count }}</span>
+                  <span class="block text-sm font-semibold leading-tight text-tx">{{ thread.reply_count }}</span>
                   respuestas
                 </span>
                 <span>
-                  <span class="block text-sm font-semibold leading-tight text-gray-900 dark:text-white">{{ thread.view_count }}</span>
+                  <span class="block text-sm font-semibold leading-tight text-tx">{{ thread.view_count }}</span>
                   vistas
                 </span>
               </div>
 
-              <div class="hidden min-w-0 text-xs text-gray-500 dark:text-gray-400 md:block">
-                <span class="block font-medium text-gray-900 dark:text-white">{{ thread.author_username }}</span>
+              <div class="hidden min-w-0 text-xs text-tx-muted md:block">
+                <span class="block font-medium text-tx">{{ thread.author_username }}</span>
                 <span class="mt-0.5 block">{{ formatRelativeTime(thread.last_activity_at) }}</span>
               </div>
             </RouterLink>
@@ -190,24 +190,22 @@ const getVisiblePages = computed(() => {
         </ul>
 
         <div v-if="!loading && threads.length === 0" class="px-5 py-12 text-center">
-          <h3 class="text-sm font-medium text-gray-900 dark:text-white">No hay hilos</h3>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">No hay hilos en esta categoría aún.</p>
+          <h3 class="text-sm font-medium text-tx">No hay hilos</h3>
+          <p class="mt-1 text-sm text-tx-muted">No hay hilos en esta categoría aún.</p>
           <RouterLink v-if="authStore.isAuthenticated" :to="{ name: 'create-thread', query: { category: category?.slug } }" class="btn-primary mt-4 gap-2">
             Crear el primer hilo
           </RouterLink>
         </div>
       </div>
 
-      <div v-if="pagination.total_pages > 1" class="flex items-center justify-center gap-2 border-t border-gray-200 px-5 py-3 dark:border-gray-700">
+      <div v-if="pagination.total_pages > 1" class="flex items-center justify-center gap-2 border-t border-line px-5 py-3">
         <button class="btn-secondary" :disabled="pagination.page === 1" @click="handlePageChange(pagination.page - 1)">Anterior</button>
         <div class="flex gap-1">
           <button
             v-for="page in getVisiblePages"
             :key="page"
             class="h-9 min-w-9 rounded-lg border px-3 text-sm font-medium transition-colors"
-            :class="page === pagination.page
-              ? 'border-indigo-600 bg-indigo-600 text-white'
-              : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'"
+            :class="page === pagination.page ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-tx hover:bg-veil'"
             @click="handlePageChange(page)"
           >
             {{ page }}
