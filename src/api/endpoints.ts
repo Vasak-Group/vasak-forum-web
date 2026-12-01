@@ -17,6 +17,8 @@ import type {
   UpdateProfileRequest,
   ChangePasswordRequest,
   ThreadListParams,
+  SearchThreadsParams,
+  SearchResult,
 } from '@/types'
 
 // Auth endpoints
@@ -98,4 +100,10 @@ export const postApi = {
 
   delete: (id: string) =>
     api.delete(`/posts/${id}`),
+}
+
+// Search endpoints
+export const searchApi = {
+  search: (params: SearchThreadsParams) =>
+    api.get<SearchResult>('/search', { params }),
 }

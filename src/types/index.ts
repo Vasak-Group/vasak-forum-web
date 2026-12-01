@@ -58,6 +58,20 @@ export interface ThreadListParams {
   sort?: string
 }
 
+export interface SearchThreadsParams {
+  q: string
+  category_id?: string
+  author_id?: string
+  page?: number
+  per_page?: number
+}
+
+export interface SearchResult {
+  threads: PaginatedResponse<ThreadWithDetails>
+  users: User[]
+  categories: Category[]
+}
+
 export interface ThreadSummary {
   id: string
   title: string
