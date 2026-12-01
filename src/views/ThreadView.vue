@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-import { RouterLink } from 'vue-router'
-import { useRoute, useRouter } from 'vue-router'
-import { threadApi, postApi, threadApi as threadApi2 } from '@/api/endpoints'
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { postApi, threadApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate } from '@/utils/date'
 import { renderMarkdown } from '@/utils/markdown'
-import type { ThreadWithDetails, PostWithAuthor } from '@/types'
+import type { PostWithAuthor, ThreadWithDetails } from '@/types'
 
 const route = useRoute()
 const router = useRouter()
@@ -23,230 +22,324 @@ const categorySlug = computed(() => route.params.categorySlug as string)
 const threadSlug = computed(() => route.params.threadSlug as string)
 
 const loadThread = async () => {
-  try { const response = await threadApi.getBySlug(categorySlug.value, threadSlug.value); thread.value = response.data } catch (err: any) { console.error('Error loading thread:', err); router.push({ name: 'forum' }) }
+  try {
+    const response = await threadApi.getBySlug(categorySlug.value, threadSlug.value)
+    thread.value = response.data
+  } catch (err) {
+    console.error('Error loading thread:', err)
+    router.push({ name: 'forum' })
+  }
 }
 
-const loadPosts = async () => { if (!thread.value) return; loading.value = true; try { const response = await postApi.list(thread.value.id, { page: pagination.value.page, per_page: pagination.value.per_page }); posts.value = response.data.data; pagination.value.total = response.data.total; pagination.value.total_pages = response.data.total_pages } catch (err: any) { console.error('Error loading posts:', err) } finally { loading.value = false } }
+const loadPosts = async () => {
+  if (!thread.value) return
+  loading.value = true
+  try {
+    const response = await postApi.list(thread.value.id, {
+      page: pagination.value.page,
+      per_page: pagination.value.per_page,
+    })
+    posts.value = response.data.data
+    pagination.value.total = response.data.total
+    pagination.value.total_pages = response.data.total_pages
+  } catch (err) {
+    console.error('Error loading posts:', err)
+  } finally {
+    loading.value = false
+  }
+}
 
-const handleSubmitPost = async () => { if (!newPostContent.value.trim() || !thread.value) return; posting.value = true; try { await postApi.create(thread.value.id, { content: newPostContent.value }); newPostContent.value = ''; await loadPosts() } catch (err: any) { console.error('Error creating post:', err) } finally { posting.value = false } }
+const handleSubmitPost = async () => {
+  if (!newPostContent.value.trim() || !thread.value) return
+  posting.value = true
+  try {
+    await postApi.create(thread.value.id, { content: newPostContent.value })
+    newPostContent.value = ''
+    await loadPosts()
+  } catch (err) {
+    console.error('Error creating post:', err)
+  } finally {
+    posting.value = false
+  }
+}
 
-const handleMarkSolution = async (postId: string) => { try { await postApi.markSolution(postId); await loadPosts() } catch (err: any) { console.error('Error marking solution:', err) } }
-const handleUnmarkSolution = async (postId: string) => { try { await postApi.unmarkSolution(postId); await loadPosts() } catch (err: any) { console.error('Error unmarking solution:', err) } }
-const handleDeletePost = async (postId: string) => { if (!confirm('Estas seguro de que quieres eliminar esta respuesta?')) return; try { await postApi.delete(postId); await loadPosts() } catch (err: any) { console.error('Error deleting post:', err) } }
-const handleDeleteThread = async () => { if (!confirm('Estas seguro de que quieres eliminar este hilo?')) return; if (!thread.value) return; try { await threadApi2.delete(thread.value.id); router.push({ name: 'category', params: { categorySlug: thread.value?.category_slug } }) } catch (err: any) { console.error('Error deleting thread:', err) } }
-const handleLockThread = async () => { if (!thread.value) return; try { await threadApi2.update(thread.value.id, { is_locked: !thread.value.is_locked }); thread.value = { ...thread.value, is_locked: !thread.value.is_locked } } catch (err: any) { console.error('Error locking thread:', err) } }
-const handlePinThread = async () => { if (!thread.value) return; try { await threadApi2.update(thread.value.id, { is_pinned: !thread.value.is_pinned }); thread.value = { ...thread.value, is_pinned: !thread.value.is_pinned } } catch (err: any) { console.error('Error pinning thread:', err) } }
+const handleMarkSolution = async (postId: string) => {
+  try {
+    await postApi.markSolution(postId)
+    await loadPosts()
+  } catch (err) {
+    console.error('Error marking solution:', err)
+  }
+}
+const handleUnmarkSolution = async (postId: string) => {
+  try {
+    await postApi.unmarkSolution(postId)
+    await loadPosts()
+  } catch (err) {
+    console.error('Error unmarking solution:', err)
+  }
+}
+const handleDeletePost = async (postId: string) => {
+  if (!confirm('Estas seguro de que quieres eliminar esta respuesta?')) return
+  try {
+    await postApi.delete(postId)
+    await loadPosts()
+  } catch (err) {
+    console.error('Error deleting post:', err)
+  }
+}
+const handleDeleteThread = async () => {
+  if (!confirm('Estas seguro de que quieres eliminar este hilo?')) return
+  if (!thread.value) return
+  try {
+    await threadApi.delete(thread.value.id)
+    router.push({ name: 'category', params: { categorySlug: thread.value.category_slug } })
+  } catch (err) {
+    console.error('Error deleting thread:', err)
+  }
+}
+const handleLockThread = async () => {
+  if (!thread.value) return
+  try {
+    await threadApi.update(thread.value.id, { is_locked: !thread.value.is_locked })
+    thread.value = { ...thread.value, is_locked: !thread.value.is_locked }
+  } catch (err) {
+    console.error('Error locking thread:', err)
+  }
+}
+const handlePinThread = async () => {
+  if (!thread.value) return
+  try {
+    await threadApi.update(thread.value.id, { is_pinned: !thread.value.is_pinned })
+    thread.value = { ...thread.value, is_pinned: !thread.value.is_pinned }
+  } catch (err) {
+    console.error('Error pinning thread:', err)
+  }
+}
 
-const canModerate = computed(() => authStore.isModerator || (thread.value && thread.value.author_id === authStore.user?.id))
 const canPost = computed(() => authStore.isAuthenticated && thread.value && !thread.value.is_locked)
+
+const loadPage = (page: number) => {
+  pagination.value.page = page
+  loadPosts()
+}
+
+const getVisiblePages = computed(() => {
+  const pages = []
+  const total = pagination.value.total_pages
+  const current = pagination.value.page
+  let start = Math.max(1, current - 2)
+  let end = Math.min(total, current + 2)
+  if (end - start < 4) {
+    if (start === 1) end = Math.min(5, total)
+    if (end === total) start = Math.max(1, total - 4)
+  }
+  for (let i = start; i <= end; i++) pages.push(i)
+  return pages
+})
 
 onMounted(async () => {
   await loadThread()
   await loadPosts()
 })
-
-const getVisiblePages = computed(() => { const pages = []; const total = pagination.value.total_pages; const current = pagination.value.page; let start = Math.max(1, current - 2); let end = Math.min(total, current + 2); if (end - start < 4) { if (start === 1) end = Math.min(5, total); if (end === total) start = Math.max(1, total - 4) } for (let i = start; i <= end; i++) pages.push(i); return pages })
 </script>
 
 <template>
-  <div class="container">
-    <div v-if="thread" class="card thread-card">
-      <div class="thread-header">
-        <div class="thread-meta">
-          <RouterLink :to="{ name: 'category', params: { categorySlug: thread.category_slug } }" class="category-link">{{ thread.category_name }}</RouterLink>
-          <span v-if="thread.is_pinned" class="badge pinned"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 11-8.486-8.486l6.414-6.586a4 4 0 015.656 5.656l6.415-6.585a6 6 0 018.486 8.486l-6.414 6.585a4 4 0 00-5.656 5.656l6.828 6.828z"/></svg>Fijado</span>
-          <span v-if="thread.is_locked" class="badge locked"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2h2.5"/></svg>Cerrado</span>
-        </div>
-        <h1 class="thread-title">{{ thread.title }}</h1>
-        <div class="thread-author">
-          <RouterLink :to="{ name: 'profile', query: { userId: thread.author_id } }" class="author-link">
-            <img v-if="thread.author_avatar_url" :src="thread.author_avatar_url" :alt="thread.author_username" class="avatar-sm" />
-            <div v-else class="avatar-sm placeholder"><span>{{ thread.author_username.charAt(0).toUpperCase() }}</span></div>
-            <span class="author-name">{{ thread.author_username }}</span>
-            <span v-if="thread.author_display_name" class="author-display-name">({{ thread.author_display_name }})</span>
-          </RouterLink>
-          <div class="thread-meta-row">
-            <span class="meta-item">{{ formatDate(thread.created_at) }}</span>
-            <span class="meta-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.068 7-9.542 7-4.477 0-8.268-2.943-9.542 7z"/></svg><span>{{ thread.view_count }} vistas</span></span>
-            <span class="meta-item"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg><span>{{ thread.reply_count }} respuestas</span></span>
+  <div class="space-y-6">
+    <nav v-if="thread" class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400" aria-label="Ruta de navegación">
+      <RouterLink to="/forum" class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Foro</RouterLink>
+      <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
+      <RouterLink
+        :to="{ name: 'category', params: { categorySlug: thread.category_slug } }"
+        class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+      >
+        {{ thread.category_name }}
+      </RouterLink>
+      <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
+      <span class="truncate text-gray-900 dark:text-gray-200">{{ thread.title }}</span>
+    </nav>
+
+    <div v-if="thread" class="space-y-6">
+      <section class="card overflow-hidden">
+        <div class="border-b border-gray-200 px-5 py-4 dark:border-gray-700">
+          <div class="flex flex-wrap items-center gap-2">
+            <span v-if="thread.is_pinned" class="badge badge-warning">Fijado</span>
+            <span v-if="thread.is_locked" class="badge badge-danger">Cerrado</span>
+          </div>
+          <h1 class="mt-2 text-xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-2xl">{{ thread.title }}</h1>
+
+          <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-500 dark:text-gray-400">
+            <span class="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+              <img v-if="thread.author_avatar_url" :src="thread.author_avatar_url" :alt="thread.author_username" class="h-6 w-6 rounded-full object-cover" />
+              <span v-else class="grid h-6 w-6 place-items-center rounded-full bg-indigo-100 text-[10px] font-medium text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300">
+                {{ thread.author_username.charAt(0).toUpperCase() }}
+              </span>
+              <span class="font-medium">{{ thread.author_username }}</span>
+              <span v-if="thread.author_display_name" class="text-gray-400">({{ thread.author_display_name }})</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{{ formatDate(thread.created_at) }}</span>
+            <span aria-hidden="true">·</span>
+            <span>{{ thread.view_count }} vistas</span>
+            <span aria-hidden="true">·</span>
+            <span>{{ thread.reply_count }} respuestas</span>
           </div>
         </div>
-      </div>
 
-      <div class="thread-content markdown-content" v-html="renderMarkdown(thread.content)"></div>
+        <div class="markdown-content px-5 py-5" v-html="renderMarkdown(thread.content)"></div>
 
-      <div v-if="authStore.isAuthenticated" class="thread-actions">
-        <button v-if="authStore.user?.id === thread.author_id || authStore.isModerator" @click="handleLockThread" class="btn-secondary"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2h2.5"/></svg>{{ thread.is_locked ? 'Desbloquear' : 'Bloquear' }}</button>
-        <button v-if="authStore.isModerator" @click="handlePinThread" class="btn-secondary"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 11-8.486-8.486l6.414-6.586a4 4 0 015.656 5.656l6.415-6.585a6 6 0 018.486 8.486l-6.414 6.585a4 4 0 00-5.656 5.656l6.828 6.828z"/></svg>{{ thread.is_pinned ? 'Desfijar' : 'Fijar' }}</button>
-        <button v-if="authStore.isModerator || authStore.user?.id === thread.author_id" @click="handleDeleteThread" class="btn-danger"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>Eliminar hilo</button>
-      </div>
-    </div>
+        <div v-if="authStore.isAuthenticated" class="flex flex-wrap gap-2 border-t border-gray-200 px-5 py-3 dark:border-gray-700">
+          <button
+            v-if="authStore.user?.id === thread.author_id || authStore.isModerator"
+            class="btn-secondary"
+            @click="handleLockThread"
+          >
+            {{ thread.is_locked ? 'Desbloquear' : 'Bloquear' }}
+          </button>
+          <button v-if="authStore.isModerator" class="btn-secondary" @click="handlePinThread">
+            {{ thread.is_pinned ? 'Desfijar' : 'Fijar' }}
+          </button>
+          <button
+            v-if="authStore.isModerator || authStore.user?.id === thread.author_id"
+            class="btn-danger ml-auto"
+            @click="handleDeleteThread"
+          >
+            Eliminar hilo
+          </button>
+        </div>
+      </section>
 
-    <div class="card replies-card">
-      <div class="replies-header">
-        <h2>Respuestas ({{ pagination.total }})</h2>
-      </div>
+      <section class="card overflow-hidden">
+        <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-3 dark:border-gray-700">
+          <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Respuestas ({{ pagination.total }})</h2>
+        </div>
 
-      <div v-if="loading" class="loading">
-        <div v-for="i in 3" :key="i" class="loading-item">
-          <div class="skeleton">
-            <div class="skeleton-avatar-round"></div>
-            <div class="skeleton-content">
-              <div class="skeleton-line skeleton-line-40"></div>
-              <div class="skeleton-line skeleton-line-60"></div>
-              <div class="skeleton-line skeleton-line-30"></div>
+        <div v-if="loading" class="divide-y divide-gray-200 dark:divide-gray-700/70">
+          <div v-for="i in 3" :key="i" class="flex gap-4 px-5 py-4">
+            <div class="h-10 w-10 shrink-0 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
+            <div class="flex-1 space-y-2">
+              <div class="h-3 w-40 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+              <div class="h-3 w-2/3 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div v-else class="replies-list">
-        <div v-for="post in posts" :key="post.id" class="reply-item">
-          <div class="reply-content">
-            <div class="reply-avatar">
-              <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="avatar" />
-              <div v-else class="avatar placeholder"><span>{{ post.author_username.charAt(0).toUpperCase() }}</span></div>
+        <ol v-else class="divide-y divide-gray-200 dark:divide-gray-700/70">
+          <li
+            v-for="post in posts"
+            :id="'post-' + post.id"
+            :key="post.id"
+            class="flex gap-4 px-5 py-4 transition-colors"
+          >
+            <div class="shrink-0">
+              <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="h-10 w-10 rounded-full object-cover" />
+              <span v-else class="grid h-10 w-10 place-items-center rounded-full bg-indigo-100 text-sm font-medium text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300">
+                {{ post.author_username.charAt(0).toUpperCase() }}
+              </span>
             </div>
-            <div class="reply-body">
-              <div class="reply-header">
-                <span class="author-name">{{ post.author_username }}</span>
-                <span v-if="post.author_display_name" class="author-display-name">({{ post.author_display_name }})</span>
-                <RouterLink :to="{ name: 'thread', params: { categorySlug: thread?.category_slug, threadSlug: thread?.slug }, hash: 'post-' + post.id }" class="post-date">{{ formatDate(post.created_at) }}</RouterLink>
-                <span v-if="post.is_solution" class="badge solution"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Solucion</span>
-                <span v-if="post.author_role === 'moderator'" class="badge mod">Moderador</span>
-                <span v-else-if="post.author_role === 'admin'" class="badge admin">Admin</span>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ post.author_username }}</span>
+                <span v-if="post.author_display_name">({{ post.author_display_name }})</span>
+                <RouterLink
+                  :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug }, hash: 'post-' + post.id }"
+                  class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+                >
+                  {{ formatDate(post.created_at) }}
+                </RouterLink>
+                <span v-if="post.is_solution" class="badge badge-success">Solución</span>
+                <span v-if="post.author_role === 'moderator'" class="badge badge-primary">Moderador</span>
+                <span v-else-if="post.author_role === 'admin'" class="badge badge-danger">Admin</span>
               </div>
-              <div class="reply-text markdown-content" v-html="renderMarkdown(post.content)"></div>
-              <div class="reply-actions">
-                <button v-if="authStore.isAuthenticated && thread && (authStore.user?.id === thread?.author_id || authStore.user?.id === post.author_id || authStore.isModerator) && !post.is_solution" @click.stop="handleMarkSolution(post.id)" class="action-btn"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Marcar solucion</button>
-                <button v-if="authStore.isAuthenticated && (authStore.user?.id === thread?.author_id || authStore.isModerator) && post.is_solution" @click.stop="handleUnmarkSolution(post.id)" class="action-btn"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>Desmarcar solucion</button>
-                <button v-if="authStore.isAuthenticated && (authStore.user?.id === post.author_id || authStore.isModerator)" @click.stop="handleDeletePost(post.id)" class="action-btn danger"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>Eliminar</button>
+
+              <div class="markdown-content mt-2" v-html="renderMarkdown(post.content)"></div>
+
+              <div
+                v-if="authStore.isAuthenticated && (authStore.user?.id === thread.author_id || authStore.user?.id === post.author_id || authStore.isModerator)"
+                class="mt-2 flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400"
+              >
+                <button
+                  v-if="!post.is_solution && (authStore.user?.id === thread.author_id || authStore.isModerator)"
+                  class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+                  @click="handleMarkSolution(post.id)"
+                >
+                  Marcar solución
+                </button>
+                <button
+                  v-if="post.is_solution && (authStore.user?.id === thread.author_id || authStore.isModerator)"
+                  class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+                  @click="handleUnmarkSolution(post.id)"
+                >
+                  Desmarcar solución
+                </button>
+                <button
+                  v-if="authStore.user?.id === post.author_id || authStore.isModerator"
+                  class="text-red-600 transition-colors hover:text-red-700 dark:text-red-400"
+                  @click="handleDeletePost(post.id)"
+                >
+                  Eliminar
+                </button>
               </div>
             </div>
+          </li>
+        </ol>
+
+        <div v-if="!loading && posts.length === 0" class="px-5 py-12 text-center">
+          <h3 class="text-sm font-medium text-gray-900 dark:text-white">No hay respuestas</h3>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Sé el primero en responder a este hilo.</p>
+        </div>
+
+        <div v-if="pagination.total_pages > 1" class="flex items-center justify-center gap-2 border-t border-gray-200 px-5 py-3 dark:border-gray-700">
+          <button class="btn-secondary" :disabled="pagination.page === 1" @click="loadPage(pagination.page - 1)">Anterior</button>
+          <div class="flex gap-1">
+            <button
+              v-for="page in getVisiblePages"
+              :key="page"
+              class="h-9 min-w-9 rounded-lg border px-3 text-sm font-medium transition-colors"
+              :class="page === pagination.page
+                ? 'border-indigo-600 bg-indigo-600 text-white'
+                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'"
+              @click="loadPage(page)"
+            >
+              {{ page }}
+            </button>
           </div>
+          <button class="btn-secondary" :disabled="pagination.page >= pagination.total_pages" @click="loadPage(pagination.page + 1)">Siguiente</button>
         </div>
+      </section>
 
-        <div v-if="!loading && posts.length === 0" class="empty-state">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-          <h3>No hay respuestas</h3>
-          <p>Se el primero en responder a este hilo.</p>
-        </div>
-      </div>
-
-      <div v-if="pagination.total_pages > 1" class="pagination">
-        <button @click="pagination.page--" :disabled="pagination.page === 1" class="btn-secondary">Anterior</button>
-        <div class="page-numbers">
-          <button v-for="page in getVisiblePages" :key="page" @click="pagination.page = page" :class="['page-btn', page === pagination.page ? 'active' : '']">{{ page }}</button>
-        </div>
-        <button @click="pagination.page++" :disabled="pagination.page >= pagination.total_pages" class="btn-secondary">Siguiente</button>
-      </div>
-
-      <div v-if="canPost" class="reply-form">
-        <h3>Escribir una respuesta</h3>
-        <form @submit.prevent="handleSubmitPost">
-          <textarea v-model="newPostContent" rows="4" class="input" placeholder="Escribe tu respuesta aqui..." required></textarea>
-          <button type="submit" :disabled="posting || !newPostContent.trim()" class="btn-primary">{{ posting ? 'Publicando...' : 'Publicar respuesta' }}</button>
+      <section v-if="canPost" class="card p-5">
+        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Escribir una respuesta</h3>
+        <form class="mt-3 space-y-3" @submit.prevent="handleSubmitPost">
+          <textarea
+            v-model="newPostContent"
+            rows="4"
+            class="input resize-y font-mono text-sm"
+            placeholder="Escribe tu respuesta aquí... Se acepta Markdown."
+            aria-label="Tu respuesta"
+            required
+          ></textarea>
+          <button type="submit" :disabled="posting || !newPostContent.trim()" class="btn-primary">
+            {{ posting ? 'Publicando...' : 'Publicar respuesta' }}
+          </button>
         </form>
-      </div>
+      </section>
 
-      <div v-else-if="!canPost && !authStore.isAuthenticated" class="login-prompt">
-        <p><RouterLink to="/login">Inicia sesion</RouterLink> o <RouterLink to="/register">registrate</RouterLink> para participar en la discusion.</p>
-      </div>
+      <p v-else-if="!authStore.isAuthenticated" class="card px-5 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
+        <RouterLink to="/login" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">Inicia sesión</RouterLink>
+        o
+        <RouterLink to="/register" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">regístrate</RouterLink>
+        para participar en la discusión.
+      </p>
 
-      <div v-else-if="!canPost && thread && thread.is_locked" class="locked-notice">
-        <p>Este hilo esta cerrado. No se pueden publicar nuevas respuestas.</p>
-      </div>
+      <p v-else-if="thread.is_locked" class="card px-5 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
+        Este hilo está cerrado. No se pueden publicar nuevas respuestas.
+      </p>
     </div>
   </div>
 </template>
-
-<style scoped>
-.container { max-width: 900px; margin: 0 auto; padding: 0 16px; }
-.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; padding: 24px; }
-.thread-card { margin-bottom: 24px; }
-.thread-header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 16px; }
-.thread-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.category-link { font-size: 14px; color: var(--color-primary); text-decoration: underline; }
-.badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 500; }
-.badge.pinned { background: #fef3c7; color: #92400e; }
-.badge.locked { background: #fee2e2; color: #991b1b; }
-.badge.solution { background: #d1fae5; color: #065f46; }
-.badge.mod { background: #dbeafe; color: #1e40af; }
-.badge.admin { background: #f3e8ff; color: #6b21a8; }
-.thread-title { font-size: 1.5rem; font-weight: 700; color: var(--color-text); margin: 0; }
-.thread-author { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; font-size: 14px; color: var(--color-text-muted); }
-.author-link { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
-.avatar-sm { width: 24px; height: 24px; border-radius: 50%; }
-.avatar-sm.placeholder { background: var(--color-primary-light); display: flex; align-items: center; justify-content: center; }
-.avatar-sm.placeholder span { font-size: 12px; font-weight: 500; color: var(--color-primary); }
-.author-name { font-weight: 500; color: var(--color-text); }
-.author-display-name { color: var(--color-text-muted); }
-.thread-meta-row { display: flex; gap: 16px; margin-top: 8px; }
-.meta-item { display: flex; align-items: center; gap: 4px; }
-.meta-item svg { width: 16px; height: 16px; }
-.thread-content { margin-top: 24px; line-height: 1.7; }
-.thread-content :deep(p) { margin: 1em 0; }
-.thread-content :deep(code) { background: var(--color-bg-muted); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 13px; color: var(--color-primary); }
-.thread-content :deep(pre) { background: var(--color-bg-muted); padding: 16px; border-radius: 8px; overflow-x: auto; }
-.thread-content :deep(pre code) { background: transparent; padding: 0; color: var(--color-text); }
-.thread-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-border); }
-.btn-secondary { background: var(--color-bg-muted); color: var(--color-text); border: 1px solid var(--color-border); padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s; }
-.btn-secondary:hover { background: var(--color-border); }
-.btn-danger { background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s; }
-.btn-danger:hover { background: #fee2e2; }
-
-.replies-card { border-radius: 12px; overflow: hidden; }
-.replies-header { padding: 16px 24px; border-bottom: 1px solid var(--color-border); }
-.replies-header h2 { font-size: 1.25rem; font-weight: 700; color: var(--color-text); margin: 0; }
-.loading { padding: 16px 24px; }
-.loading-item { padding: 16px; border-bottom: 1px solid var(--color-border); }
-.skeleton { display: flex; gap: 16px; }
-.skeleton-avatar-round { width: 40px; height: 40px; border-radius: 50%; background: var(--color-bg-muted); animation: pulse 1.5s infinite; }
-.skeleton-content { display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.skeleton-line { background: var(--color-bg-muted); border-radius: 4px; animation: pulse 1.5s infinite; height: 12px; }
-.skeleton-line-40 { width: 40%; height: 16px; }
-.skeleton-line-60 { width: 60%; }
-.skeleton-line-30 { width: 30%; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-.replies-list { border-top: 1px solid var(--color-border); }
-.reply-item { display: block; padding: 16px 24px; border-bottom: 1px solid var(--color-border); text-decoration: none; color: inherit; transition: background 0.2s; }
-.reply-item:hover { background: var(--color-bg-muted); }
-.reply-content { display: flex; gap: 16px; }
-.reply-avatar { flex-shrink: 0; }
-.avatar { width: 40px; height: 40px; border-radius: 50%; }
-.avatar.placeholder { background: var(--color-primary-light); display: flex; align-items: center; justify-content: center; }
-.avatar.placeholder span { color: var(--color-primary); font-weight: 500; }
-.reply-body { flex: 1; min-width: 0; }
-.reply-header { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; align-items: center; }
-.reply-header .author-name { font-weight: 500; color: var(--color-text); }
-.reply-header .author-display-name { color: var(--color-text-muted); }
-.reply-header .post-date { color: var(--color-text-muted); font-size: 14px; }
-.reply-text { line-height: 1.6; margin-top: 8px; }
-.reply-actions { display: flex; gap: 16px; margin-top: 8px; font-size: 12px; color: var(--color-text-muted); }
-.action-btn { background: none; border: none; cursor: pointer; font-size: 12px; color: var(--color-text-muted); display: inline-flex; align-items: center; gap: 4px; }
-.action-btn:hover { color: var(--color-primary); }
-.action-btn.danger { color: #ef4444; }
-.action-btn.danger:hover { color: #dc2626; }
-.empty-state { text-align: center; padding: 48px 0; }
-.empty-state svg { width: 48px; height: 48px; color: var(--color-text-muted); margin: 0 auto 16px; }
-.empty-state h3 { font-size: 14px; font-weight: 500; color: var(--color-text); margin: 16px 0 8px; }
-.empty-state p { font-size: 14px; color: var(--color-text-muted); margin: 0; }
-.pagination { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--color-border); }
-.page-numbers { display: flex; gap: 4px; }
-.page-btn { padding: 8px 12px; font-size: 14px; font-weight: 500; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); cursor: pointer; transition: all 0.2s; }
-.page-btn.active { background: var(--color-primary); color: white; border-color: var(--color-primary); }
-.page-btn:hover:not(.active) { background: var(--color-bg-muted); }
-.btn-primary { background: var(--color-primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; align-self: flex-start; }
-.btn-primary:hover:not(:disabled) { background: var(--color-primary-dark); }
-.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
-.reply-form { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--color-border); }
-.reply-form h3 { font-size: 1.125rem; font-weight: 600; color: var(--color-text); margin: 0 0 16px; }
-.reply-form form { display: flex; flex-direction: column; gap: 16px; }
-.reply-form .input { width: 100%; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: 8px; font-size: 14px; font-family: inherit; color: var(--color-text); background: var(--color-surface); resize: vertical; box-sizing: border-box; }
-.reply-form .input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light); }
-.login-prompt { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--color-border); text-align: center; }
-.login-prompt p { color: var(--color-text-muted); margin: 0; }
-.login-prompt a { color: var(--color-primary); text-decoration: underline; }
-.locked-notice { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--color-border); text-align: center; }
-.locked-notice p { color: var(--color-text-muted); margin: 0; }
-</style>

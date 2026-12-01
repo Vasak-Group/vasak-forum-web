@@ -221,6 +221,57 @@
   @apply bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm;
 }
 
+/* Header navigation */
+.nav-tab {
+  display: inline-flex;
+  align-items: center;
+  height: 2.75rem;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #4b5563;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.dark .nav-tab {
+  color: #9ca3af;
+}
+
+.nav-tab:hover {
+  color: #111827;
+}
+
+.dark .nav-tab:hover {
+  color: #ffffff;
+}
+
+.nav-tab[aria-current="page"] {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.mobile-link {
+  display: block;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.mobile-link:hover {
+  background-color: #f3f4f6;
+}
+
+.dark .mobile-link {
+  color: #d1d5db;
+}
+
+.dark .mobile-link:hover {
+  background-color: #1f2937;
+}
+
 /* Badge - regular CSS, no @apply */
 .badge {
   display: inline-flex;
