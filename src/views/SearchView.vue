@@ -15,7 +15,7 @@ const search = async () => {
   loading.value = true
   error.value = null
   try {
-    result.value = (await searchApi.search({ q })) as unknown as SearchResult
+    result.value = (await searchApi.search({ q })).data
   } catch {
     error.value = 'No se pudo realizar la búsqueda.'
   } finally {

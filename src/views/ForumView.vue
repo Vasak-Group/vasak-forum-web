@@ -14,7 +14,7 @@ const loadCategories = async () => {
   loading.value = true
   try {
     const response = await categoryApi.list({ with_stats: true })
-    categories.value = response as any
+    categories.value = response.data as any
   } catch (err: any) {
     console.error('Error loading categories:', err)
   } finally {

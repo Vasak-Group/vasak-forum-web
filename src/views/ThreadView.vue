@@ -40,6 +40,11 @@ const handlePinThread = async () => { if (!thread.value) return; try { await thr
 const canModerate = computed(() => authStore.isModerator || (thread.value && thread.value.author_id === authStore.user?.id))
 const canPost = computed(() => authStore.isAuthenticated && thread.value && !thread.value.is_locked)
 
+onMounted(async () => {
+  await loadThread()
+  await loadPosts()
+})
+
 const getVisiblePages = computed(() => { const pages = []; const total = pagination.value.total_pages; const current = pagination.value.page; let start = Math.max(1, current - 2); let end = Math.min(total, current + 2); if (end - start < 4) { if (start === 1) end = Math.min(5, total); if (end === total) start = Math.max(1, total - 4) } for (let i = start; i <= end; i++) pages.push(i); return pages })
 </script>
 
@@ -96,7 +101,7 @@ const getVisiblePages = computed(() => { const pages = []; const total = paginat
       </div>
 
       <div v-else class="replies-list">
-        <RouterLink v-for="post in posts" :key="post.id" :to="{ name: 'thread', params: { categorySlug: thread?.category_slug, threadSlug: thread?.slug }, hash: 'post-' + post.id }" class="reply-item">
+        <div v-for="post in posts" :key="post.id" class="reply-item">
           <div class="reply-content">
             <div class="reply-avatar">
               <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="avatar" />
@@ -106,7 +111,7 @@ const getVisiblePages = computed(() => { const pages = []; const total = paginat
               <div class="reply-header">
                 <span class="author-name">{{ post.author_username }}</span>
                 <span v-if="post.author_display_name" class="author-display-name">({{ post.author_display_name }})</span>
-                <span class="post-date">{{ formatDate(post.created_at) }}</span>
+                <RouterLink :to="{ name: 'thread', params: { categorySlug: thread?.category_slug, threadSlug: thread?.slug }, hash: 'post-' + post.id }" class="post-date">{{ formatDate(post.created_at) }}</RouterLink>
                 <span v-if="post.is_solution" class="badge solution"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Solucion</span>
                 <span v-if="post.author_role === 'moderator'" class="badge mod">Moderador</span>
                 <span v-else-if="post.author_role === 'admin'" class="badge admin">Admin</span>
@@ -119,7 +124,7 @@ const getVisiblePages = computed(() => { const pages = []; const total = paginat
               </div>
             </div>
           </div>
-        </RouterLink>
+        </div>
 
         <div v-if="!loading && posts.length === 0" class="empty-state">
           <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>

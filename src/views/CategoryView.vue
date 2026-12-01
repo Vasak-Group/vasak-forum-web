@@ -19,8 +19,13 @@ const sort = ref('newest')
 
 const categorySlug = computed(() => route.params.categorySlug as string)
 
-const loadCategory = async () => { try { const response = await categoryApi.get(categorySlug.value); category.value = response.data } catch (err: any) { console.error('Error loading category:', err) } }
+const loadCategory = async () => { try { const response = await categoryApi.list({ with_stats: true }); category.value = (response.data as any[]).find((c) => c.slug === categorySlug.value) ?? null } catch (err: any) { console.error('Error loading category:', err) } }
 const loadThreads = async () => { loading.value = true; try { const response = await threadApi.list({ category_id: category.value?.id, page: pagination.value.page, per_page: pagination.value.per_page, sort: sort.value }); threads.value = response.data.data; pagination.value.total = response.data.total; pagination.value.total_pages = response.data.total_pages } catch (err: any) { console.error('Error loading threads:', err) } finally { loading.value = false } }
+
+onMounted(async () => {
+  await loadCategory()
+  await loadThreads()
+})
 const handleSortChange = (newSort: string) => { sort.value = newSort; pagination.value.page = 1; loadThreads() }
 const handlePageChange = (page: number) => { pagination.value.page = page; loadThreads() }
 const createThread = () => { router.push({ name: 'create-thread', query: { category: category.value?.slug } }) }

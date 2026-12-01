@@ -18,7 +18,7 @@ const error = ref<string | null>(null)
 onMounted(async () => {
   try {
     const response = await categoryApi.list({ include_inactive: false })
-    categories.value = response as any
+    categories.value = response.data
     if (categories.value.length > 0) categoryId.value = categories.value[0].id
   } catch (err: any) { console.error('Error loading categories:', err) }
 })
