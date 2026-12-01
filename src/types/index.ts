@@ -1,0 +1,155 @@
+export interface User {
+  id: string
+  email: string
+  username: string
+  display_name: string | null
+  avatar_url: string | null
+  bio: string | null
+  role: 'user' | 'moderator' | 'admin'
+  is_email_verified: boolean
+  created_at: string
+}
+
+export interface AuthResponse {
+  access_token: string
+  refresh_token: string
+  token_type: string
+  expires_in: number
+  user: User
+}
+
+export interface LoginRequest {
+  email: string
+  password: string
+  remember_me?: boolean
+}
+
+export interface RegisterRequest {
+  email: string
+  username: string
+  password: string
+  display_name?: string
+}
+
+export interface Category {
+  id: string
+  name: string
+  slug: string
+  description: string | null
+  icon: string | null
+  color: string | null
+  sort_order: number
+  is_active: boolean
+  thread_count: number
+  post_count: number
+  last_thread: ThreadSummary | null
+}
+
+export interface CategoryWithStats extends Category {
+  thread_count: number
+  post_count: number
+  last_thread: ThreadSummary | null
+}
+
+export interface ThreadListParams {
+  category_id?: string
+  page?: number
+  per_page?: number
+  sort?: string
+}
+
+export interface ThreadSummary {
+  id: string
+  title: string
+  slug: string
+  author_username: string
+  reply_count: number
+  last_activity_at: string
+}
+
+export interface Thread {
+  id: string
+  category_id: string
+  author_id: string
+  title: string
+  slug: string
+  content: string
+  is_pinned: boolean
+  is_locked: boolean
+  view_count: number
+  reply_count: number
+  last_activity_at: string
+  created_at: string
+  updated_at: string
+}
+
+export interface ThreadWithDetails extends Thread {
+  category_name: string
+  category_slug: string
+  author_username: string
+  author_display_name: string | null
+  author_avatar_url: string | null
+}
+
+export interface Post {
+  id: string
+  thread_id: string
+  author_id: string
+  content: string
+  is_solution: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface PostWithAuthor extends Post {
+  author_username: string
+  author_display_name: string | null
+  author_avatar_url: string | null
+  author_role: 'user' | 'moderator' | 'admin'
+}
+
+export interface PaginatedResponse<T> {
+  data: T[]
+  total: number
+  page: number
+  per_page: number
+  total_pages: number
+}
+
+export interface CreateThreadRequest {
+  title: string
+  content: string
+  category_id: string
+}
+
+export interface CreatePostRequest {
+  content: string
+}
+
+export interface UpdateThreadRequest {
+  title?: string
+  content?: string
+  is_pinned?: boolean
+  is_locked?: boolean
+}
+
+export interface UpdatePostRequest {
+  content?: string
+}
+
+export interface UpdateProfileRequest {
+  display_name?: string
+  bio?: string
+  avatar_url?: string
+}
+
+export interface ChangePasswordRequest {
+  current_password: string
+  new_password: string
+}
+
+export interface ApiError {
+  error: string
+  code: string
+  details?: any
+}
