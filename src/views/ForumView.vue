@@ -1,110 +1,192 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { categoryApi } from '@/api/endpoints'
+import ForumIcon from '@/components/ForumIcon.vue'
+import { categoryApi, threadApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
-import type { CategoryWithStats } from '@/types'
+import { formatRelativeTime } from '@/utils/date'
+import type { CategoryWithStats, ThreadWithDetails } from '@/types'
 
 const authStore = useAuthStore()
 const categories = ref<CategoryWithStats[]>([])
+const latestThreads = ref<ThreadWithDetails[]>([])
 const loading = ref(true)
-const error = ref<string | null>(null)
+
+const totalThreads = computed(() => categories.value.reduce((sum, category) => sum + category.thread_count, 0))
+const totalPosts = computed(() => categories.value.reduce((sum, category) => sum + category.post_count, 0))
+
+const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
 
 const loadCategories = async () => {
   loading.value = true
   try {
     const response = await categoryApi.list({ with_stats: true })
-    categories.value = response.data as any
-  } catch (err: any) {
+    categories.value = response.data as CategoryWithStats[]
+  } catch (err) {
     console.error('Error loading categories:', err)
   } finally {
     loading.value = false
   }
 }
 
+const loadLatestThreads = async () => {
+  try {
+    const response = await threadApi.list({ page: 1, per_page: 5, sort: 'newest' })
+    latestThreads.value = response.data.data
+  } catch (err) {
+    console.error('Error loading latest threads:', err)
+  }
+}
+
 onMounted(() => {
   loadCategories()
+  loadLatestThreads()
 })
 </script>
 
 <template>
   <div class="space-y-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Foro VasakOS</h1>
-        <p class="text-gray-600 dark:text-gray-400 mt-1">
-          Comparte conocimiento, resuelve dudas y colabora con la comunidad
+        <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Comunidad</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">Foro VasakOS</h1>
+        <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
+          Comparte conocimiento, resuelve dudas y colabora con la comunidad.
         </p>
       </div>
-      <RouterLink
-        v-if="authStore.isAuthenticated"
-        to="/create-thread"
-        class="bg-indigo-600 text-white hover:bg-indigo-700 px-4 py-2 rounded-md text-sm font-medium transition-colors self-start"
-      >
-        <svg class="inline h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <RouterLink v-if="authStore.isAuthenticated" to="/create-thread" class="btn-primary gap-2">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
         Nuevo hilo
       </RouterLink>
     </div>
 
-    <div v-if="loading" class="space-y-4">
-      <div v-for="i in 5" :key="i" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-6 animate-pulse">
-        <div class="h-6 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mb-2"></div>
-        <div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
-      </div>
-    </div>
+    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <section class="card overflow-hidden">
+        <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+          <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Foros</h2>
+          <span class="text-xs text-gray-500 dark:text-gray-400">{{ totalThreads }} hilos · {{ totalPosts }} mensajes</span>
+        </div>
 
-    <div v-else class="space-y-4">
-      <div v-for="category in categories" :key="category.id" class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors">
-        <RouterLink :to="{ name: 'category', params: { categorySlug: category.slug } }" class="block p-6 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex items-center space-x-4 min-w-0 flex-1">
-              <div class="flex-shrink-0 h-12 w-12 rounded-lg bg-indigo-100 dark:bg-indigo-900 flex items-center justify-center">
-                <svg class="h-6 w-6 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
-              </div>
-              <div class="min-w-0 flex-1">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white truncate">{{ category.name }}</h3>
-                <p v-if="category.description" class="text-sm text-gray-500 dark:text-gray-400 mt-1 truncate">{{ category.description }}</p>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 shrink-0">
-              <div class="flex items-center space-x-1">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
-                <span>{{ category.thread_count.toLocaleString() }} hilos</span>
-              </div>
-              <div class="flex items-center space-x-1">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
-                <span>{{ category.post_count.toLocaleString() }} mensajes</span>
-              </div>
+        <div v-if="loading" class="divide-y divide-gray-200 dark:divide-gray-700/70">
+          <div v-for="i in 5" :key="i" class="flex items-center gap-4 px-4 py-4">
+            <div class="h-11 w-11 shrink-0 animate-pulse rounded-lg bg-gray-200 dark:bg-gray-700"></div>
+            <div class="flex-1 space-y-2">
+              <div class="h-4 w-1/3 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+              <div class="h-3 w-2/3 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
             </div>
           </div>
+        </div>
 
-          <div v-if="category.last_thread" class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-            <div class="flex items-center justify-between text-sm">
-              <div class="flex items-center space-x-2 text-gray-500 dark:text-gray-400">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                <span class="text-xs">{{ category.last_thread.last_activity_at }}</span>
-              </div>
-              <RouterLink :to="{ name: 'thread', params: { categorySlug: category.slug, threadSlug: category.last_thread.slug } }" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 font-medium truncate max-w-xs">{{ category.last_thread.title }}</RouterLink>
-            </div>
-            <div class="flex items-center space-x-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
-              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
-              <span>{{ category.last_thread.reply_count }} respuestas</span>
-              <span class="flex items-center space-x-1"><svg class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg><span>{{ category.last_thread.author_username }}</span></span>
-            </div>
+        <ul v-else class="divide-y divide-gray-200 dark:divide-gray-700/70">
+          <li v-for="category in categories" :key="category.id">
+            <RouterLink
+              :to="{ name: 'category', params: { categorySlug: category.slug } }"
+              class="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 px-4 py-4 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/40 md:grid-cols-[auto_minmax(0,1fr)_6rem_13rem]"
+            >
+              <span
+                class="grid h-11 w-11 shrink-0 place-items-center rounded-lg"
+                :style="{ backgroundColor: tint(category.color), color: category.color ?? '#4F46E5' }"
+              >
+                <ForumIcon :name="category.icon" />
+              </span>
+
+              <span class="min-w-0">
+                <span class="block truncate text-[15px] font-semibold text-gray-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300">
+                  {{ category.name }}
+                </span>
+                <span v-if="category.description" class="mt-0.5 line-clamp-1 block text-sm text-gray-500 dark:text-gray-400">
+                  {{ category.description }}
+                </span>
+              </span>
+
+              <span class="hidden gap-4 text-xs text-gray-500 dark:text-gray-400 md:flex">
+                <span>
+                  <span class="block text-sm font-semibold leading-tight text-gray-900 dark:text-white">{{ category.thread_count }}</span>
+                  hilos
+                </span>
+                <span>
+                  <span class="block text-sm font-semibold leading-tight text-gray-900 dark:text-white">{{ category.post_count }}</span>
+                  mensajes
+                </span>
+              </span>
+
+              <span class="hidden min-w-0 text-xs text-gray-500 dark:text-gray-400 md:block">
+                <span v-if="category.last_thread" class="block truncate font-medium text-gray-900 dark:text-white">
+                  {{ category.last_thread.title }}
+                </span>
+                <span v-if="category.last_thread" class="mt-0.5 block">
+                  {{ category.last_thread.author_username }} · {{ formatRelativeTime(category.last_thread.last_activity_at) }}
+                </span>
+                <span v-else>Sin mensajes</span>
+              </span>
+
+              <span class="col-span-2 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 md:hidden">
+                <span>{{ category.thread_count }} hilos</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ category.post_count }} mensajes</span>
+                <span v-if="category.last_thread" class="ml-auto truncate">
+                  {{ formatRelativeTime(category.last_thread.last_activity_at) }}
+                </span>
+              </span>
+            </RouterLink>
+          </li>
+        </ul>
+
+        <div v-if="!loading && categories.length === 0" class="px-4 py-12 text-center">
+          <h3 class="text-sm font-medium text-gray-900 dark:text-white">No hay categorías</h3>
+          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">No hay categorías disponibles en este momento.</p>
+        </div>
+      </section>
+
+      <aside class="space-y-6">
+        <section class="card overflow-hidden">
+          <div class="border-b border-gray-200 px-4 py-3 dark:border-gray-700">
+            <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Últimos mensajes</h2>
           </div>
-        </RouterLink>
-      </div>
+          <ul class="divide-y divide-gray-200 dark:divide-gray-700/70">
+            <li v-for="thread in latestThreads" :key="thread.id">
+              <RouterLink
+                :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug } }"
+                class="block px-4 py-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/40"
+              >
+                <span class="line-clamp-2 block text-sm font-medium text-gray-900 dark:text-white">{{ thread.title }}</span>
+                <span class="mt-1 block text-xs text-gray-500 dark:text-gray-400">
+                  {{ thread.author_username }} · {{ formatRelativeTime(thread.last_activity_at) }}
+                </span>
+              </RouterLink>
+            </li>
+            <li v-if="!loading && latestThreads.length === 0" class="px-4 py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+              Todavía no hay mensajes.
+            </li>
+          </ul>
+        </section>
 
-      <div v-if="!loading && categories.length === 0" class="text-center py-12">
-        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
-        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No hay categorias</h3>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">No hay categorias disponibles en este momento.</p>
-      </div>
+        <section class="card p-4">
+          <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Estadísticas</h2>
+          <dl class="mt-3 grid grid-cols-2 gap-3 text-center">
+            <div class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/60">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Hilos</dt>
+              <dd class="text-lg font-semibold text-gray-900 dark:text-white">{{ totalThreads }}</dd>
+            </div>
+            <div class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/60">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Mensajes</dt>
+              <dd class="text-lg font-semibold text-gray-900 dark:text-white">{{ totalPosts }}</dd>
+            </div>
+            <div class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/60">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Foros</dt>
+              <dd class="text-lg font-semibold text-gray-900 dark:text-white">{{ categories.length }}</dd>
+            </div>
+            <div class="rounded-lg bg-gray-50 px-3 py-2 dark:bg-gray-800/60">
+              <dt class="text-xs text-gray-500 dark:text-gray-400">Mi cuenta</dt>
+              <dd class="truncate text-sm font-semibold text-gray-900 dark:text-white">
+                {{ authStore.user?.username ?? 'Invitado' }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
     </div>
   </div>
 </template>
