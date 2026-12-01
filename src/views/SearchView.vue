@@ -48,8 +48,8 @@ onMounted(() => search())
 <template>
   <div class="space-y-6">
     <header>
-      <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">Buscar</h1>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Hilos, categorías y personas del foro.</p>
+      <h1 class="text-2xl font-bold tracking-tight text-tx">Buscar</h1>
+      <p class="mt-1 text-sm text-tx-muted">Hilos, categorías y personas del foro.</p>
     </header>
 
     <form class="flex flex-col gap-3 sm:flex-row" role="search" @submit.prevent="submit">
@@ -65,19 +65,19 @@ onMounted(() => search())
       </button>
     </form>
 
-    <p v-if="error" class="text-sm text-red-600 dark:text-red-400">{{ error }}</p>
+    <p v-if="error" class="text-sm text-danger">{{ error }}</p>
 
     <template v-if="result">
       <section v-if="result.threads.data.length" class="card overflow-hidden">
-        <h2 class="border-b border-gray-200 px-5 py-3 text-sm font-semibold text-gray-900 dark:border-gray-700 dark:text-white">Hilos</h2>
-        <ul class="divide-y divide-gray-200 dark:divide-gray-700/70">
+        <h2 class="border-b border-line px-5 py-3 text-sm font-semibold text-tx">Hilos</h2>
+        <ul class="divide-y divide-line">
           <li v-for="thread in result.threads.data" :key="thread.id">
             <RouterLink
               :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug } }"
-              class="block px-5 py-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/40"
+              class="block px-5 py-3 transition-colors hover:bg-veil"
             >
-              <p class="text-sm font-medium text-gray-900 dark:text-white">{{ thread.title }}</p>
-              <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+              <p class="text-sm font-medium text-tx">{{ thread.title }}</p>
+              <p class="mt-0.5 text-xs text-tx-muted">
                 {{ thread.category_name }} · {{ thread.author_username }} · {{ thread.reply_count }} respuestas
               </p>
             </RouterLink>
@@ -86,24 +86,24 @@ onMounted(() => search())
       </section>
 
       <section v-if="result.categories.length" class="card overflow-hidden">
-        <h2 class="border-b border-gray-200 px-5 py-3 text-sm font-semibold text-gray-900 dark:border-gray-700 dark:text-white">Categorías</h2>
-        <ul class="divide-y divide-gray-200 dark:divide-gray-700/70">
+        <h2 class="border-b border-line px-5 py-3 text-sm font-semibold text-tx">Categorías</h2>
+        <ul class="divide-y divide-line">
           <li v-for="category in result.categories" :key="category.id">
             <RouterLink
               :to="{ name: 'category', params: { categorySlug: category.slug } }"
-              class="block px-5 py-3 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/40"
+              class="block px-5 py-3 transition-colors hover:bg-veil"
             >
-              <p class="text-sm font-medium text-gray-900 dark:text-white">{{ category.name }}</p>
-              <p v-if="category.description" class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ category.description }}</p>
+              <p class="text-sm font-medium text-tx">{{ category.name }}</p>
+              <p v-if="category.description" class="mt-0.5 text-xs text-tx-muted">{{ category.description }}</p>
             </RouterLink>
           </li>
         </ul>
       </section>
 
       <section v-if="result.users.length" class="card overflow-hidden">
-        <h2 class="border-b border-gray-200 px-5 py-3 text-sm font-semibold text-gray-900 dark:border-gray-700 dark:text-white">Personas</h2>
-        <ul class="divide-y divide-gray-200 dark:divide-gray-700/70">
-          <li v-for="user in result.users" :key="user.id" class="px-5 py-3 text-sm text-gray-900 dark:text-white">
+        <h2 class="border-b border-line px-5 py-3 text-sm font-semibold text-tx">Personas</h2>
+        <ul class="divide-y divide-line">
+          <li v-for="user in result.users" :key="user.id" class="px-5 py-3 text-sm text-tx">
             {{ user.display_name || user.username }}
           </li>
         </ul>
@@ -111,7 +111,7 @@ onMounted(() => search())
 
       <p
         v-if="!loading && !result.threads.data.length && !result.categories.length && !result.users.length"
-        class="text-sm text-gray-500 dark:text-gray-400"
+        class="text-sm text-tx-muted"
       >
         Sin resultados para «{{ query }}».
       </p>

@@ -146,40 +146,40 @@ onMounted(async () => {
 
 <template>
   <div class="space-y-6">
-    <nav v-if="thread" class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400" aria-label="Ruta de navegación">
-      <RouterLink to="/forum" class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400">Foro</RouterLink>
+    <nav v-if="thread" class="flex items-center gap-1.5 text-xs text-tx-muted" aria-label="Ruta de navegación">
+      <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
       <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
       <RouterLink
         :to="{ name: 'category', params: { categorySlug: thread.category_slug } }"
-        class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+        class="transition-colors hover:text-primary"
       >
         {{ thread.category_name }}
       </RouterLink>
       <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
-      <span class="truncate text-gray-900 dark:text-gray-200">{{ thread.title }}</span>
+      <span class="truncate text-tx">{{ thread.title }}</span>
     </nav>
 
     <div v-if="thread" class="space-y-6">
       <section class="card overflow-hidden">
-        <div class="border-b border-gray-200 px-5 py-4 dark:border-gray-700">
+        <div class="border-b border-line px-5 py-4">
           <div class="flex flex-wrap items-center gap-2">
             <span v-if="thread.is_pinned" class="badge badge-warning">Fijado</span>
             <span v-if="thread.is_locked" class="badge badge-danger">Cerrado</span>
           </div>
-          <h1 class="mt-2 text-xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-2xl">{{ thread.title }}</h1>
+          <h1 class="mt-2 text-xl font-bold tracking-tight text-tx sm:text-2xl">{{ thread.title }}</h1>
 
-          <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-500 dark:text-gray-400">
-            <span class="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+          <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-tx-muted">
+            <span class="flex items-center gap-2 text-tx">
               <img v-if="thread.author_avatar_url" :src="thread.author_avatar_url" :alt="thread.author_username" class="h-6 w-6 rounded-full object-cover" />
-              <span v-else class="grid h-6 w-6 place-items-center rounded-full bg-indigo-100 text-[10px] font-medium text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300">
+              <span v-else class="grid h-6 w-6 place-items-center rounded-full bg-primary-soft text-[10px] font-medium text-primary">
                 {{ thread.author_username.charAt(0).toUpperCase() }}
               </span>
               <span class="font-medium">{{ thread.author_username }}</span>
-              <span v-if="thread.author_display_name" class="text-gray-400">({{ thread.author_display_name }})</span>
+              <span v-if="thread.author_display_name" class="text-tx-muted">({{ thread.author_display_name }})</span>
             </span>
             <span aria-hidden="true">·</span>
             <span>{{ formatDate(thread.created_at) }}</span>
@@ -192,7 +192,7 @@ onMounted(async () => {
 
         <div class="markdown-content px-5 py-5" v-html="renderMarkdown(thread.content)"></div>
 
-        <div v-if="authStore.isAuthenticated" class="flex flex-wrap gap-2 border-t border-gray-200 px-5 py-3 dark:border-gray-700">
+        <div v-if="authStore.isAuthenticated" class="flex flex-wrap gap-2 border-t border-line px-5 py-3">
           <button
             v-if="authStore.user?.id === thread.author_id || authStore.isModerator"
             class="btn-secondary"
@@ -214,21 +214,21 @@ onMounted(async () => {
       </section>
 
       <section class="card overflow-hidden">
-        <div class="flex items-center justify-between gap-3 border-b border-gray-200 px-5 py-3 dark:border-gray-700">
-          <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Respuestas ({{ pagination.total }})</h2>
+        <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+          <h2 class="text-sm font-semibold text-tx">Respuestas ({{ pagination.total }})</h2>
         </div>
 
-        <div v-if="loading" class="divide-y divide-gray-200 dark:divide-gray-700/70">
+        <div v-if="loading" class="divide-y divide-line">
           <div v-for="i in 3" :key="i" class="flex gap-4 px-5 py-4">
-            <div class="h-10 w-10 shrink-0 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
+            <div class="h-10 w-10 shrink-0 animate-pulse rounded-full bg-veil-strong"></div>
             <div class="flex-1 space-y-2">
-              <div class="h-3 w-40 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
-              <div class="h-3 w-2/3 animate-pulse rounded bg-gray-200 dark:bg-gray-700"></div>
+              <div class="h-3 w-40 animate-pulse rounded bg-veil-strong"></div>
+              <div class="h-3 w-2/3 animate-pulse rounded bg-veil-strong"></div>
             </div>
           </div>
         </div>
 
-        <ol v-else class="divide-y divide-gray-200 dark:divide-gray-700/70">
+        <ol v-else class="divide-y divide-line">
           <li
             v-for="post in posts"
             :id="'post-' + post.id"
@@ -237,18 +237,18 @@ onMounted(async () => {
           >
             <div class="shrink-0">
               <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="h-10 w-10 rounded-full object-cover" />
-              <span v-else class="grid h-10 w-10 place-items-center rounded-full bg-indigo-100 text-sm font-medium text-indigo-600 dark:bg-indigo-900/60 dark:text-indigo-300">
+              <span v-else class="grid h-10 w-10 place-items-center rounded-full bg-primary-soft text-sm font-medium text-primary">
                 {{ post.author_username.charAt(0).toUpperCase() }}
               </span>
             </div>
 
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ post.author_username }}</span>
+              <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted">
+                <span class="text-sm font-semibold text-tx">{{ post.author_username }}</span>
                 <span v-if="post.author_display_name">({{ post.author_display_name }})</span>
                 <RouterLink
                   :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug }, hash: 'post-' + post.id }"
-                  class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+                  class="transition-colors hover:text-primary"
                 >
                   {{ formatDate(post.created_at) }}
                 </RouterLink>
@@ -261,25 +261,25 @@ onMounted(async () => {
 
               <div
                 v-if="authStore.isAuthenticated && (authStore.user?.id === thread.author_id || authStore.user?.id === post.author_id || authStore.isModerator)"
-                class="mt-2 flex flex-wrap gap-3 text-xs text-gray-500 dark:text-gray-400"
+                class="mt-2 flex flex-wrap gap-3 text-xs text-tx-muted"
               >
                 <button
                   v-if="!post.is_solution && (authStore.user?.id === thread.author_id || authStore.isModerator)"
-                  class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+                  class="transition-colors hover:text-primary"
                   @click="handleMarkSolution(post.id)"
                 >
                   Marcar solución
                 </button>
                 <button
                   v-if="post.is_solution && (authStore.user?.id === thread.author_id || authStore.isModerator)"
-                  class="transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
+                  class="transition-colors hover:text-primary"
                   @click="handleUnmarkSolution(post.id)"
                 >
                   Desmarcar solución
                 </button>
                 <button
                   v-if="authStore.user?.id === post.author_id || authStore.isModerator"
-                  class="text-red-600 transition-colors hover:text-red-700 dark:text-red-400"
+                  class="text-danger transition-colors hover:text-danger"
                   @click="handleDeletePost(post.id)"
                 >
                   Eliminar
@@ -290,20 +290,18 @@ onMounted(async () => {
         </ol>
 
         <div v-if="!loading && posts.length === 0" class="px-5 py-12 text-center">
-          <h3 class="text-sm font-medium text-gray-900 dark:text-white">No hay respuestas</h3>
-          <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Sé el primero en responder a este hilo.</p>
+          <h3 class="text-sm font-medium text-tx">No hay respuestas</h3>
+          <p class="mt-1 text-sm text-tx-muted">Sé el primero en responder a este hilo.</p>
         </div>
 
-        <div v-if="pagination.total_pages > 1" class="flex items-center justify-center gap-2 border-t border-gray-200 px-5 py-3 dark:border-gray-700">
+        <div v-if="pagination.total_pages > 1" class="flex items-center justify-center gap-2 border-t border-line px-5 py-3">
           <button class="btn-secondary" :disabled="pagination.page === 1" @click="loadPage(pagination.page - 1)">Anterior</button>
           <div class="flex gap-1">
             <button
               v-for="page in getVisiblePages"
               :key="page"
               class="h-9 min-w-9 rounded-lg border px-3 text-sm font-medium transition-colors"
-              :class="page === pagination.page
-                ? 'border-indigo-600 bg-indigo-600 text-white'
-                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'"
+              :class="page === pagination.page ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-tx hover:bg-veil'"
               @click="loadPage(page)"
             >
               {{ page }}
@@ -314,7 +312,7 @@ onMounted(async () => {
       </section>
 
       <section v-if="canPost" class="card p-5">
-        <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Escribir una respuesta</h3>
+        <h3 class="text-sm font-semibold text-tx">Escribir una respuesta</h3>
         <form class="mt-3 space-y-3" @submit.prevent="handleSubmitPost">
           <textarea
             v-model="newPostContent"
@@ -330,14 +328,14 @@ onMounted(async () => {
         </form>
       </section>
 
-      <p v-else-if="!authStore.isAuthenticated" class="card px-5 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
-        <RouterLink to="/login" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">Inicia sesión</RouterLink>
+      <p v-else-if="!authStore.isAuthenticated" class="card px-5 py-4 text-center text-sm text-tx-muted">
+        <RouterLink to="/login" class="font-medium text-primary hover:underline">Inicia sesión</RouterLink>
         o
-        <RouterLink to="/register" class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">regístrate</RouterLink>
+        <RouterLink to="/register" class="font-medium text-primary hover:underline">regístrate</RouterLink>
         para participar en la discusión.
       </p>
 
-      <p v-else-if="thread.is_locked" class="card px-5 py-4 text-center text-sm text-gray-500 dark:text-gray-400">
+      <p v-else-if="thread.is_locked" class="card px-5 py-4 text-center text-sm text-tx-muted">
         Este hilo está cerrado. No se pueden publicar nuevas respuestas.
       </p>
     </div>
