@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { threadApi, postApi, threadApi as threadApi2 } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate } from '@/utils/date'
+import { renderMarkdown } from '@/utils/markdown'
 import type { ThreadWithDetails, PostWithAuthor } from '@/types'
 
 const route = useRoute()
@@ -67,7 +68,7 @@ const getVisiblePages = computed(() => { const pages = []; const total = paginat
         </div>
       </div>
 
-      <div class="thread-content" v-html="thread.content"></div>
+      <div class="thread-content markdown-content" v-html="renderMarkdown(thread.content)"></div>
 
       <div v-if="authStore.isAuthenticated" class="thread-actions">
         <button v-if="authStore.user?.id === thread.author_id || authStore.isModerator" @click="handleLockThread" class="btn-secondary"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2h2.5"/></svg>{{ thread.is_locked ? 'Desbloquear' : 'Bloquear' }}</button>
@@ -110,7 +111,7 @@ const getVisiblePages = computed(() => { const pages = []; const total = paginat
                 <span v-if="post.author_role === 'moderator'" class="badge mod">Moderador</span>
                 <span v-else-if="post.author_role === 'admin'" class="badge admin">Admin</span>
               </div>
-              <div class="reply-text" style="white-space: pre-wrap;">{{ post.content }}</div>
+              <div class="reply-text markdown-content" v-html="renderMarkdown(post.content)"></div>
               <div class="reply-actions">
                 <button v-if="authStore.isAuthenticated && thread && (authStore.user?.id === thread?.author_id || authStore.user?.id === post.author_id || authStore.isModerator) && !post.is_solution" @click.stop="handleMarkSolution(post.id)" class="action-btn"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>Marcar solucion</button>
                 <button v-if="authStore.isAuthenticated && (authStore.user?.id === thread?.author_id || authStore.isModerator) && post.is_solution" @click.stop="handleUnmarkSolution(post.id)" class="action-btn"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>Desmarcar solucion</button>
