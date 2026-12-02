@@ -58,6 +58,12 @@ const router = createRouter({
       name: 'search',
       component: () => import('@/views/SearchView.vue'),
     },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: () => import('@/views/AdminView.vue'),
+      meta: { requiresAuth: true, requiresStaff: true },
+    },
   ],
 })
 
@@ -69,6 +75,8 @@ router.beforeEach(async (to, from, next) => {
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next({ name: 'login', query: { redirect: to.fullPath } })
+  } else if (to.meta.requiresStaff && !authStore.isModerator) {
+    next({ name: 'forum' })
   } else if (to.meta.guest && authStore.isAuthenticated) {
     next({ name: 'forum' })
   } else {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { postApi, threadApi } from '@/api/endpoints'
+import { postApi, reportApi, threadApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate } from '@/utils/date'
 import { renderMarkdown } from '@/utils/markdown'
@@ -119,6 +119,53 @@ const handlePinThread = async () => {
 
 const canPost = computed(() => authStore.isAuthenticated && thread.value && !thread.value.is_locked)
 
+const reportTarget = ref<{ type: 'thread' | 'post'; id: string } | null>(null)
+const reportReason = ref('')
+const reporting = ref(false)
+const reportFeedback = ref<{ type: 'thread' | 'post'; id: string; text: string; error: boolean } | null>(null)
+
+const openReport = (type: 'thread' | 'post', id: string) => {
+  reportTarget.value = { type, id }
+  reportReason.value = ''
+  reportFeedback.value = null
+}
+
+const cancelReport = () => {
+  reportTarget.value = null
+  reportReason.value = ''
+}
+
+const submitReport = async () => {
+  const target = reportTarget.value
+  if (!target || !reportReason.value.trim()) return
+  reporting.value = true
+  try {
+    await reportApi.create({
+      target_type: target.type,
+      target_id: target.id,
+      reason: reportReason.value.trim(),
+    })
+    reportFeedback.value = {
+      type: target.type,
+      id: target.id,
+      text: 'Reporte enviado. Gracias por avisar.',
+      error: false,
+    }
+    reportTarget.value = null
+    reportReason.value = ''
+  } catch (err) {
+    const e = err as { response?: { data?: { error?: string } } }
+    reportFeedback.value = {
+      type: target.type,
+      id: target.id,
+      text: e.response?.data?.error || 'No se pudo enviar el reporte.',
+      error: true,
+    }
+  } finally {
+    reporting.value = false
+  }
+}
+
 const loadPage = (page: number) => {
   pagination.value.page = page
   loadPosts()
@@ -204,6 +251,13 @@ onMounted(async () => {
             {{ thread.is_pinned ? 'Desfijar' : 'Fijar' }}
           </button>
           <button
+            v-if="authStore.user?.id !== thread.author_id"
+            class="btn-secondary"
+            @click="openReport('thread', thread.id)"
+          >
+            Reportar
+          </button>
+          <button
             v-if="authStore.isModerator || authStore.user?.id === thread.author_id"
             class="btn-danger ml-auto"
             @click="handleDeleteThread"
@@ -211,6 +265,36 @@ onMounted(async () => {
             Eliminar hilo
           </button>
         </div>
+
+        <form
+          v-if="reportTarget?.type === 'thread' && reportTarget.id === thread.id"
+          class="space-y-2 border-t border-line px-5 py-3"
+          @submit.prevent="submitReport"
+        >
+          <textarea
+            v-model="reportReason"
+            rows="2"
+            class="input resize-y"
+            placeholder="Motivo del reporte"
+            aria-label="Motivo del reporte"
+            maxlength="500"
+            required
+          ></textarea>
+          <div class="flex gap-2">
+            <button type="submit" class="btn-primary" :disabled="reporting || !reportReason.trim()">
+              {{ reporting ? 'Enviando...' : 'Enviar reporte' }}
+            </button>
+            <button type="button" class="btn-secondary" @click="cancelReport">Cancelar</button>
+          </div>
+        </form>
+        <p
+          v-else-if="reportFeedback?.type === 'thread' && reportFeedback.id === thread.id"
+          class="border-t border-line px-5 py-2 text-xs"
+          :class="reportFeedback.error ? 'text-danger' : 'text-success'"
+          role="status"
+        >
+          {{ reportFeedback.text }}
+        </p>
       </section>
 
       <section class="card overflow-hidden">
@@ -285,6 +369,42 @@ onMounted(async () => {
                   Eliminar
                 </button>
               </div>
+
+              <div v-if="authStore.isAuthenticated && authStore.user?.id !== post.author_id" class="mt-2">
+                <button class="text-xs text-tx-muted transition-colors hover:text-primary" @click="openReport('post', post.id)">
+                  Reportar
+                </button>
+              </div>
+
+              <form
+                v-if="reportTarget?.type === 'post' && reportTarget.id === post.id"
+                class="mt-2 space-y-2"
+                @submit.prevent="submitReport"
+              >
+                <textarea
+                  v-model="reportReason"
+                  rows="2"
+                  class="input resize-y"
+                  placeholder="Motivo del reporte"
+                  aria-label="Motivo del reporte"
+                  maxlength="500"
+                  required
+                ></textarea>
+                <div class="flex gap-2">
+                  <button type="submit" class="btn-primary" :disabled="reporting || !reportReason.trim()">
+                    {{ reporting ? 'Enviando...' : 'Enviar reporte' }}
+                  </button>
+                  <button type="button" class="btn-secondary" @click="cancelReport">Cancelar</button>
+                </div>
+              </form>
+              <p
+                v-else-if="reportFeedback?.type === 'post' && reportFeedback.id === post.id"
+                class="mt-2 text-xs"
+                :class="reportFeedback.error ? 'text-danger' : 'text-success'"
+                role="status"
+              >
+                {{ reportFeedback.text }}
+              </p>
             </div>
           </li>
         </ol>

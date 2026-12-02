@@ -141,6 +141,7 @@ const onLeave = (el: Element) => {
         <RouterLink to="/forum" class="nav-tab">Foro</RouterLink>
         <RouterLink v-if="authStore.isAuthenticated" to="/create-thread" class="nav-tab">Nuevo hilo</RouterLink>
         <RouterLink v-if="authStore.isAuthenticated" to="/profile" class="nav-tab">Perfil</RouterLink>
+        <RouterLink v-if="authStore.isModerator" to="/admin" class="nav-tab">Administración</RouterLink>
         <RouterLink to="/search" class="nav-tab">Buscar</RouterLink>
       </nav>
     </div>
@@ -160,6 +161,7 @@ const onLeave = (el: Element) => {
           <RouterLink to="/forum" class="mobile-link">Foro</RouterLink>
           <RouterLink v-if="authStore.isAuthenticated" to="/create-thread" class="mobile-link">Nuevo hilo</RouterLink>
           <RouterLink v-if="authStore.isAuthenticated" to="/profile" class="mobile-link">Mi perfil</RouterLink>
+          <RouterLink v-if="authStore.isModerator" to="/admin" class="mobile-link">Administración</RouterLink>
           <RouterLink to="/search" class="mobile-link">Buscar</RouterLink>
           <hr class="my-2 border-line" />
           <RouterLink v-if="!authStore.isAuthenticated" to="/login" class="mobile-link">Iniciar sesión</RouterLink>

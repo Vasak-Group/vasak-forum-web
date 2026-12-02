@@ -162,6 +162,61 @@ export interface ChangePasswordRequest {
   new_password: string
 }
 
+export interface AdminUser extends User {
+  is_active: boolean
+}
+
+export interface UpdateUserRequest {
+  role?: 'user' | 'moderator' | 'admin'
+  is_active?: boolean
+}
+
+export interface Report {
+  id: string
+  reporter_id: string
+  target_type: 'thread' | 'post'
+  thread_id: string
+  post_id: string | null
+  reason: string
+  status: 'pending' | 'resolved'
+  resolved_by: string | null
+  resolution_note: string | null
+  resolved_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ReportWithContext extends Report {
+  reporter_username: string
+  thread_title: string
+  thread_slug: string
+  category_slug: string
+  post_excerpt: string | null
+}
+
+export interface CreateReportRequest {
+  target_type: 'thread' | 'post'
+  target_id: string
+  reason: string
+}
+
+export interface ResolveReportRequest {
+  resolution_note?: string
+}
+
+export interface ReportListParams {
+  status?: 'pending' | 'resolved'
+  page?: number
+  per_page?: number
+}
+
+export interface AdminUserListParams {
+  role?: 'user' | 'moderator' | 'admin'
+  is_active?: boolean
+  page?: number
+  per_page?: number
+}
+
 export interface ApiError {
   error: string
   code: string

@@ -1,11 +1,12 @@
 {
   "name": "vasak-forum-web-mvp",
   "private": true,
-  "version": "0.1.4",
+  "version": "0.1.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
+    "test": "bun test",
     "preview": "vite preview"
   },
   "dependencies": {

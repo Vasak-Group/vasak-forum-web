@@ -19,6 +19,14 @@ import type {
   ThreadListParams,
   SearchThreadsParams,
   SearchResult,
+  AdminUser,
+  AdminUserListParams,
+  UpdateUserRequest,
+  Report,
+  ReportWithContext,
+  ReportListParams,
+  CreateReportRequest,
+  ResolveReportRequest,
 } from '@/types'
 
 // Auth endpoints
@@ -106,4 +114,25 @@ export const postApi = {
 export const searchApi = {
   search: (params: SearchThreadsParams) =>
     api.get<SearchResult>('/search', { params }),
+}
+
+// Admin endpoints
+export const userApi = {
+  list: (params?: AdminUserListParams) =>
+    api.get<PaginatedResponse<AdminUser>>('/users', { params }),
+
+  update: (id: string, data: UpdateUserRequest) =>
+    api.put<AdminUser>(`/users/${id}`, data),
+}
+
+// Report endpoints
+export const reportApi = {
+  create: (data: CreateReportRequest) =>
+    api.post<Report>('/reports', data),
+
+  list: (params?: ReportListParams) =>
+    api.get<PaginatedResponse<ReportWithContext>>('/reports', { params }),
+
+  resolve: (id: string, data: ResolveReportRequest = {}) =>
+    api.put<ReportWithContext>(`/reports/${id}/resolve`, data),
 }
