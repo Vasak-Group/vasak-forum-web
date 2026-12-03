@@ -164,6 +164,48 @@ export interface ChangePasswordRequest {
 
 export interface AdminUser extends User {
   is_active: boolean
+  total_xp: number
+  current_level: number
+  streak_days: number
+}
+
+export interface GamificationProfile {
+  user_id: string
+  total_xp: number
+  current_level: number
+  xp_to_next_level: number
+  streak_days: number
+  last_activity_at: string | null
+  last_login_at: string | null
+  gamification_rank: GamificationRankInfo | null
+  special_ranks: SpecialRankInfo[]
+  recent_achievements: AchievementInfo[]
+}
+
+export interface GamificationRankInfo {
+  name: string
+  min_level: number
+  max_level: number | null
+  icon: string | null
+  color: string | null
+}
+
+export interface SpecialRankInfo {
+  name: string
+  description: string | null
+  icon: string | null
+  color: string | null
+  granted_at: string
+}
+
+export interface AchievementInfo {
+  id: string
+  name: string
+  description: string
+  icon_url: string | null
+  tier: number
+  xp_reward: number
+  unlocked_at: string
 }
 
 export interface UpdateUserRequest {

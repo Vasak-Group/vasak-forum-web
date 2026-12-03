@@ -42,6 +42,17 @@
   --status-success-dark: #a6e3a1;
   --status-warning-dark: #f9e2af;
 
+  /* Tier colors (Bronze/Silver/Gold) */
+  --color-tier-1: #cd7f32;    /* Bronze */
+  --color-tier-1-text: #1e1e2e;
+  --color-tier-2: #c0c0c0;    /* Silver */
+  --color-tier-2-text: #1e1e2e;
+  --color-tier-3: #ffd700;    /* Gold */
+  --color-tier-3-text: #1e1e2e;
+  --color-tier-1-dark: #e6a864;
+  --color-tier-2-dark: #e8e8e8;
+  --color-tier-3-dark: #fff3a0;
+
   --use-primary: var(--primary);
   --use-secondary: var(--secondary);
   --use-ui-background: var(--ui-background);
@@ -69,6 +80,11 @@
   --use-status-error: var(--status-error-dark);
   --use-status-success: var(--status-success-dark);
   --use-status-warning: var(--status-warning-dark);
+
+  /* Tier colors dark */
+  --color-tier-1: var(--color-tier-1-dark);
+  --color-tier-2: var(--color-tier-2-dark);
+  --color-tier-3: var(--color-tier-3-dark);
 }
 
 /* Los colores entran a Tailwind como roles, no como valores: todo lo que sigue

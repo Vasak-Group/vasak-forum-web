@@ -27,6 +27,7 @@ import type {
   ReportListParams,
   CreateReportRequest,
   ResolveReportRequest,
+  GamificationProfile,
 } from '@/types'
 
 // Auth endpoints
@@ -123,6 +124,9 @@ export const userApi = {
 
   update: (id: string, data: UpdateUserRequest) =>
     api.put<AdminUser>(`/users/${id}`, data),
+
+  getGamificationProfile: (id: string) =>
+    api.get<GamificationProfile>(`/users/${id}/gamification`),
 }
 
 // Report endpoints

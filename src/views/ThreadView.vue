@@ -235,6 +235,25 @@ onMounted(async () => {
             <span aria-hidden="true">·</span>
             <span>{{ thread.reply_count }} respuestas</span>
           </div>
+          <!-- Gamification OP postbit -->
+          <div v-if="thread.total_xp !== undefined" class="mt-2 flex flex-wrap items-center gap-2 text-xs text-tx-muted">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-soft text-primary">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              Nv. {{ thread.current_level }}
+            </span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-soft text-yellow-700 dark:text-yellow-300">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              {{ thread.total_xp.toLocaleString() }} XP
+            </span>
+            <span v-if="thread.streak_days > 0" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-soft text-red-700 dark:text-red-300">
+              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+              Racha {{ thread.streak_days }}d
+            </span>
+            <span v-if="thread.gamification_rank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full" :style="{ backgroundColor: thread.gamification_rank.color + '20', color: thread.gamification_rank.color }">
+              <span v-if="thread.gamification_rank.icon" class="text-[10px]">{{ thread.gamification_rank.icon }}</span>
+              {{ thread.gamification_rank.name }}
+            </span>
+          </div>
         </div>
 
         <div class="markdown-content px-5 py-5" v-html="renderMarkdown(thread.content)"></div>
@@ -339,6 +358,25 @@ onMounted(async () => {
                 <span v-if="post.is_solution" class="badge badge-success">Solución</span>
                 <span v-if="post.author_role === 'moderator'" class="badge badge-primary">Moderador</span>
                 <span v-else-if="post.author_role === 'admin'" class="badge badge-danger">Admin</span>
+              </div>
+              <!-- Gamification postbit -->
+              <div v-if="post.total_xp !== undefined" class="mt-1 flex flex-wrap items-center gap-2 text-xs text-tx-muted">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-soft text-primary">
+                  <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                  Nv. {{ post.current_level }}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-soft text-yellow-700 dark:text-yellow-300">
+                  <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  {{ post.total_xp.toLocaleString() }} XP
+                </span>
+                <span v-if="post.streak_days > 0" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-soft text-red-700 dark:text-red-300">
+                  <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+                  Racha {{ post.streak_days }}d
+                </span>
+                <span v-if="post.gamification_rank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full" :style="{ backgroundColor: post.gamification_rank.color + '20', color: post.gamification_rank.color }">
+                  <span v-if="post.gamification_rank.icon" class="text-[10px]">{{ post.gamification_rank.icon }}</span>
+                  {{ post.gamification_rank.name }}
+                </span>
               </div>
 
               <div class="markdown-content mt-2" v-html="renderMarkdown(post.content)"></div>
