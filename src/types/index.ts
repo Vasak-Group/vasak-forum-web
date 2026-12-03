@@ -103,6 +103,8 @@ export interface ThreadWithDetails extends Thread {
   author_username: string
   author_display_name: string | null
   author_avatar_url: string | null
+  poll?: Poll
+  prefix?: ThreadPrefix
 }
 
 export interface Post {
@@ -263,4 +265,138 @@ export interface ApiError {
   error: string
   code: string
   details?: any
+}
+
+// Reaction types
+export type ReactionType = 'like' | 'love' | 'useful' | 'funny' | 'disagree'
+
+export interface ReactionCounts {
+  [key: string]: number
+}
+
+export interface ReactionResponse {
+  counts: ReactionCounts
+  user_reaction: ReactionType | null
+}
+
+export interface AddReactionRequest {
+  reaction_type: ReactionType
+}
+
+// Notification types
+export type NotificationType =
+  | 'mention'
+  | 'reaction'
+  | 'reply'
+  | 'solution'
+  | 'achievement'
+  | 'watch_thread'
+  | 'watch_user'
+
+export interface Notification {
+  id: string
+  user_id: string
+  notification_type: NotificationType
+  title: string
+  message: string
+  data: Record<string, any> | null
+  read_at: string | null
+  created_at: string
+}
+
+export interface NotificationResponse {
+  id: string
+  notification_type: NotificationType
+  title: string
+  message: string
+  data: Record<string, any> | null
+  read_at: string | null
+  created_at: string
+}
+
+export interface NotificationsSummaryResponse {
+  unread_count: number
+  notifications: NotificationResponse[]
+}
+
+export interface MarkNotificationsReadRequest {
+  notification_ids: string[]
+}
+
+export interface NotificationListParams {
+  page?: number
+  per_page?: number
+  unread_only?: boolean
+}
+
+// Watch types
+export interface ThreadWatch {
+  id: string
+  thread_id: string
+  user_id: string
+  created_at: string
+}
+
+export interface UserWatch {
+  id: string
+  watcher_id: string
+  watched_id: string
+  created_at: string
+}
+
+export interface WatchStatusResponse {
+  is_watching: boolean
+}
+
+// Poll types (from Phase 1)
+export interface PollOption {
+  id: string
+  text: string
+  vote_count: number
+  voted: boolean
+}
+
+export interface Poll {
+  id: string
+  options: PollOption[]
+  closes_at: string | null
+  public_votes: boolean
+}
+
+export interface ThreadWithDetails extends Thread {
+  category_name: string
+  category_slug: string
+  author_username: string
+  author_display_name: string | null
+  author_avatar_url: string | null
+  poll?: Poll
+  prefix?: ThreadPrefix
+}
+
+export interface ThreadPrefix {
+  id: string
+  category_id: string
+  name: string
+  slug: string
+  color: string | null
+  is_required: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
+export interface CreateThreadPrefixRequest {
+  name: string
+  slug: string
+  color?: string
+  is_required?: boolean
+  sort_order?: number
+}
+
+export interface UpdateThreadPrefixRequest {
+  name?: string
+  slug?: string
+  color?: string
+  is_required?: boolean
+  sort_order?: number
 }

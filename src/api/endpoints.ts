@@ -28,6 +28,21 @@ import type {
   CreateReportRequest,
   ResolveReportRequest,
   GamificationProfile,
+  ReactionType,
+  ReactionResponse,
+  AddReactionRequest,
+  Notification,
+  NotificationResponse,
+  NotificationsSummaryResponse,
+  MarkNotificationsReadRequest,
+  NotificationListParams,
+  NotificationType,
+  ThreadWatch,
+  UserWatch,
+  WatchStatusResponse,
+  ThreadPrefix,
+  Poll,
+  PollOption,
 } from '@/types'
 
 // Auth endpoints
@@ -72,43 +87,43 @@ export const categoryApi = {
 // Thread endpoints
 export const threadApi = {
   list: (params?: ThreadListParams) =>
-    api.get<PaginatedResponse<ThreadWithDetails>>('/threads', { params }),
+    api.get<PaginatedResponse<ThreadWithDetails>>('/threads', { params }).then(r => r.data),
 
   create: (data: CreateThreadRequest) =>
-    api.post<ThreadWithDetails>('/threads', data),
+    api.post<ThreadWithDetails>('/threads', data).then(r => r.data),
 
   get: (id: string) =>
-    api.get<ThreadWithDetails>(`/threads/${id}`),
+    api.get<ThreadWithDetails>(`/threads/${id}`).then(r => r.data),
 
   getBySlug: (categorySlug: string, threadSlug: string) =>
-    api.get<ThreadWithDetails>(`/threads/by-slug/${categorySlug}/${threadSlug}`),
+    api.get<ThreadWithDetails>(`/threads/by-slug/${categorySlug}/${threadSlug}`).then(r => r.data),
 
   update: (id: string, data: UpdateThreadRequest) =>
-    api.put<ThreadWithDetails>(`/threads/${id}`, data),
+    api.put<ThreadWithDetails>(`/threads/${id}`, data).then(r => r.data),
 
   delete: (id: string) =>
-    api.delete(`/threads/${id}`),
+    api.delete(`/threads/${id}`).then(r => r.data),
 }
 
 // Post endpoints
 export const postApi = {
   list: (threadId: string, params?: { page?: number; per_page?: number }) =>
-    api.get<PaginatedResponse<PostWithAuthor>>(`/threads/${threadId}/posts`, { params }),
+    api.get<PaginatedResponse<PostWithAuthor>>(`/threads/${threadId}/posts`, { params }).then(r => r.data),
 
   create: (threadId: string, data: CreatePostRequest) =>
-    api.post<PostWithAuthor>(`/threads/${threadId}/posts`, data),
+    api.post<PostWithAuthor>(`/threads/${threadId}/posts`, data).then(r => r.data),
 
   update: (id: string, data: UpdatePostRequest) =>
-    api.put<PostWithAuthor>(`/posts/${id}`, data),
+    api.put<PostWithAuthor>(`/posts/${id}`, data).then(r => r.data),
 
   markSolution: (id: string) =>
-    api.post<PostWithAuthor>(`/posts/${id}/solution`),
+    api.post<PostWithAuthor>(`/posts/${id}/solution`).then(r => r.data),
 
   unmarkSolution: (id: string) =>
-    api.delete<PostWithAuthor>(`/posts/${id}/solution`),
+    api.delete<PostWithAuthor>(`/posts/${id}/solution`).then(r => r.data),
 
   delete: (id: string) =>
-    api.delete(`/posts/${id}`),
+    api.delete(`/posts/${id}`).then(r => r.data),
 }
 
 // Search endpoints
@@ -139,4 +154,61 @@ export const reportApi = {
 
   resolve: (id: string, data: ResolveReportRequest = {}) =>
     api.put<ReportWithContext>(`/reports/${id}/resolve`, data),
+}
+
+// Reaction endpoints
+export const reactionApi = {
+  addPostReaction: (postId: string, data: AddReactionRequest) =>
+    api.post<ReactionResponse>(`/reactions/posts/${postId}/reactions`, data),
+
+  addThreadReaction: (threadId: string, data: AddReactionRequest) =>
+    api.post<ReactionResponse>(`/reactions/threads/${threadId}/reactions`, data),
+}
+
+// Notification endpoints
+export const notificationApi = {
+  list: (params?: NotificationListParams) =>
+    api.get<PaginatedResponse<NotificationResponse>>('/notifications', { params }),
+
+  getSummary: () =>
+    api.get<NotificationsSummaryResponse>('/notifications/summary'),
+
+  markAsRead: (id: string) =>
+    api.put(`/notifications/${id}/read`),
+
+  markMultipleAsRead: (data: MarkNotificationsReadRequest) =>
+    api.put('/notifications/read', data),
+}
+
+// Watch endpoints
+export const watchApi = {
+  watchThread: (threadId: string) =>
+    api.post<ThreadWatch>(`/watches/threads/${threadId}/watch`),
+
+  unwatchThread: (threadId: string) =>
+    api.delete(`/watches/threads/${threadId}/watch`),
+
+  getThreadWatchStatus: (threadId: string) =>
+    api.get<WatchStatusResponse>(`/watches/threads/${threadId}/watch`),
+
+  watchUser: (userId: string) =>
+    api.post<UserWatch>(`/watches/users/${userId}/watch`),
+
+  unwatchUser: (userId: string) =>
+    api.delete(`/watches/users/${userId}/watch`),
+}
+
+// Thread prefix endpoints
+export const threadPrefixApi = {
+  listByCategory: (categoryId: string) =>
+    api.get<ThreadPrefix[]>(`/categories/${categoryId}/prefixes`),
+
+  create: (data: { name: string; slug: string; color?: string; is_required?: boolean; sort_order?: number }) =>
+    api.post<ThreadPrefix>('/thread-prefixes', data),
+
+  update: (id: string, data: { name?: string; slug?: string; color?: string; is_required?: boolean; sort_order?: number }) =>
+    api.put<ThreadPrefix>(`/thread-prefixes/${id}`, data),
+
+  delete: (id: string) =>
+    api.delete(`/thread-prefixes/${id}`),
 }
