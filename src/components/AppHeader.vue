@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import NotificationBell from '@/components/NotificationBell.vue'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -79,6 +80,8 @@ const onLeave = (el: Element) => {
           </div>
 
           <div v-if="authStore.isAuthenticated" class="relative">
+            <NotificationBell />
+
             <button
               class="flex items-center gap-2 rounded-full p-1.5 pr-2 transition-colors hover:bg-veil"
               :aria-expanded="showDropdown"

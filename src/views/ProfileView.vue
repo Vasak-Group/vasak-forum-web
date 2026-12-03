@@ -46,6 +46,11 @@ const xpProgress = computed(() => {
   const total = gamification.value.total_xp + gamification.value.xp_to_next_level
   return total > 0 ? (gamification.value.total_xp / total) * 100 : 0
 })
+
+const avatarStyle = computed(() => {
+  if (!user.value?.avatar_url) return {}
+  return { backgroundImage: `url(${user.value.avatar_url})` }
+})
 </script>
 
 <template>
@@ -56,7 +61,7 @@ const xpProgress = computed(() => {
           <div
             v-if="user?.avatar_url"
             class="h-24 w-24 rounded-full bg-cover bg-center ring-1 ring-line"
-            :style="{ backgroundImage: 'url(' + (user?.avatar_url || '') + ')' }"
+            :style="avatarStyle"
           />
           <div v-else class="grid h-24 w-24 place-items-center rounded-full bg-primary-soft text-4xl font-bold text-primary">
             {{ user?.username?.charAt(0).toUpperCase() }}
