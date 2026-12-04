@@ -5,6 +5,7 @@ import { notificationApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import type { NotificationType, NotificationsSummaryResponse, NotificationResponse } from '@/types'
 import { formatDate } from '@/utils/date'
+import { getWebSocket } from '@/composables/useWebSocket'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -18,6 +19,9 @@ const showAll = ref(false)
 const unreadCount = computed(() => summary.value?.unread_count ?? 0)
 const notifications = computed(() => summary.value?.notifications ?? [])
 const hasNotifications = computed(() => summary.value !== null && (showAll.value ? notifications.value.length > 0 : unreadCount.value > 0 || notifications.value.length > 0))
+
+// WebSocket unsubscribers
+const wsUnsubscribers = ref<(() => void)[]>([])
 
 const notificationIcons: Record<NotificationType, string> = {
   mention: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
@@ -113,17 +117,62 @@ function getTimeAgo(dateStr: string): string {
   return formatDate(dateStr)
 }
 
-watch(() => authStore.isAuthenticated, (val) => {
-  if (val) {
+// WebSocket integration
+const ws = getWebSocket()
+
+// Setup WebSocket handlers
+onMounted(() => {
+  if (authStore.isAuthenticated) {
     loadSummary()
+
+    // Start WebSocket auto-connect
+    ws.startAutoConnect()
+
+    // Handle real-time notification
+    const unsubNotification = ws.on('Notification', (data: any) => {
+      const notification = data.notification
+      if (summary.value) {
+        summary.value.unread_count += 1
+        summary.value.notifications.unshift({
+          ...notification,
+          read_at: null,
+        })
+      } else {
+        loadSummary()
+      }
+    })
+
+    // Handle notification summary updates
+    const unsubSummary = ws.on('NotificationSummary', (data: any) => {
+      if (summary.value) {
+        summary.value.unread_count = data.unread_count
+      }
+    })
+
+    // Handle new post in watched thread
+    const unsubNewPost = ws.on('NewPost', (data: any) => {
+      // Optionally reload summary to get the new notification
+      loadSummary()
+    })
+
+    // Store unsubscribe functions for cleanup
+    wsUnsubscribers.value = [unsubNotification, unsubSummary, unsubNewPost]
   } else {
     summary.value = null
   }
 })
 
-onMounted(() => {
-  if (authStore.isAuthenticated) {
+onUnmounted(() => {
+  // Cleanup WebSocket handlers
+  wsUnsubscribers.value.forEach((unsub) => unsub())
+  wsUnsubscribers.value = []
+})
+
+watch(() => authStore.isAuthenticated, (val) => {
+  if (val) {
     loadSummary()
+  } else {
+    summary.value = null
   }
 })
 
