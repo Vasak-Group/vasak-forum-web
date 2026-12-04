@@ -148,7 +148,7 @@ const getVisiblePages = computed(() => {
           <li v-for="thread in threads" :key="thread.id">
             <RouterLink
               :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug } }"
-              class="group grid gap-3 px-5 py-4 transition-colors hover:bg-veil md:grid-cols-[minmax(0,1fr)_6rem_13rem] md:items-center"
+              class="group grid gap-3 px-5 py-4 transition-colors hover:bg-veil touch-target md:grid-cols-[minmax(0,1fr)_6rem_13rem] md:items-center"
             >
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
@@ -166,7 +166,7 @@ const getVisiblePages = computed(() => {
                   <span class="font-medium text-tx">{{ thread.author_username }}</span>
                   <span aria-hidden="true">·</span>
                   <span>{{ formatDate(thread.created_at) }}</span>
-                  <span class="md:hidden">{{ thread.reply_count }} respuestas · {{ thread.view_count }} vistas</span>
+                  <span>{{ thread.reply_count }} respuestas · {{ thread.view_count }} vistas</span>
                 </div>
               </div>
 
@@ -198,13 +198,13 @@ const getVisiblePages = computed(() => {
         </div>
       </div>
 
-      <div v-if="pagination.total_pages > 1" class="flex items-center justify-center gap-2 border-t border-line px-5 py-3">
+      <div v-if="pagination.total_pages > 1" class="flex flex-wrap items-center justify-center gap-2 border-t border-line px-5 py-3">
         <button class="btn-secondary" :disabled="pagination.page === 1" @click="handlePageChange(pagination.page - 1)">Anterior</button>
-        <div class="flex gap-1">
+        <div class="flex flex-wrap gap-1 justify-center">
           <button
             v-for="page in getVisiblePages"
             :key="page"
-            class="h-9 min-w-9 rounded-lg border px-3 text-sm font-medium transition-colors"
+            class="h-10 min-w-10 rounded-lg border px-3 text-sm font-medium transition-colors touch-target"
             :class="page === pagination.page ? 'border-primary bg-primary text-on-primary' : 'border-line bg-surface text-tx hover:bg-veil'"
             @click="handlePageChange(page)"
           >

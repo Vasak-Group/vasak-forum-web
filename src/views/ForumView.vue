@@ -83,7 +83,7 @@ onMounted(() => {
           <li v-for="category in categories" :key="category.id">
             <RouterLink
               :to="{ name: 'category', params: { categorySlug: category.slug } }"
-              class="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 px-4 py-4 transition-colors hover:bg-veil md:grid-cols-[auto_minmax(0,1fr)_6rem_13rem]"
+              class="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 px-4 py-4 transition-colors hover:bg-veil touch-target md:grid-cols-[auto_minmax(0,1fr)_6rem_13rem]"
             >
               <span
                 class="grid h-11 w-11 shrink-0 place-items-center rounded-lg"

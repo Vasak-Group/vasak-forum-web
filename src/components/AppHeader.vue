@@ -48,7 +48,8 @@ const onLeave = (el: Element) => {
           </span>
         </RouterLink>
 
-        <form class="ml-auto hidden max-w-md flex-1 md:block" role="search" @submit.prevent="submitSearch">
+        <!-- Search: visible on all screens, collapsible on mobile -->
+        <form class="ml-auto hidden sm:block max-w-md flex-1" role="search" @submit.prevent="submitSearch">
           <div class="relative">
             <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tx-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -62,6 +63,17 @@ const onLeave = (el: Element) => {
             />
           </div>
         </form>
+
+        <!-- Mobile search button -->
+        <button
+          class="ml-auto rounded-lg p-2 text-tx transition-colors hover:bg-veil sm:hidden"
+          aria-label="Buscar"
+          @click="mobileMenuOpen = true; searchQuery = ''"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </button>
 
         <div class="ml-auto flex items-center gap-2 md:ml-0">
           <div v-if="!authStore.isAuthenticated" class="hidden items-center gap-2 md:flex">

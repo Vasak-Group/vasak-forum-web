@@ -755,67 +755,91 @@ onMounted(() => {
       <!-- Moderación -->
       <div v-else-if="activeTab === 'moderation'" class="space-y-5 px-5 py-5">
         <!-- Stats -->
-        <div v-if="moderationStats" class="grid gap-4 sm:grid-cols-3 lg:grid-cols-9">
-          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+        <div v-if="moderationStats" class="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-9">
+          <div class="card p-3 lg:col-span-1">
             <p class="text-xs text-tx-muted">Baneos totales</p>
-            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_bans }}</p>
+            <p class="text-xl font-bold text-tx">{{ moderationStats.total_bans }}</p>
           </div>
-          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+          <div class="card p-3 lg:col-span-1">
             <p class="text-xs text-tx-muted">Suspensiones totales</p>
-            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_suspensions }}</p>
+            <p class="text-xl font-bold text-tx">{{ moderationStats.total_suspensions }}</p>
           </div>
-          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+          <div class="card p-3 sm:col-span-2 lg:col-span-1">
             <p class="text-xs text-tx-muted">Reportes resueltos</p>
-            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_reports_resolved }}</p>
+            <p class="text-xl font-bold text-tx">{{ moderationStats.total_reports_resolved }}</p>
           </div>
-          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+          <div class="card p-3 sm:col-span-2 lg:col-span-1">
             <p class="text-xs text-tx-muted">Reportes pendientes</p>
-            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_reports_pending }}</p>
+            <p class="text-xl font-bold text-tx">{{ moderationStats.total_reports_pending }}</p>
           </div>
-          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+          <div class="card p-3 lg:col-span-1">
             <p class="text-xs text-tx-muted">Hilos cerrados</p>
-            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_threads_locked }}</p>
+            <p class="text-xl font-bold text-tx">{{ moderationStats.total_threads_locked }}</p>
           </div>
-          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+          <div class="card p-3 lg:col-span-1">
             <p class="text-xs text-tx-muted">Mensajes eliminados</p>
-            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_posts_deleted }}</p>
+            <p class="text-xl font-bold text-tx">{{ moderationStats.total_posts_deleted }}</p>
           </div>
-          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+          <div class="card p-3 lg:col-span-1">
             <p class="text-xs text-tx-muted">Acciones hoy</p>
-            <p class="text-2xl font-bold text-tx">{{ moderationStats.actions_today }}</p>
+            <p class="text-xl font-bold text-tx">{{ moderationStats.actions_today }}</p>
           </div>
-          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+          <div class="card p-3 lg:col-span-1">
             <p class="text-xs text-tx-muted">Esta semana</p>
-            <p class="text-2xl font-bold text-tx">{{ moderationStats.actions_this_week }}</p>
+            <p class="text-xl font-bold text-tx">{{ moderationStats.actions_this_week }}</p>
           </div>
-          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+          <div class="card p-3 lg:col-span-1">
             <p class="text-xs text-tx-muted">Este mes</p>
-            <p class="text-2xl font-bold text-tx">{{ moderationStats.actions_this_month }}</p>
+            <p class="text-xl font-bold text-tx">{{ moderationStats.actions_this_month }}</p>
           </div>
         </div>
 
         <!-- Filters -->
         <div class="card p-4 border-t border-line">
-          <div class="flex flex-wrap gap-3">
-            <select v-model="moderationLogFilters.moderator_id" class="input max-w-40" aria-label="Filtrar por moderador">
+          <div class="flex flex-wrap gap-2">
+            <select v-model="moderationLogFilters.moderator_id" class="input max-w-full sm:max-w-40" aria-label="Filtrar por moderador">
               <option value="">Todos los moderadores</option>
             </select>
-            <select v-model="moderationLogFilters.target_user_id" class="input max-w-40" aria-label="Filtrar por usuario objetivo">
+            <select v-model="moderationLogFilters.target_user_id" class="input max-w-full sm:max-w-40" aria-label="Filtrar por usuario objetivo">
               <option value="">Todos los usuarios</option>
             </select>
-            <select v-model="moderationLogFilters.action" class="input max-w-48" aria-label="Filtrar por acción">
+            <select v-model="moderationLogFilters.action" class="input max-w-full sm:max-w-48" aria-label="Filtrar por acción">
               <option value="">Todas las acciones</option>
               <option v-for="act in Object.keys(moderationActionLabels)" :key="act" :value="act">{{ getModerationActionLabel(act as ModerationAction) }}</option>
             </select>
-            <input v-model="moderationLogFilters.date_from" type="date" class="input max-w-40" aria-label="Desde fecha" />
-            <input v-model="moderationLogFilters.date_to" type="date" class="input max-w-40" aria-label="Hasta fecha" />
+            <input v-model="moderationLogFilters.date_from" type="date" class="input max-w-full sm:max-w-40" aria-label="Desde fecha" />
+            <input v-model="moderationLogFilters.date_to" type="date" class="input max-w-full sm:max-w-40" aria-label="Hasta fecha" />
           </div>
         </div>
 
         <!-- Logs -->
         <div class="card overflow-hidden">
           <p v-if="moderationLogsLoading" class="p-5 text-center text-sm text-tx-muted">Cargando logs de moderación...</p>
-          <div v-else-if="moderationLogs" class="overflow-x-auto">
+          
+          <!-- Mobile card view -->
+          <div v-else-if="moderationLogs" class="md:hidden space-y-3 p-4 divide-y divide-line">
+            <div v-for="log in moderationLogs.data" :key="log.id" class="py-3">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="badge" :class="log.action.startsWith('user_') ? 'badge-danger' : log.action.startsWith('thread_') ? 'badge-warning' : log.action.startsWith('post_') ? 'badge-primary' : log.action.startsWith('report_') ? 'badge-success' : 'badge-primary'">
+                  {{ getModerationActionLabel(log.action) }}
+                </span>
+                <span class="text-xs text-tx-muted">{{ formatDate(log.created_at) }}</span>
+              </div>
+              <div class="grid gap-1 text-sm">
+                <div><span class="font-medium text-tx-muted">Moderador:</span> <span class="text-tx">{{ log.moderator_username }}</span></div>
+                <div v-if="log.target_username"><span class="font-medium text-tx-muted">Usuario:</span> <span class="text-tx">{{ log.target_username }}</span></div>
+                <div v-if="log.target_thread_title"><span class="font-medium text-tx-muted">Hilo:</span> <span class="text-tx truncate">{{ log.target_thread_title }}</span></div>
+                <div v-else-if="log.target_post_excerpt"><span class="font-medium text-tx-muted">Mensaje:</span> <span class="text-tx truncate">{{ log.target_post_excerpt }}</span></div>
+                <div v-if="log.reason"><span class="font-medium text-tx-muted">Razón:</span> <span class="text-tx">{{ log.reason }}</span></div>
+              </div>
+            </div>
+            <div v-if="moderationLogs.data.length === 0" class="py-8 text-center text-sm text-tx-muted">
+              No hay logs de moderación.
+            </div>
+          </div>
+
+          <!-- Desktop table view -->
+          <div v-else class="hidden md:block overflow-x-auto">
             <table class="w-full text-sm">
               <thead class="bg-veil/50">
                 <tr class="border-b border-line">
@@ -828,7 +852,7 @@ onMounted(() => {
                 </tr>
               </thead>
               <tbody class="divide-y divide-line">
-                <tr v-for="log in moderationLogs.data" :key="log.id" class="hover:bg-veil/30">
+                <tr v-for="log in moderationLogs!.data" :key="log.id" class="hover:bg-veil/30">
                   <td class="px-4 py-2">
                     <span class="badge" :class="log.action.startsWith('user_') ? 'badge-danger' : log.action.startsWith('thread_') ? 'badge-warning' : log.action.startsWith('post_') ? 'badge-primary' : log.action.startsWith('report_') ? 'badge-success' : 'badge-primary'">
                       {{ getModerationActionLabel(log.action) }}
@@ -846,14 +870,14 @@ onMounted(() => {
                 </tr>
               </tbody>
             </table>
-            <div v-if="moderationLogs.data.length === 0" class="p-5 text-center text-sm text-tx-muted">
+            <div v-if="moderationLogs!.data.length === 0" class="p-5 text-center text-sm text-tx-muted">
               No hay logs de moderación.
             </div>
           </div>
-          <div v-if="moderationLogs && moderationLogs.total_pages > 1" class="flex items-center justify-center gap-2 p-4 border-t border-line">
+          <div v-if="moderationLogs && moderationLogs.total_pages > 1" class="flex flex-wrap items-center justify-center gap-2 p-4 border-t border-line">
             <button class="btn-secondary" :disabled="(moderationLogFilters.page ?? 1) === 1" @click="moderationLogFilters.page = (moderationLogFilters.page ?? 1) - 1; loadModerationLogs()">Anterior</button>
-            <span class="text-xs text-tx-muted">Página {{ moderationLogs.page }} de {{ moderationLogs.total_pages }}</span>
-            <button class="btn-secondary" :disabled="(moderationLogFilters.page ?? 1) >= moderationLogs.total_pages" @click="moderationLogFilters.page = (moderationLogFilters.page ?? 1) + 1; loadModerationLogs()">Siguiente</button>
+            <span class="text-xs text-tx-muted">Página {{ moderationLogs!.page }} de {{ moderationLogs!.total_pages }}</span>
+            <button class="btn-secondary" :disabled="(moderationLogFilters.page ?? 1) >= moderationLogs!.total_pages" @click="moderationLogFilters.page = (moderationLogFilters.page ?? 1) + 1; loadModerationLogs()">Siguiente</button>
           </div>
         </div>
 
@@ -873,7 +897,7 @@ onMounted(() => {
                 <p v-if="userNotesMap[user.id]?.length === 0" class="text-xs text-tx-muted">Sin notas.</p>
                 <ul v-else class="space-y-2 max-h-40 overflow-y-auto">
                   <li v-for="note in userNotesMap[user.id]" :key="note.id" class="p-2 rounded bg-veil/50 border border-line">
-                    <div class="flex items-start justify-between gap-2">
+                    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div class="flex-1 min-w-0">
                         <p class="text-xs text-tx">{{ note.note }}</p>
                         <p class="text-[10px] text-tx-muted">
@@ -882,18 +906,18 @@ onMounted(() => {
                         </p>
                       </div>
                       <div class="flex gap-1">
-                        <button v-if="editingNoteId !== note.id" class="btn-secondary text-xs p-1" @click="startEditNote(note)" aria-label="Editar nota">
-                          <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        <button v-if="editingNoteId !== note.id" class="btn-secondary text-xs p-2 touch-target" @click="startEditNote(note)" aria-label="Editar nota">
+                          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                         </button>
-                        <button v-if="editingNoteId !== note.id" class="btn-danger text-xs p-1" @click="deleteUserNote(note)" aria-label="Eliminar nota">
-                          <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        <button v-if="editingNoteId !== note.id" class="btn-danger text-xs p-2 touch-target" @click="deleteUserNote(note)" aria-label="Eliminar nota">
+                          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                         </button>
                         <div v-else class="flex gap-1">
-                          <button class="btn-primary text-xs p-1" @click="saveEditNote(note)" aria-label="Guardar">
-                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                          <button class="btn-primary text-xs p-2 touch-target" @click="saveEditNote(note)" aria-label="Guardar">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
                           </button>
-                          <button class="btn-secondary text-xs p-1" @click="cancelEditNote" aria-label="Cancelar">
-                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                          <button class="btn-secondary text-xs p-2 touch-target" @click="cancelEditNote" aria-label="Cancelar">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                           </button>
                         </div>
                       </div>
@@ -904,7 +928,7 @@ onMounted(() => {
               </div>
               <div class="mt-3">
                 <textarea v-model="newNoteContent[user.id]" class="input w-full mb-2" maxlength="2000" rows="2" placeholder="Nueva nota (privada)..." />
-                <button class="btn-primary text-sm w-full" @click="createUserNote(user.id)" :disabled="!newNoteContent[user.id]?.trim()">Añadir nota</button>
+                <button class="btn-primary text-sm w-full touch-target" @click="createUserNote(user.id)" :disabled="!newNoteContent[user.id]?.trim()">Añadir nota</button>
               </div>
             </div>
           </div>
@@ -912,7 +936,7 @@ onMounted(() => {
 
         <!-- Ban/Suspend Modal -->
         <Teleport to="body">
-          <div v-if="banUserModal.user" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div v-if="banUserModal.user" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 safe-top safe-bottom">
             <div class="card w-full max-w-md p-6 space-y-4">
               <h3 class="text-lg font-semibold text-tx">{{ banUserModal.type === 'ban' ? 'Banear usuario' : 'Suspender usuario' }}</h3>
               <p class="text-sm text-tx-muted">Usuario: <strong>{{ banUserModal.user.username }}</strong></p>
@@ -921,7 +945,7 @@ onMounted(() => {
                 <textarea v-model="banForm.reason" class="input" maxlength="500" rows="3" placeholder="Motivo del baneo/suspensión..." required />
               </div>
               <div v-if="banUserModal.type === 'ban'">
-                <label class="label flex items-center gap-2 cursor-pointer">
+                <label class="label flex items-center gap-2 cursor-pointer touch-target">
                   <input v-model="banForm.permanent" type="checkbox" class="checkbox" />
                   <span class="text-sm">Baneo permanente</span>
                 </label>
@@ -934,9 +958,9 @@ onMounted(() => {
                 <label class="label">Días de suspensión</label>
                 <input v-model.number="banForm.duration_days" type="number" min="1" max="3650" class="input" />
               </div>
-              <div class="flex justify-end gap-2 pt-2">
-                <button class="btn-secondary" @click="closeBanModal">Cancelar</button>
-                <button class="btn-danger" @click="submitBan" :disabled="banning || !banForm.reason.trim()">
+              <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
+                <button class="btn-secondary touch-target" @click="closeBanModal">Cancelar</button>
+                <button class="btn-danger touch-target" @click="submitBan" :disabled="banning || !banForm.reason.trim()">
                   {{ banning ? 'Procesando...' : (banUserModal.type === 'ban' ? 'Banear' : 'Suspender') }}
                 </button>
               </div>

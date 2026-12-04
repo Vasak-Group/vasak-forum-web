@@ -468,7 +468,7 @@ onMounted(async () => {
             v-for="post in posts"
             :id="'post-' + post.id"
             :key="post.id"
-            class="flex gap-4 px-5 py-4 transition-colors"
+            class="flex gap-4 px-4 py-4 transition-colors touch-target"
           >
             <div class="shrink-0">
               <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="h-10 w-10 rounded-full object-cover" />
@@ -490,7 +490,7 @@ onMounted(async () => {
                 <span v-if="post.is_solution" class="badge badge-success">Solución</span>
                 <span v-if="post.author_role === 'moderator'" class="badge badge-primary">Moderador</span>
                 <span v-else-if="post.author_role === 'admin'" class="badge badge-danger">Admin</span>
-              
+               
               </div>
 
               <div class="markdown-content mt-2" v-html="renderMarkdown(post.content)"></div>
