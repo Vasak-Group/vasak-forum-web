@@ -42,7 +42,7 @@ const handleSubmit = async (e: Event) => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-md py-6">
+  <div class="mx-auto max-w-md py-6 px-4">
     <div class="card p-6 sm:p-8">
       <div class="text-center">
         <h1 class="text-2xl font-bold tracking-tight text-tx">Crear tu cuenta</h1>
@@ -59,30 +59,30 @@ const handleSubmit = async (e: Event) => {
 
         <div>
           <label for="email" class="label">Correo electrónico</label>
-          <input id="email" v-model="email" name="email" type="email" required autocomplete="email" class="input" placeholder="vos@ejemplo.com" />
+          <input id="email" v-model="email" name="email" type="email" required autocomplete="email" class="input touch-target" placeholder="vos@ejemplo.com" />
         </div>
 
         <div>
           <label for="username" class="label">Nombre de usuario</label>
-          <input id="username" v-model="username" name="username" type="text" required autocomplete="username" class="input" placeholder="tu_usuario" />
+          <input id="username" v-model="username" name="username" type="text" required autocomplete="username" class="input touch-target" placeholder="tu_usuario" />
         </div>
 
         <div>
           <label for="display_name" class="label">Nombre para mostrar <span class="text-tx-muted">(opcional)</span></label>
-          <input id="display_name" v-model="displayName" name="display_name" type="text" autocomplete="name" class="input" placeholder="Cómo te van a ver" />
+          <input id="display_name" v-model="displayName" name="display_name" type="text" autocomplete="name" class="input touch-target" placeholder="Cómo te van a ver" />
         </div>
 
         <div>
           <label for="password" class="label">Contraseña</label>
-          <input id="password" v-model="password" name="password" type="password" required autocomplete="new-password" class="input" placeholder="Mínimo 8 caracteres" />
+          <input id="password" v-model="password" name="password" type="password" required autocomplete="new-password" class="input touch-target" placeholder="Mínimo 8 caracteres" />
         </div>
 
         <div>
           <label for="confirm_password" class="label">Confirmar contraseña</label>
-          <input id="confirm_password" v-model="confirmPassword" name="confirm_password" type="password" required autocomplete="new-password" class="input" placeholder="Repetí la contraseña" />
+          <input id="confirm_password" v-model="confirmPassword" name="confirm_password" type="password" required autocomplete="new-password" class="input touch-target" placeholder="Repetí la contraseña" />
         </div>
 
-        <button type="submit" :disabled="loading" class="btn-primary w-full justify-center">
+        <button type="submit" :disabled="loading" class="btn-primary w-full justify-center touch-target">
           {{ loading ? 'Creando cuenta...' : 'Crear cuenta' }}
         </button>
       </form>

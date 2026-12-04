@@ -58,9 +58,9 @@ onMounted(() => search())
         type="search"
         placeholder="Buscar hilos, personas y categorías..."
         aria-label="Buscar en el foro"
-        class="input"
+        class="input touch-target"
       />
-      <button type="submit" :disabled="loading" class="btn-primary shrink-0 justify-center">
+      <button type="submit" :disabled="loading" class="btn-primary shrink-0 justify-center touch-target">
         {{ loading ? 'Buscando...' : 'Buscar' }}
       </button>
     </form>
@@ -74,7 +74,7 @@ onMounted(() => search())
           <li v-for="thread in result.threads.data" :key="thread.id">
             <RouterLink
               :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug } }"
-              class="block px-5 py-3 transition-colors hover:bg-veil"
+              class="block px-5 py-4 transition-colors hover:bg-veil touch-target"
             >
               <p class="text-sm font-medium text-tx">{{ thread.title }}</p>
               <p class="mt-0.5 text-xs text-tx-muted">
@@ -91,7 +91,7 @@ onMounted(() => search())
           <li v-for="category in result.categories" :key="category.id">
             <RouterLink
               :to="{ name: 'category', params: { categorySlug: category.slug } }"
-              class="block px-5 py-3 transition-colors hover:bg-veil"
+              class="block px-5 py-4 transition-colors hover:bg-veil touch-target"
             >
               <p class="text-sm font-medium text-tx">{{ category.name }}</p>
               <p v-if="category.description" class="mt-0.5 text-xs text-tx-muted">{{ category.description }}</p>
@@ -103,7 +103,7 @@ onMounted(() => search())
       <section v-if="result.users.length" class="card overflow-hidden">
         <h2 class="border-b border-line px-5 py-3 text-sm font-semibold text-tx">Personas</h2>
         <ul class="divide-y divide-line">
-          <li v-for="user in result.users" :key="user.id" class="px-5 py-3 text-sm text-tx">
+          <li v-for="user in result.users" :key="user.id" class="px-5 py-4 text-sm text-tx touch-target">
             {{ user.display_name || user.username }}
           </li>
         </ul>

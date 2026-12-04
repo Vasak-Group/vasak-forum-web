@@ -30,7 +30,7 @@ const handleSubmit = async (e: Event) => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-md py-6">
+  <div class="mx-auto max-w-md py-6 px-4">
     <div class="card p-6 sm:p-8">
       <div class="text-center">
         <h1 class="text-2xl font-bold tracking-tight text-tx">Iniciar sesión</h1>
@@ -47,20 +47,20 @@ const handleSubmit = async (e: Event) => {
 
         <div>
           <label for="email" class="label">Correo electrónico</label>
-          <input id="email" v-model="email" name="email" type="email" required autocomplete="email" class="input" placeholder="vos@ejemplo.com" />
+          <input id="email" v-model="email" name="email" type="email" required autocomplete="email" class="input touch-target" placeholder="vos@ejemplo.com" />
         </div>
 
         <div>
           <label for="password" class="label">Contraseña</label>
-          <input id="password" v-model="password" name="password" type="password" required autocomplete="current-password" class="input" placeholder="Tu contraseña" />
+          <input id="password" v-model="password" name="password" type="password" required autocomplete="current-password" class="input touch-target" placeholder="Tu contraseña" />
         </div>
 
-        <label class="flex items-center gap-2 text-sm text-tx-muted">
+        <label class="flex items-center gap-2 text-sm text-tx-muted touch-target">
           <input id="remember_me" v-model="rememberMe" name="remember_me" type="checkbox" class="h-4 w-4 rounded border-line-strong text-primary focus:ring-primary" />
           Recordarme
         </label>
 
-        <button type="submit" :disabled="loading" class="btn-primary w-full justify-center">
+        <button type="submit" :disabled="loading" class="btn-primary w-full justify-center touch-target">
           {{ loading ? 'Iniciando sesión...' : 'Iniciar sesión' }}
         </button>
       </form>
