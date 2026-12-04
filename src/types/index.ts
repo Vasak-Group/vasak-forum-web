@@ -169,6 +169,9 @@ export interface AdminUser extends User {
   total_xp: number
   current_level: number
   streak_days: number
+  banned_until: string | null
+  ban_reason: string | null
+  banned_by: string | null
 }
 
 export interface GamificationProfile {
@@ -399,4 +402,103 @@ export interface UpdateThreadPrefixRequest {
   color?: string
   is_required?: boolean
   sort_order?: number
+}
+
+// Moderation types (Phase 7)
+export type ModerationAction =
+  | 'user_ban'
+  | 'user_unban'
+  | 'user_suspend'
+  | 'user_unsuspend'
+  | 'thread_lock'
+  | 'thread_unlock'
+  | 'thread_pin'
+  | 'thread_unpin'
+  | 'thread_delete'
+  | 'post_delete'
+  | 'post_mark_solution'
+  | 'post_unmark_solution'
+  | 'report_resolve'
+  | 'report_dismiss'
+  | 'category_create'
+  | 'category_update'
+  | 'category_delete'
+  | 'user_note_add'
+  | 'user_note_update'
+  | 'user_note_delete'
+
+export interface ModerationLog {
+  id: string
+  moderator_id: string
+  target_user_id: string | null
+  target_thread_id: string | null
+  target_post_id: string | null
+  action: ModerationAction
+  reason: string | null
+  details: Record<string, any> | null
+  created_at: string
+}
+
+export interface ModerationLogWithContext extends ModerationLog {
+  moderator_username: string
+  target_username: string | null
+  target_thread_title: string | null
+  target_post_excerpt: string | null
+}
+
+export interface ModerationLogListParams {
+  moderator_id?: string
+  target_user_id?: string
+  action?: ModerationAction
+  date_from?: string
+  date_to?: string
+  page?: number
+  per_page?: number
+}
+
+export interface UserNote {
+  id: string
+  user_id: string
+  moderator_id: string
+  note: string
+  is_private: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface UserNoteWithContext extends UserNote {
+  username: string
+  moderator_username: string
+}
+
+export interface CreateUserNoteRequest {
+  note: string
+  is_private?: boolean
+}
+
+export interface UpdateUserNoteRequest {
+  note?: string
+  is_private?: boolean
+}
+
+export interface BanUserRequest {
+  reason: string
+  duration_days?: number
+  permanent?: boolean
+}
+
+export interface UnbanUserRequest {
+  reason?: string
+}
+
+export interface ModerationStats {
+  total_bans: number
+  total_suspensions: number
+  total_reports_resolved: number
+  total_reports_pending: number
+  total_threads_locked: number
+  total_posts_deleted: number
+  actions_today: number
+  actions_this_week: number
+  actions_this_month: number
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch, Teleport } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { categoryApi, reportApi, threadApi, userApi } from '@/api/endpoints'
+import { categoryApi, reportApi, threadApi, userApi, moderationApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate } from '@/utils/date'
 import type {
@@ -10,19 +10,32 @@ import type {
   PaginatedResponse,
   ReportWithContext,
   ThreadWithDetails,
+  ModerationLogWithContext,
+  ModerationLogListParams,
+  UserNoteWithContext,
+  CreateUserNoteRequest,
+  UpdateUserNoteRequest,
+  BanUserRequest,
+  UnbanUserRequest,
+  ModerationAction,
+  ModerationStats,
 } from '@/types'
 
 const authStore = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
-const tabs = ['categories', 'users', 'content', 'reports'] as const
+const isAdmin = computed(() => authStore.isAdmin)
+const isModerator = computed(() => authStore.isModerator)
+
+const tabs = ['categories', 'users', 'content', 'reports', 'moderation'] as const
 type Tab = (typeof tabs)[number]
 const labels: Record<Tab, string> = {
   categories: 'Categorías',
   users: 'Usuarios',
   content: 'Contenido',
   reports: 'Reportes',
+  moderation: 'Moderación',
 }
 
 const activeTab = computed<Tab>(() => {
@@ -188,12 +201,12 @@ const loadThreads = async () => {
   notice.value = null
   try {
     const res = await threadApi.list({ page: threadPage.value, per_page: 20, sort: 'newest' })
-    const clamped = clampPage(threadPage.value, res.data.total_pages)
+    const clamped = clampPage(threadPage.value, res.total_pages)
     if (clamped !== threadPage.value) {
       threadPage.value = clamped
       return loadThreads()
     }
-    threads.value = res.data
+    threads.value = res
   } catch (e) {
     threads.value = null
     report(e, 'No se pudo cargar el contenido.')
@@ -273,14 +286,208 @@ watch(reportStatus, () => {
   loadReports()
 })
 
+// Moderation
+const moderationLogs = ref<PaginatedResponse<ModerationLogWithContext> | null>(null)
+const moderationLogsLoading = ref(false)
+const moderationLogFilters = ref<ModerationLogListParams>({
+  page: 1,
+  per_page: 20,
+})
+const moderationStats = ref<ModerationStats | null>(null)
+
+const loadModerationLogs = async () => {
+  moderationLogsLoading.value = true
+  error.value = null
+  notice.value = null
+  try {
+    const res = await moderationApi.getModerationLogs(moderationLogFilters.value)
+    const clamped = clampPage(moderationLogFilters.value.page!, res.data.total_pages)
+    if (clamped !== moderationLogFilters.value.page) {
+      moderationLogFilters.value.page = clamped
+      return loadModerationLogs()
+    }
+    moderationLogs.value = res.data
+    if (!moderationStats.value) {
+      try {
+        const statsRes = await moderationApi.getModerationStats()
+        moderationStats.value = statsRes.data
+      } catch {
+        // Ignore stats error
+      }
+    }
+  } catch (e) {
+    moderationLogs.value = null
+    report(e, 'No se pudieron cargar los logs de moderación.')
+  } finally {
+    moderationLogsLoading.value = false
+  }
+}
+
+const moderationActionLabels: Record<ModerationAction, string> = {
+  user_ban: 'Banear usuario',
+  user_unban: 'Desbanear usuario',
+  user_suspend: 'Suspender usuario',
+  user_unsuspend: 'Levantar suspensión',
+  thread_lock: 'Cerrar hilo',
+  thread_unlock: 'Reabrir hilo',
+  thread_pin: 'Fijar hilo',
+  thread_unpin: 'Desfijar hilo',
+  thread_delete: 'Eliminar hilo',
+  post_delete: 'Eliminar mensaje',
+  post_mark_solution: 'Marcar solución',
+  post_unmark_solution: 'Desmarcar solución',
+  report_resolve: 'Resolver reporte',
+  report_dismiss: 'Descartar reporte',
+  category_create: 'Crear categoría',
+  category_update: 'Actualizar categoría',
+  category_delete: 'Eliminar categoría',
+  user_note_add: 'Añadir nota de usuario',
+  user_note_update: 'Actualizar nota de usuario',
+  user_note_delete: 'Eliminar nota de usuario',
+}
+
+const getModerationActionLabel = (action: ModerationAction) => moderationActionLabels[action] || action
+
+// User Notes
+const userNotesMap = ref<Record<string, UserNoteWithContext[]>>({})
+const userNotesLoading = ref<Record<string, boolean>>({})
+const newNoteContent = ref<Record<string, string>>({})
+const editingNoteId = ref<string | null>(null)
+const editingNoteContent = ref('')
+
+const loadUserNotes = async (userId: string) => {
+  userNotesLoading.value[userId] = true
+  try {
+    const res = await moderationApi.getUserNotes(userId)
+    userNotesMap.value[userId] = res.data
+  } catch (e) {
+    userNotesMap.value[userId] = []
+    console.error('Error loading user notes:', e)
+  } finally {
+    userNotesLoading.value[userId] = false
+  }
+}
+
+const createUserNote = async (userId: string) => {
+  const content = newNoteContent.value[userId]?.trim()
+  if (!content) return
+  try {
+    await moderationApi.createUserNote(userId, { note: content, is_private: true })
+    newNoteContent.value[userId] = ''
+    await loadUserNotes(userId)
+    ok('Nota creada.')
+  } catch (e) {
+    report(e, 'No se pudo crear la nota.')
+  }
+}
+
+const startEditNote = (note: UserNoteWithContext) => {
+  editingNoteId.value = note.id
+  editingNoteContent.value = note.note
+}
+
+const saveEditNote = async (note: UserNoteWithContext) => {
+  if (!editingNoteContent.value.trim()) return
+  try {
+    await moderationApi.updateUserNote(note.id, { note: editingNoteContent.value.trim() })
+    editingNoteId.value = null
+    editingNoteContent.value = ''
+    await loadUserNotes(note.user_id)
+    ok('Nota actualizada.')
+  } catch (e) {
+    report(e, 'No se pudo actualizar la nota.')
+  }
+}
+
+const cancelEditNote = () => {
+  editingNoteId.value = null
+  editingNoteContent.value = ''
+}
+
+const deleteUserNote = async (note: UserNoteWithContext) => {
+  if (!confirm('¿Eliminar esta nota?')) return
+  try {
+    await moderationApi.deleteUserNote(note.id)
+    await loadUserNotes(note.user_id)
+    ok('Nota eliminada.')
+  } catch (e) {
+    report(e, 'No se pudo eliminar la nota.')
+  }
+}
+
+// Ban/Suspend user
+const banUserModal = ref<{ user: AdminUser | null; type: 'ban' | 'suspend' }>({ user: null, type: 'ban' })
+const banForm = ref({ reason: '', duration_days: 7, permanent: false })
+const banning = ref(false)
+
+const openBanModal = (user: AdminUser, type: 'ban' | 'suspend') => {
+  banUserModal.value = { user, type }
+  banForm.value.reason = ''
+  banForm.value.duration_days = type === 'suspend' ? 7 : 0
+  banForm.value.permanent = type === 'ban'
+}
+
+const closeBanModal = () => {
+  banUserModal.value = { user: null, type: 'ban' }
+}
+
+const submitBan = async () => {
+  const { user, type } = banUserModal.value
+  if (!user || !banForm.value.reason.trim()) return
+  banning.value = true
+  try {
+    if (type === 'ban') {
+      await moderationApi.banUser(user.id, {
+        reason: banForm.value.reason.trim(),
+        duration_days: banForm.value.permanent ? undefined : banForm.value.duration_days,
+        permanent: banForm.value.permanent,
+      })
+      ok(banForm.value.permanent ? 'Usuario baneado permanentemente.' : 'Usuario suspendido.')
+    } else {
+      await moderationApi.banUser(user.id, {
+        reason: banForm.value.reason.trim(),
+        duration_days: banForm.value.duration_days,
+        permanent: false,
+      })
+      ok('Usuario suspendido.')
+    }
+    closeBanModal()
+    await loadUsers()
+    await loadModerationLogs()
+  } catch (e) {
+    report(e, 'No se pudo banear/suspender al usuario.')
+  } finally {
+    banning.value = false
+  }
+}
+
+const unbanUser = async (user: AdminUser) => {
+  const reason = prompt('Razón para desbanear/levantar suspensión (opcional):')
+  if (reason === null) return // User cancelled
+  try {
+    await moderationApi.unbanUser(user.id, { reason: reason || undefined })
+    ok('Usuario desbaneado / suspensión levantada.')
+    await loadUsers()
+    await loadModerationLogs()
+  } catch (e) {
+    report(e, 'No se pudo desbanear al usuario.')
+  }
+}
+
 const loadActiveTab = () => {
   if (activeTab.value === 'categories') loadCategories()
   else if (activeTab.value === 'users') loadUsers()
   else if (activeTab.value === 'content') loadThreads()
-  else loadReports()
+  else if (activeTab.value === 'reports') loadReports()
+  else if (activeTab.value === 'moderation') loadModerationLogs()
 }
 
 watch(activeTab, loadActiveTab)
+
+watch(() => [moderationLogFilters.value.moderator_id, moderationLogFilters.value.target_user_id, moderationLogFilters.value.action, moderationLogFilters.value.date_from, moderationLogFilters.value.date_to], () => {
+  moderationLogFilters.value.page = 1
+  loadModerationLogs()
+})
 
 onMounted(() => {
   if (!authStore.isModerator) {
@@ -543,6 +750,199 @@ onMounted(() => {
           <span class="text-xs text-tx-muted">Página {{ reports.page }} de {{ reports.total_pages }}</span>
           <button class="btn-secondary" :disabled="reportPage >= reports.total_pages" @click="reportPage++; loadReports()">Siguiente</button>
         </div>
+      </div>
+
+      <!-- Moderación -->
+      <div v-else-if="activeTab === 'moderation'" class="space-y-5 px-5 py-5">
+        <!-- Stats -->
+        <div v-if="moderationStats" class="grid gap-4 sm:grid-cols-3 lg:grid-cols-9">
+          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+            <p class="text-xs text-tx-muted">Baneos totales</p>
+            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_bans }}</p>
+          </div>
+          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+            <p class="text-xs text-tx-muted">Suspensiones totales</p>
+            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_suspensions }}</p>
+          </div>
+          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+            <p class="text-xs text-tx-muted">Reportes resueltos</p>
+            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_reports_resolved }}</p>
+          </div>
+          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+            <p class="text-xs text-tx-muted">Reportes pendientes</p>
+            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_reports_pending }}</p>
+          </div>
+          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+            <p class="text-xs text-tx-muted">Hilos cerrados</p>
+            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_threads_locked }}</p>
+          </div>
+          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+            <p class="text-xs text-tx-muted">Mensajes eliminados</p>
+            <p class="text-2xl font-bold text-tx">{{ moderationStats.total_posts_deleted }}</p>
+          </div>
+          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+            <p class="text-xs text-tx-muted">Acciones hoy</p>
+            <p class="text-2xl font-bold text-tx">{{ moderationStats.actions_today }}</p>
+          </div>
+          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+            <p class="text-xs text-tx-muted">Esta semana</p>
+            <p class="text-2xl font-bold text-tx">{{ moderationStats.actions_this_week }}</p>
+          </div>
+          <div class="card p-4 sm:col-span-3 lg:col-span-1">
+            <p class="text-xs text-tx-muted">Este mes</p>
+            <p class="text-2xl font-bold text-tx">{{ moderationStats.actions_this_month }}</p>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card p-4 border-t border-line">
+          <div class="flex flex-wrap gap-3">
+            <select v-model="moderationLogFilters.moderator_id" class="input max-w-40" aria-label="Filtrar por moderador">
+              <option value="">Todos los moderadores</option>
+            </select>
+            <select v-model="moderationLogFilters.target_user_id" class="input max-w-40" aria-label="Filtrar por usuario objetivo">
+              <option value="">Todos los usuarios</option>
+            </select>
+            <select v-model="moderationLogFilters.action" class="input max-w-48" aria-label="Filtrar por acción">
+              <option value="">Todas las acciones</option>
+              <option v-for="act in Object.keys(moderationActionLabels)" :key="act" :value="act">{{ getModerationActionLabel(act as ModerationAction) }}</option>
+            </select>
+            <input v-model="moderationLogFilters.date_from" type="date" class="input max-w-40" aria-label="Desde fecha" />
+            <input v-model="moderationLogFilters.date_to" type="date" class="input max-w-40" aria-label="Hasta fecha" />
+          </div>
+        </div>
+
+        <!-- Logs -->
+        <div class="card overflow-hidden">
+          <p v-if="moderationLogsLoading" class="p-5 text-center text-sm text-tx-muted">Cargando logs de moderación...</p>
+          <div v-else-if="moderationLogs" class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-veil/50">
+                <tr class="border-b border-line">
+                  <th class="text-left px-4 py-2 text-xs uppercase text-tx-muted">Acción</th>
+                  <th class="text-left px-4 py-2 text-xs uppercase text-tx-muted">Moderador</th>
+                  <th class="text-left px-4 py-2 text-xs uppercase text-tx-muted">Usuario objetivo</th>
+                  <th class="text-left px-4 py-2 text-xs uppercase text-tx-muted">Objetivo</th>
+                  <th class="text-left px-4 py-2 text-xs uppercase text-tx-muted">Razón</th>
+                  <th class="text-left px-4 py-2 text-xs uppercase text-tx-muted">Fecha</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line">
+                <tr v-for="log in moderationLogs.data" :key="log.id" class="hover:bg-veil/30">
+                  <td class="px-4 py-2">
+                    <span class="badge" :class="log.action.startsWith('user_') ? 'badge-danger' : log.action.startsWith('thread_') ? 'badge-warning' : log.action.startsWith('post_') ? 'badge-primary' : log.action.startsWith('report_') ? 'badge-success' : 'badge-primary'">
+                      {{ getModerationActionLabel(log.action) }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-2 font-medium text-tx">{{ log.moderator_username }}</td>
+                  <td class="px-4 py-2">{{ log.target_username || '—' }}</td>
+                  <td class="px-4 py-2 text-xs text-tx-muted">
+                    <span v-if="log.target_thread_title">Hilo: {{ log.target_thread_title }}</span>
+                    <span v-else-if="log.target_post_excerpt">Mensaje: {{ log.target_post_excerpt }}</span>
+                    <span v-else>—</span>
+                  </td>
+                  <td class="px-4 py-2 text-xs text-tx-muted max-w-xs truncate">{{ log.reason || '—' }}</td>
+                  <td class="px-4 py-2 text-xs text-tx-muted">{{ formatDate(log.created_at) }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div v-if="moderationLogs.data.length === 0" class="p-5 text-center text-sm text-tx-muted">
+              No hay logs de moderación.
+            </div>
+          </div>
+          <div v-if="moderationLogs && moderationLogs.total_pages > 1" class="flex items-center justify-center gap-2 p-4 border-t border-line">
+            <button class="btn-secondary" :disabled="(moderationLogFilters.page ?? 1) === 1" @click="moderationLogFilters.page = (moderationLogFilters.page ?? 1) - 1; loadModerationLogs()">Anterior</button>
+            <span class="text-xs text-tx-muted">Página {{ moderationLogs.page }} de {{ moderationLogs.total_pages }}</span>
+            <button class="btn-secondary" :disabled="(moderationLogFilters.page ?? 1) >= moderationLogs.total_pages" @click="moderationLogFilters.page = (moderationLogFilters.page ?? 1) + 1; loadModerationLogs()">Siguiente</button>
+          </div>
+        </div>
+
+        <!-- User Notes (admin only) -->
+        <div v-if="isAdmin" class="space-y-5 pt-5 border-t border-line">
+          <h3 class="text-lg font-semibold text-tx">Notas de moderador</h3>
+          <div v-if="users && users.data.length > 0" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div v-for="user in users.data" :key="user.id" class="card p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="font-medium text-tx">{{ user.username }}</span>
+                <span class="badge" :class="user.is_active ? 'badge-success' : 'badge-warning'">
+                  {{ user.is_active ? 'Activo' : 'Inactivo' }}
+                </span>
+              </div>
+              <div v-if="userNotesLoading[user.id]" class="text-xs text-tx-muted">Cargando...</div>
+              <div v-else class="space-y-2">
+                <p v-if="userNotesMap[user.id]?.length === 0" class="text-xs text-tx-muted">Sin notas.</p>
+                <ul v-else class="space-y-2 max-h-40 overflow-y-auto">
+                  <li v-for="note in userNotesMap[user.id]" :key="note.id" class="p-2 rounded bg-veil/50 border border-line">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex-1 min-w-0">
+                        <p class="text-xs text-tx">{{ note.note }}</p>
+                        <p class="text-[10px] text-tx-muted">
+                          por {{ note.moderator_username }} · {{ formatDate(note.created_at) }}
+                          <span v-if="note.is_private" class="ml-1 badge badge-warning">Privada</span>
+                        </p>
+                      </div>
+                      <div class="flex gap-1">
+                        <button v-if="editingNoteId !== note.id" class="btn-secondary text-xs p-1" @click="startEditNote(note)" aria-label="Editar nota">
+                          <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        </button>
+                        <button v-if="editingNoteId !== note.id" class="btn-danger text-xs p-1" @click="deleteUserNote(note)" aria-label="Eliminar nota">
+                          <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                        <div v-else class="flex gap-1">
+                          <button class="btn-primary text-xs p-1" @click="saveEditNote(note)" aria-label="Guardar">
+                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                          </button>
+                          <button class="btn-secondary text-xs p-1" @click="cancelEditNote" aria-label="Cancelar">
+                            <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    <textarea v-if="editingNoteId === note.id" v-model="editingNoteContent" class="mt-2 input" maxlength="2000" rows="2" />
+                  </li>
+                </ul>
+              </div>
+              <div class="mt-3">
+                <textarea v-model="newNoteContent[user.id]" class="input w-full mb-2" maxlength="2000" rows="2" placeholder="Nueva nota (privada)..." />
+                <button class="btn-primary text-sm w-full" @click="createUserNote(user.id)" :disabled="!newNoteContent[user.id]?.trim()">Añadir nota</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ban/Suspend Modal -->
+        <Teleport to="body">
+          <div v-if="banUserModal.user" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+            <div class="card w-full max-w-md p-6 space-y-4">
+              <h3 class="text-lg font-semibold text-tx">{{ banUserModal.type === 'ban' ? 'Banear usuario' : 'Suspender usuario' }}</h3>
+              <p class="text-sm text-tx-muted">Usuario: <strong>{{ banUserModal.user.username }}</strong></p>
+              <div>
+                <label class="label">Razón <span class="text-danger">*</span></label>
+                <textarea v-model="banForm.reason" class="input" maxlength="500" rows="3" placeholder="Motivo del baneo/suspensión..." required />
+              </div>
+              <div v-if="banUserModal.type === 'ban'">
+                <label class="label flex items-center gap-2 cursor-pointer">
+                  <input v-model="banForm.permanent" type="checkbox" class="checkbox" />
+                  <span class="text-sm">Baneo permanente</span>
+                </label>
+                <div v-if="!banForm.permanent" class="mt-2">
+                  <label class="label">Días de duración</label>
+                  <input v-model.number="banForm.duration_days" type="number" min="1" max="3650" class="input" />
+                </div>
+              </div>
+              <div v-else>
+                <label class="label">Días de suspensión</label>
+                <input v-model.number="banForm.duration_days" type="number" min="1" max="3650" class="input" />
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button class="btn-secondary" @click="closeBanModal">Cancelar</button>
+                <button class="btn-danger" @click="submitBan" :disabled="banning || !banForm.reason.trim()">
+                  {{ banning ? 'Procesando...' : (banUserModal.type === 'ban' ? 'Banear' : 'Suspender') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </Teleport>
       </div>
     </section>
   </div>

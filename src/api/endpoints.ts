@@ -43,6 +43,16 @@ import type {
   ThreadPrefix,
   Poll,
   PollOption,
+  ModerationLog,
+  ModerationLogWithContext,
+  ModerationLogListParams,
+  UserNote,
+  UserNoteWithContext,
+  CreateUserNoteRequest,
+  UpdateUserNoteRequest,
+  BanUserRequest,
+  UnbanUserRequest,
+  ModerationStats,
 } from '@/types'
 
 // Auth endpoints
@@ -103,6 +113,9 @@ export const threadApi = {
 
   delete: (id: string) =>
     api.delete(`/threads/${id}`).then(r => r.data),
+
+  votePoll: (threadId: string, optionId: string) =>
+    api.post(`/threads/${threadId}/poll/vote`, { option_id: optionId }).then(r => r.data),
 }
 
 // Post endpoints
@@ -211,4 +224,31 @@ export const threadPrefixApi = {
 
   delete: (id: string) =>
     api.delete(`/thread-prefixes/${id}`),
+}
+
+// Moderation endpoints (Phase 7)
+export const moderationApi = {
+  banUser: (userId: string, data: BanUserRequest) =>
+    api.post<AdminUser>(`/api/users/${userId}/ban`, data),
+
+  unbanUser: (userId: string, data?: UnbanUserRequest) =>
+    api.post<AdminUser>(`/api/users/${userId}/unban`, data || {}),
+
+  getModerationLogs: (params?: ModerationLogListParams) =>
+    api.get<PaginatedResponse<ModerationLogWithContext>>('/api/admin/moderation-logs', { params }),
+
+  getModerationStats: () =>
+    api.get<ModerationStats>('/api/admin/moderation-stats'),
+
+  createUserNote: (userId: string, data: CreateUserNoteRequest) =>
+    api.post<UserNoteWithContext>(`/api/admin/users/${userId}/notes`, data),
+
+  getUserNotes: (userId: string) =>
+    api.get<UserNoteWithContext[]>(`/api/admin/users/${userId}/notes`),
+
+  updateUserNote: (noteId: string, data: UpdateUserNoteRequest) =>
+    api.put<UserNoteWithContext>(`/api/admin/user-notes/${noteId}`, data),
+
+  deleteUserNote: (noteId: string) =>
+    api.delete(`/api/admin/user-notes/${noteId}`),
 }

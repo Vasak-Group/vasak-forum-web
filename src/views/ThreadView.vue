@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { postApi, reportApi, threadApi, reactionApi, watchApi } from '@/api/endpoints'
+import { postApi, reportApi, threadApi, reactionApi, watchApi, threadApi as threadApiFull } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate } from '@/utils/date'
 import { renderMarkdown } from '@/utils/markdown'
 import ReactionButtons from '@/components/ReactionButtons.vue'
 import ThreadWatchButton from '@/components/ThreadWatchButton.vue'
 import MentionsAutocomplete from '@/components/MentionsAutocomplete.vue'
-import type { PostWithAuthor, ThreadWithDetails, ReactionType, ReactionCounts } from '@/types'
+import type { PostWithAuthor, ThreadWithDetails, ReactionType, ReactionCounts, Poll, PollOption } from '@/types'
 
 const route = useRoute()
 const router = useRouter()
@@ -28,6 +28,12 @@ const threadUserReaction = ref<ReactionType | null>(null)
 // Thread watch
 const threadWatching = ref(false)
 
+// Poll state
+const threadPoll = ref<Poll | null>(null)
+const userVotedOption = ref<string | null>(null)
+const pollLoading = ref(false)
+const pollError = ref<string | null>(null)
+
 const categorySlug = computed(() => route.params.categorySlug as string)
 const threadSlug = computed(() => route.params.threadSlug as string)
 
@@ -39,6 +45,18 @@ const loadThread = async () => {
   try {
     const response = await threadApi.getBySlug(categorySlug.value, threadSlug.value)
     thread.value = response.data as ThreadWithDetails
+
+    // Load poll if thread has one
+    if (thread.value?.poll) {
+      threadPoll.value = thread.value.poll
+      if (authStore.isAuthenticated) {
+        // Check if user already voted
+        const votedOption = threadPoll.value.options.find(opt => opt.voted)
+        if (votedOption) {
+          userVotedOption.value = votedOption.id
+        }
+      }
+    }
 
     // Load thread reactions if authenticated
     if (authStore.isAuthenticated && thread.value) {
@@ -163,6 +181,31 @@ const handleThreadReaction = async (type: ReactionType) => {
   }
 }
 
+const votePoll = async (optionId: string) => {
+  if (!thread.value || !threadPoll.value || pollLoading.value) return
+  if (!authStore.isAuthenticated) return
+
+  pollLoading.value = true
+  pollError.value = null
+  try {
+    await threadApiFull.votePoll(thread.value.id, optionId)
+    // Update local state
+    threadPoll.value.options.forEach(opt => {
+      if (opt.id === optionId) {
+        opt.vote_count++
+        opt.voted = true
+      } else {
+        opt.voted = false
+      }
+    })
+    userVotedOption.value = optionId
+  } catch (err: any) {
+    pollError.value = err.response?.data?.error || 'Error al votar'
+  } finally {
+    pollLoading.value = false
+  }
+}
+
 const canPost = computed(() => authStore.isAuthenticated && thread.value && !thread.value.is_locked)
 
 const reportTarget = ref<{ type: 'thread' | 'post'; id: string } | null>(null)
@@ -284,6 +327,68 @@ onMounted(async () => {
         </div>
 
         <div class="markdown-content px-5 py-5" v-html="renderMarkdown(thread.content)"></div>
+
+        <!-- Poll Display -->
+        <div v-if="threadPoll" class="border-t border-line px-5 py-4">
+          <div class="mb-3">
+            <h3 class="text-sm font-semibold text-tx">Encuesta</h3>
+            <p v-if="threadPoll.closes_at" class="text-xs text-tx-muted mt-1">
+              Cierra el {{ formatDate(threadPoll.closes_at) }}
+            </p>
+            <p v-if="threadPoll.public_votes" class="text-xs text-tx-muted mt-1">Votos públicos</p>
+          </div>
+          
+          <div v-if="pollError" class="mb-3 p-3 rounded-lg bg-danger/10 border border-danger/50 text-sm text-danger">
+            {{ pollError }}
+          </div>
+
+          <ul class="space-y-2" role="list">
+            <li v-for="option in threadPoll.options" :key="option.id" class="relative">
+              <button
+                type="button"
+                :disabled="pollLoading || userVotedOption !== null"
+                @click="votePoll(option.id)"
+                class="w-full text-left p-4 rounded-lg border transition-all"
+                :class="[
+                  'border-line hover:bg-veil',
+                  option.voted ? 'bg-primary/5 border-primary' : '',
+                  pollLoading ? 'opacity-50 cursor-wait' : '',
+                  userVotedOption !== null ? 'opacity-50' : '',
+                ]"
+                :aria-pressed="option.voted"
+              >
+                <div class="flex items-center gap-3">
+                  <div
+                    class="relative flex-1"
+                    :class="option.voted ? 'bg-primary/10' : ''"
+                  >
+                    <div class="absolute inset-0 rounded-lg" :style="{ width: option.vote_count > 0 ? `${Math.min(100, (option.vote_count / threadPoll.options.reduce((sum, o) => sum + o.vote_count, 0)) * 100)}%` : '0%' }" class="bg-primary/20 rounded-lg" />
+                    <div class="relative p-3">
+                      <p class="text-sm font-medium text-tx">{{ option.text }}</p>
+                      <p class="text-xs text-tx-muted mt-1">
+                        {{ option.vote_count }} {{ option.vote_count === 1 ? 'voto' : 'votos' }}
+                        <span v-if="threadPoll.public_votes && option.voted" class="ml-2 text-primary">(Tu voto)</span>
+                      </p>
+                    </div>
+                  </div>
+                  <div class="w-16 text-right text-sm font-mono text-tx-muted">
+                    {{ threadPoll.options.reduce((sum, o) => sum + o.vote_count, 0) > 0 ? Math.round((option.vote_count / threadPoll.options.reduce((sum, o) => sum + o.vote_count, 0)) * 100) : 0 }}%
+                  </div>
+                </div>
+              </button>
+            </li>
+          </ul>
+          
+          <div class="mt-3 text-center text-xs text-tx-muted">
+            <span v-if="userVotedOption">Gracias por votar</span>
+            <span v-else-if="!authStore.isAuthenticated">
+              <RouterLink to="/login" class="text-primary hover:underline">Inicia sesión</RouterLink> para votar
+            </span>
+            <span v-else>
+              Total: {{ threadPoll.options.reduce((sum, o) => sum + o.vote_count, 0) }} votos
+            </span>
+          </div>
+        </div>
 
         <div v-if="authStore.isAuthenticated" class="flex flex-wrap gap-2 border-t border-line px-5 py-3">
           <button
