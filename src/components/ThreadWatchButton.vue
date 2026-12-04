@@ -19,7 +19,7 @@ async function loadStatus() {
   if (!authStore.isAuthenticated) return
   try {
     const response = await watchApi.getThreadWatchStatus(props.threadId)
-    isWatching.value = response.data.is_watching
+    isWatching.value = response.is_watching
   } catch (err) {
     console.error('Error loading watch status:', err)
   }

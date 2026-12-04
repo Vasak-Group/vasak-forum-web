@@ -63,8 +63,8 @@ async function searchUsers(query: string) {
   }
   try {
     const response = await userApi.list({ page: 1, per_page: 10 })
-    const allUsers = response.data.data
-    suggestions.value = allUsers.filter(u =>
+    const allUsers = response.data
+    suggestions.value = allUsers.filter((u: User) =>
       u.username.toLowerCase().includes(query.toLowerCase()) ||
       (u.display_name && u.display_name.toLowerCase().includes(query.toLowerCase()))
     ).slice(0, 8)
@@ -181,11 +181,11 @@ function handleDocumentClick(e: MouseEvent) {
   <div class="mentions-autocomplete relative">
     <textarea
       ref="textareaRef"
-      v-model="modelValue"
+      :value="modelValue"
+      @input="handleInput"
       :disabled="disabled"
       :placeholder="placeholder"
       class="input resize-y font-mono text-sm w-full"
-      @input="handleInput"
       @keydown="handleKeydown"
       @focus="handleFocus"
       @blur="handleBlur"

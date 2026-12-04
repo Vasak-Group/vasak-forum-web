@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, onUnmounted, computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { notificationApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
@@ -13,6 +13,11 @@ const summary = ref<NotificationsSummaryResponse | null>(null)
 const isOpen = ref(false)
 const loading = ref(false)
 const showAll = ref(false)
+
+// Computed for safe access in template
+const unreadCount = computed(() => summary.value?.unread_count ?? 0)
+const notifications = computed(() => summary.value?.notifications ?? [])
+const hasNotifications = computed(() => summary.value !== null && (showAll.value ? notifications.value.length > 0 : unreadCount.value > 0 || notifications.value.length > 0))
 
 const notificationIcons: Record<NotificationType, string> = {
   mention: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
@@ -33,9 +38,10 @@ async function loadSummary() {
   loading.value = true
   try {
     const response = await notificationApi.getSummary()
-    summary.value = response.data
+    summary.value = response ?? null
   } catch (err) {
     console.error('Error loading notifications:', err)
+    summary.value = null
   } finally {
     loading.value = false
   }
@@ -43,14 +49,14 @@ async function loadSummary() {
 
 async function markAsRead(notification: NotificationResponse) {
   if (notification.read_at) return
+  const s = summary.value
+  if (!s) return
   try {
     await notificationApi.markAsRead(notification.id)
-    if (summary.value) {
-      summary.value.unread_count = Math.max(0, summary.value.unread_count - 1)
-      const idx = summary.value.notifications.findIndex(n => n.id === notification.id)
-      if (idx !== -1) {
-        summary.value.notifications[idx] = { ...notification, read_at: new Date().toISOString() }
-      }
+    s.unread_count = Math.max(0, s.unread_count - 1)
+    const idx = s.notifications.findIndex(n => n.id === notification.id)
+    if (idx !== -1) {
+      s.notifications[idx] = { ...notification, read_at: new Date().toISOString() }
     }
   } catch (err) {
     console.error('Error marking as read:', err)
@@ -58,14 +64,13 @@ async function markAsRead(notification: NotificationResponse) {
 }
 
 async function markAllAsRead() {
-  if (!summary.value || summary.value.unread_count === 0) return
-  const unreadIds = summary.value.notifications.filter(n => !n.read_at).map(n => n.id)
+  const s = summary.value
+  if (!s || s.unread_count === 0) return
+  const unreadIds = s.notifications.filter(n => !n.read_at).map(n => n.id)
   try {
     await notificationApi.markMultipleAsRead({ notification_ids: unreadIds })
-    if (summary.value) {
-      summary.value.unread_count = 0
-      summary.value.notifications = summary.value.notifications.map(n => ({ ...n, read_at: new Date().toISOString() }))
-    }
+    s.unread_count = 0
+    s.notifications = s.notifications.map(n => ({ ...n, read_at: new Date().toISOString() }))
   } catch (err) {
     console.error('Error marking all as read:', err)
   }
@@ -144,14 +149,14 @@ onUnmounted(() => {
       type="button"
       class="relative p-2 rounded-lg text-tx-muted hover:text-tx hover:bg-veil transition-colors"
       @click="isOpen = !isOpen"
-      :aria-label="summary?.unread_count > 0 ? `Notificaciones (${summary.unread_count} sin leer)` : 'Notificaciones'"
+      :aria-label="unreadCount > 0 ? `Notificaciones (${unreadCount} sin leer)` : 'Notificaciones'"
       :aria-expanded="isOpen"
     >
       <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
       </svg>
-      <span v-if="summary?.unread_count > 0" class="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-danger text-[10px] font-bold flex items-center justify-center text-on-danger" aria-hidden="true">
-        {{ summary.unread_count > 99 ? '99+' : summary.unread_count }}
+      <span v-if="unreadCount > 0" class="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-danger text-[10px] font-bold flex items-center justify-center text-on-danger" aria-hidden="true">
+        {{ unreadCount > 99 ? '99+' : unreadCount }}
       </span>
     </button>
 
@@ -164,7 +169,7 @@ onUnmounted(() => {
         <h3 class="text-sm font-semibold text-tx">Notificaciones</h3>
         <div class="flex items-center gap-2">
           <button
-            v-if="summary?.unread_count > 0"
+            v-if="unreadCount > 0"
             type="button"
             class="text-xs text-primary hover:underline"
             @click="markAllAsRead"
@@ -191,7 +196,7 @@ onUnmounted(() => {
           <p class="mt-2 text-sm">Cargando notificaciones...</p>
         </div>
 
-        <div v-else-if="!summary || (!showAll && summary.unread_count === 0 && summary.notifications.length === 0)">
+        <div v-else-if="!hasNotifications">
           <div class="px-4 py-8 text-center text-tx-muted">
             <svg class="h-10 w-10 mx-auto text-tx-muted/50" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -202,7 +207,7 @@ onUnmounted(() => {
 
         <ul v-else class="divide-y divide-line" role="list">
           <li
-            v-for="notification in showAll ? summary.notifications : summary.notifications.filter(n => !n.read_at)"
+            v-for="notification in showAll ? notifications : notifications.filter(n => !n.read_at)"
             :key="notification.id"
             class="px-4 py-3 hover:bg-veil transition-colors cursor-pointer"
             :class="{ 'bg-veil-strong': !notification.read_at }"

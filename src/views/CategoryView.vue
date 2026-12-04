@@ -38,9 +38,9 @@ const loadThreads = async () => {
       per_page: pagination.value.per_page,
       sort: sort.value,
     })
-    threads.value = response.data.data
-    pagination.value.total = response.data.total
-    pagination.value.total_pages = response.data.total_pages
+    threads.value = response.data
+    pagination.value.total = response.total
+    pagination.value.total_pages = response.total_pages
   } catch (err) {
     console.error('Error loading threads:', err)
   } finally {

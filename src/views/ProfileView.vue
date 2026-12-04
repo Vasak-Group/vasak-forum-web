@@ -1,4 +1,4 @@
-<script setup lang="ts>
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -77,22 +77,22 @@ const avatarStyle = computed(() => {
           <p v-if="user?.bio" class="mt-3 text-sm text-tx-muted">{{ user?.bio }}</p>
 
           <!-- Gamification summary in header -->
-          <div v-if="user?.total_xp !== undefined" class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-tx-muted sm:justify-start">
+          <div v-if="gamification" class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-tx-muted sm:justify-start">
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-soft text-primary">
               <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-              Nv. {{ user.current_level }}
+              Nv. {{ gamification.current_level }}
             </span>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-soft text-yellow-700 dark:text-yellow-300">
               <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-              {{ user.total_xp.toLocaleString() }} XP
+              {{ gamification.total_xp.toLocaleString() }} XP
             </span>
-            <span v-if="user.streak_days > 0" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-soft text-red-700 dark:text-red-300">
+            <span v-if="gamification.streak_days > 0" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-soft text-red-700 dark:text-red-300">
               <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
-              Racha {{ user.streak_days }}d
+              Racha {{ gamification.streak_days }}d
             </span>
-            <span v-if="user.gamification_rank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full" :style="{ backgroundColor: user.gamification_rank.color + '20', color: user.gamification_rank.color }">
-              <span v-if="user.gamification_rank.icon" class="text-[10px]">{{ user.gamification_rank.icon }}</span>
-              {{ user.gamification_rank.name }}
+            <span v-if="gamification.gamification_rank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full" :style="{ backgroundColor: (gamification.gamification_rank.color || '') + '20', color: gamification.gamification_rank.color || '' }">
+              <span v-if="gamification.gamification_rank.icon" class="text-[10px]">{{ gamification.gamification_rank.icon }}</span>
+              {{ gamification.gamification_rank.name }}
             </span>
           </div>
 
@@ -173,12 +173,12 @@ const avatarStyle = computed(() => {
           <div v-if="gamification?.gamification_rank" class="card p-5">
             <h3 class="text-sm font-semibold text-tx">Rango actual</h3>
             <div class="mt-3 flex items-center gap-4">
-              <div class="h-16 w-16 rounded-full flex items-center justify-center" :style="{ backgroundColor: gamification.gamification_rank.color + '20' }">
+              <div class="h-16 w-16 rounded-full flex items-center justify-center" :style="{ backgroundColor: (gamification.gamification_rank.color || '') + '20' }">
                 <span v-if="gamification.gamification_rank.icon" class="text-3xl">{{ gamification.gamification_rank.icon }}</span>
-                <span v-else class="text-2xl font-bold" :style="{ color: gamification.gamification_rank.color }">{{ gamification.current_level }}</span>
+                <span v-else class="text-2xl font-bold" :style="{ color: gamification.gamification_rank.color || '' }">{{ gamification.current_level }}</span>
               </div>
               <div>
-                <p class="text-lg font-semibold text-tx" :style="{ color: gamification.gamification_rank.color }">{{ gamification.gamification_rank.name }}</p>
+                <p class="text-lg font-semibold text-tx" :style="{ color: gamification.gamification_rank.color || '' }">{{ gamification.gamification_rank.name }}</p>
                 <p class="text-xs text-tx-muted">Niveles {{ gamification.gamification_rank.min_level }}–{{ gamification.gamification_rank.max_level || '∞' }}</p>
               </div>
             </div>
@@ -192,8 +192,8 @@ const avatarStyle = computed(() => {
                 v-for="rank in gamification.special_ranks"
                 :key="rank.name"
                 class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs"
-                :style="{ backgroundColor: rank.color + '20', color: rank.color, borderColor: rank.color + '60' }"
-                :title="rank.description"
+                :style="{ backgroundColor: (rank.color || '') + '20', color: rank.color || '', borderColor: (rank.color || '') + '60' }"
+                :title="rank.description || ''"
               >
                 <span v-if="rank.icon" class="text-sm">{{ rank.icon }}</span>
                 {{ rank.name }}

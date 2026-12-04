@@ -96,16 +96,16 @@ export const categoryApi = {
 
 // Thread endpoints
 export const threadApi = {
-  list: (params?: ThreadListParams) =>
+  list: (params?: ThreadListParams): Promise<PaginatedResponse<ThreadWithDetails>> =>
     api.get<PaginatedResponse<ThreadWithDetails>>('/threads', { params }).then(r => r.data),
 
-  create: (data: CreateThreadRequest) =>
+  create: (data: CreateThreadRequest): Promise<ThreadWithDetails> =>
     api.post<ThreadWithDetails>('/threads', data).then(r => r.data),
 
-  get: (id: string) =>
+  get: (id: string): Promise<ThreadWithDetails> =>
     api.get<ThreadWithDetails>(`/threads/${id}`).then(r => r.data),
 
-  getBySlug: (categorySlug: string, threadSlug: string) =>
+  getBySlug: (categorySlug: string, threadSlug: string): Promise<ThreadWithDetails> =>
     api.get<ThreadWithDetails>(`/threads/by-slug/${categorySlug}/${threadSlug}`).then(r => r.data),
 
   update: (id: string, data: UpdateThreadRequest) =>
@@ -123,19 +123,19 @@ export const postApi = {
   list: (threadId: string, params?: { page?: number; per_page?: number }) =>
     api.get<PaginatedResponse<PostWithAuthor>>(`/threads/${threadId}/posts`, { params }).then(r => r.data),
 
-  create: (threadId: string, data: CreatePostRequest) =>
+  create: (threadId: string, data: CreatePostRequest): Promise<PostWithAuthor> =>
     api.post<PostWithAuthor>(`/threads/${threadId}/posts`, data).then(r => r.data),
 
-  update: (id: string, data: UpdatePostRequest) =>
+  update: (id: string, data: UpdatePostRequest): Promise<PostWithAuthor> =>
     api.put<PostWithAuthor>(`/posts/${id}`, data).then(r => r.data),
 
-  markSolution: (id: string) =>
+  markSolution: (id: string): Promise<PostWithAuthor> =>
     api.post<PostWithAuthor>(`/posts/${id}/solution`).then(r => r.data),
 
-  unmarkSolution: (id: string) =>
+  unmarkSolution: (id: string): Promise<PostWithAuthor> =>
     api.delete<PostWithAuthor>(`/posts/${id}/solution`).then(r => r.data),
 
-  delete: (id: string) =>
+  delete: (id: string): Promise<void> =>
     api.delete(`/posts/${id}`).then(r => r.data),
 }
 
@@ -147,14 +147,14 @@ export const searchApi = {
 
 // Admin endpoints
 export const userApi = {
-  list: (params?: AdminUserListParams) =>
-    api.get<PaginatedResponse<AdminUser>>('/users', { params }),
+  list: (params?: AdminUserListParams): Promise<PaginatedResponse<AdminUser>> =>
+    api.get<PaginatedResponse<AdminUser>>('/users', { params }).then(r => r.data),
 
-  update: (id: string, data: UpdateUserRequest) =>
-    api.put<AdminUser>(`/users/${id}`, data),
+  update: (id: string, data: UpdateUserRequest): Promise<AdminUser> =>
+    api.put<AdminUser>(`/users/${id}`, data).then(r => r.data),
 
-  getGamificationProfile: (id: string) =>
-    api.get<GamificationProfile>(`/users/${id}/gamification`),
+  getGamificationProfile: (id: string): Promise<GamificationProfile> =>
+    api.get<GamificationProfile>(`/users/${id}/gamification`).then(r => r.data),
 }
 
 // Report endpoints
@@ -162,93 +162,93 @@ export const reportApi = {
   create: (data: CreateReportRequest) =>
     api.post<Report>('/reports', data),
 
-  list: (params?: ReportListParams) =>
-    api.get<PaginatedResponse<ReportWithContext>>('/reports', { params }),
+  list: (params?: ReportListParams): Promise<PaginatedResponse<ReportWithContext>> =>
+    api.get<PaginatedResponse<ReportWithContext>>('/reports', { params }).then(r => r.data),
 
-  resolve: (id: string, data: ResolveReportRequest = {}) =>
-    api.put<ReportWithContext>(`/reports/${id}/resolve`, data),
+  resolve: (id: string, data: ResolveReportRequest = {}): Promise<ReportWithContext> =>
+    api.put<ReportWithContext>(`/reports/${id}/resolve`, data).then(r => r.data),
 }
 
 // Reaction endpoints
 export const reactionApi = {
-  addPostReaction: (postId: string, data: AddReactionRequest) =>
-    api.post<ReactionResponse>(`/reactions/posts/${postId}/reactions`, data),
+  addPostReaction: (postId: string, data: AddReactionRequest): Promise<ReactionResponse> =>
+    api.post<ReactionResponse>(`/reactions/posts/${postId}/reactions`, data).then(r => r.data),
 
-  addThreadReaction: (threadId: string, data: AddReactionRequest) =>
-    api.post<ReactionResponse>(`/reactions/threads/${threadId}/reactions`, data),
+  addThreadReaction: (threadId: string, data: AddReactionRequest): Promise<ReactionResponse> =>
+    api.post<ReactionResponse>(`/reactions/threads/${threadId}/reactions`, data).then(r => r.data),
 }
 
 // Notification endpoints
 export const notificationApi = {
-  list: (params?: NotificationListParams) =>
-    api.get<PaginatedResponse<NotificationResponse>>('/notifications', { params }),
+  list: (params?: NotificationListParams): Promise<PaginatedResponse<NotificationResponse>> =>
+    api.get<PaginatedResponse<NotificationResponse>>('/notifications', { params }).then(r => r.data),
 
-  getSummary: () =>
-    api.get<NotificationsSummaryResponse>('/notifications/summary'),
+  getSummary: (): Promise<NotificationsSummaryResponse> =>
+    api.get<NotificationsSummaryResponse>('/notifications/summary').then(r => r.data),
 
-  markAsRead: (id: string) =>
-    api.put(`/notifications/${id}/read`),
+  markAsRead: (id: string): Promise<void> =>
+    api.put(`/notifications/${id}/read`).then(r => r.data),
 
-  markMultipleAsRead: (data: MarkNotificationsReadRequest) =>
-    api.put('/notifications/read', data),
+  markMultipleAsRead: (data: MarkNotificationsReadRequest): Promise<void> =>
+    api.put('/notifications/read', data).then(r => r.data),
 }
 
 // Watch endpoints
 export const watchApi = {
-  watchThread: (threadId: string) =>
-    api.post<ThreadWatch>(`/watches/threads/${threadId}/watch`),
+  watchThread: (threadId: string): Promise<ThreadWatch> =>
+    api.post<ThreadWatch>(`/watches/threads/${threadId}/watch`).then(r => r.data),
 
-  unwatchThread: (threadId: string) =>
-    api.delete(`/watches/threads/${threadId}/watch`),
+  unwatchThread: (threadId: string): Promise<void> =>
+    api.delete(`/watches/threads/${threadId}/watch`).then(r => r.data),
 
-  getThreadWatchStatus: (threadId: string) =>
-    api.get<WatchStatusResponse>(`/watches/threads/${threadId}/watch`),
+  getThreadWatchStatus: (threadId: string): Promise<WatchStatusResponse> =>
+    api.get<WatchStatusResponse>(`/watches/threads/${threadId}/watch`).then(r => r.data),
 
-  watchUser: (userId: string) =>
-    api.post<UserWatch>(`/watches/users/${userId}/watch`),
+  watchUser: (userId: string): Promise<UserWatch> =>
+    api.post<UserWatch>(`/watches/users/${userId}/watch`).then(r => r.data),
 
-  unwatchUser: (userId: string) =>
-    api.delete(`/watches/users/${userId}/watch`),
+  unwatchUser: (userId: string): Promise<void> =>
+    api.delete(`/watches/users/${userId}/watch`).then(r => r.data),
 }
 
 // Thread prefix endpoints
 export const threadPrefixApi = {
-  listByCategory: (categoryId: string) =>
-    api.get<ThreadPrefix[]>(`/categories/${categoryId}/prefixes`),
+  listByCategory: (categoryId: string): Promise<ThreadPrefix[]> =>
+    api.get<ThreadPrefix[]>(`/categories/${categoryId}/prefixes`).then(r => r.data),
 
-  create: (data: { name: string; slug: string; color?: string; is_required?: boolean; sort_order?: number }) =>
-    api.post<ThreadPrefix>('/thread-prefixes', data),
+  create: (data: { name: string; slug: string; color?: string; is_required?: boolean; sort_order?: number }): Promise<ThreadPrefix> =>
+    api.post<ThreadPrefix>('/thread-prefixes', data).then(r => r.data),
 
-  update: (id: string, data: { name?: string; slug?: string; color?: string; is_required?: boolean; sort_order?: number }) =>
-    api.put<ThreadPrefix>(`/thread-prefixes/${id}`, data),
+  update: (id: string, data: { name?: string; slug?: string; color?: string; is_required?: boolean; sort_order?: number }): Promise<ThreadPrefix> =>
+    api.put<ThreadPrefix>(`/thread-prefixes/${id}`, data).then(r => r.data),
 
-  delete: (id: string) =>
-    api.delete(`/thread-prefixes/${id}`),
+  delete: (id: string): Promise<void> =>
+    api.delete(`/thread-prefixes/${id}`).then(r => r.data),
 }
 
 // Moderation endpoints (Phase 7)
 export const moderationApi = {
-  banUser: (userId: string, data: BanUserRequest) =>
-    api.post<AdminUser>(`/api/users/${userId}/ban`, data),
+  banUser: (userId: string, data: BanUserRequest): Promise<AdminUser> =>
+    api.post<AdminUser>(`/api/users/${userId}/ban`, data).then(r => r.data),
 
-  unbanUser: (userId: string, data?: UnbanUserRequest) =>
-    api.post<AdminUser>(`/api/users/${userId}/unban`, data || {}),
+  unbanUser: (userId: string, data?: UnbanUserRequest): Promise<AdminUser> =>
+    api.post<AdminUser>(`/api/users/${userId}/unban`, data || {}).then(r => r.data),
 
-  getModerationLogs: (params?: ModerationLogListParams) =>
-    api.get<PaginatedResponse<ModerationLogWithContext>>('/api/admin/moderation-logs', { params }),
+  getModerationLogs: (params?: ModerationLogListParams): Promise<PaginatedResponse<ModerationLogWithContext>> =>
+    api.get<PaginatedResponse<ModerationLogWithContext>>('/api/admin/moderation-logs', { params }).then(r => r.data),
 
-  getModerationStats: () =>
-    api.get<ModerationStats>('/api/admin/moderation-stats'),
+  getModerationStats: (): Promise<ModerationStats> =>
+    api.get<ModerationStats>('/api/admin/moderation-stats').then(r => r.data),
 
-  createUserNote: (userId: string, data: CreateUserNoteRequest) =>
-    api.post<UserNoteWithContext>(`/api/admin/users/${userId}/notes`, data),
+  createUserNote: (userId: string, data: CreateUserNoteRequest): Promise<UserNoteWithContext> =>
+    api.post<UserNoteWithContext>(`/api/admin/users/${userId}/notes`, data).then(r => r.data),
 
-  getUserNotes: (userId: string) =>
-    api.get<UserNoteWithContext[]>(`/api/admin/users/${userId}/notes`),
+  getUserNotes: (userId: string): Promise<UserNoteWithContext[]> =>
+    api.get<UserNoteWithContext[]>(`/api/admin/users/${userId}/notes`).then(r => r.data),
 
-  updateUserNote: (noteId: string, data: UpdateUserNoteRequest) =>
-    api.put<UserNoteWithContext>(`/api/admin/user-notes/${noteId}`, data),
+  updateUserNote: (noteId: string, data: UpdateUserNoteRequest): Promise<UserNoteWithContext> =>
+    api.put<UserNoteWithContext>(`/api/admin/user-notes/${noteId}`, data).then(r => r.data),
 
-  deleteUserNote: (noteId: string) =>
-    api.delete(`/api/admin/user-notes/${noteId}`),
+  deleteUserNote: (noteId: string): Promise<void> =>
+    api.delete(`/api/admin/user-notes/${noteId}`).then(r => r.data),
 }

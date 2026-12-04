@@ -32,7 +32,7 @@ const loadCategories = async () => {
 const loadLatestThreads = async () => {
   try {
     const response = await threadApi.list({ page: 1, per_page: 5, sort: 'newest' })
-    latestThreads.value = response.data.data
+    latestThreads.value = response.data
   } catch (err) {
     console.error('Error loading latest threads:', err)
   }

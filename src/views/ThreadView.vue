@@ -34,6 +34,12 @@ const userVotedOption = ref<string | null>(null)
 const pollLoading = ref(false)
 const pollError = ref<string | null>(null)
 
+// Computed for safe access to poll options
+const pollOptions = computed(() => threadPoll.value?.options ?? [])
+const pollTotalVotes = computed(() => pollOptions.value.reduce((sum, o) => sum + o.vote_count, 0))
+const pollPublicVotes = computed(() => threadPoll.value?.public_votes ?? false)
+const pollClosesAt = computed(() => threadPoll.value?.closes_at ?? null)
+
 const categorySlug = computed(() => route.params.categorySlug as string)
 const threadSlug = computed(() => route.params.threadSlug as string)
 
@@ -44,7 +50,7 @@ const postsWithGamification = computed(() => posts.value as PostWithAuthor[])
 const loadThread = async () => {
   try {
     const response = await threadApi.getBySlug(categorySlug.value, threadSlug.value)
-    thread.value = response.data as ThreadWithDetails
+    thread.value = response as ThreadWithDetails
 
     // Load poll if thread has one
     if (thread.value?.poll) {
@@ -73,7 +79,7 @@ const loadThread = async () => {
     if (authStore.isAuthenticated && thread.value) {
       try {
         const watchResponse = await watchApi.getThreadWatchStatus(thread.value.id)
-        threadWatching.value = watchResponse.data.is_watching
+        threadWatching.value = watchResponse.is_watching
       } catch (e) {
         console.error('Error loading watch status:', e)
       }
@@ -92,9 +98,9 @@ const loadPosts = async () => {
       page: pagination.value.page,
       per_page: pagination.value.per_page,
     })
-    posts.value = response.data.data as PostWithAuthor[]
-    pagination.value.total = response.data.total
-    pagination.value.total_pages = response.data.total_pages
+    posts.value = response.data
+    pagination.value.total = response.total
+    pagination.value.total_pages = response.total_pages
   } catch (err) {
     console.error('Error loading posts:', err)
   } finally {
@@ -281,8 +287,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="space-y-6">
-    <nav v-if="thread" class="flex items-center gap-1.5 text-xs text-tx-muted" aria-label="Ruta de navegación">
+  <nav v-if="thread" class="flex items-center gap-1.5 text-xs text-tx-muted mb-6" aria-label="Ruta de navegación">
       <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
       <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -302,48 +307,35 @@ onMounted(async () => {
     <div v-if="thread" class="space-y-6">
       <section class="card overflow-hidden">
         <div class="border-b border-line px-5 py-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <span v-if="thread.is_pinned" class="badge badge-warning">Fijado</span>
-            <span v-if="thread.is_locked" class="badge badge-danger">Cerrado</span>
-          </div>
-          <h1 class="mt-2 text-xl font-bold tracking-tight text-tx sm:text-2xl">{{ thread.title }}</h1>
-
-          <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-tx-muted">
-            <span class="flex items-center gap-2 text-tx">
-              <img v-if="thread.author_avatar_url" :src="thread.author_avatar_url" :alt="thread.author_username" class="h-6 w-6 rounded-full object-cover" />
-              <span v-else class="grid h-6 w-6 place-items-center rounded-full bg-primary-soft text-[10px] font-medium text-primary">
-                {{ thread.author_username.charAt(0).toUpperCase() }}
-              </span>
-              <span class="font-medium">{{ thread.author_username }}</span>
-              <span v-if="thread.author_display_name" class="text-tx-muted">({{ thread.author_display_name }})</span>
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>{{ formatDate(thread.created_at) }}</span>
-            <span aria-hidden="true">·</span>
-            <span>{{ thread.view_count }} vistas</span>
-            <span aria-hidden="true">·</span>
-            <span>{{ thread.reply_count }} respuestas</span>
-          
+        <div class="flex flex-wrap items-center gap-2">
+          <span v-if="thread.is_pinned" class="badge badge-warning">Fijado</span>
+          <span v-if="thread.is_locked" class="badge badge-danger">Cerrado</span>
         </div>
+        <h1 class="mt-2 text-xl font-bold tracking-tight text-tx sm:text-2xl">{{ thread.title }}</h1>
 
-        <div class="markdown-content px-5 py-5" v-html="renderMarkdown(thread.content)"></div>
-
-        <!-- Poll Display -->
-        <div v-if="threadPoll" class="border-t border-line px-5 py-4">
-          <div class="mb-3">
-            <h3 class="text-sm font-semibold text-tx">Encuesta</h3>
-            <p v-if="threadPoll.closes_at" class="text-xs text-tx-muted mt-1">
-              Cierra el {{ formatDate(threadPoll.closes_at) }}
-            </p>
-            <p v-if="threadPoll.public_votes" class="text-xs text-tx-muted mt-1">Votos públicos</p>
-          </div>
+        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-tx-muted">
+          <span class="flex items-center gap-2 text-tx">
+            <img v-if="thread.author_avatar_url" :src="thread.author_avatar_url" :alt="thread.author_username" class="h-6 w-6 rounded-full object-cover" />
+            <span v-else class="grid h-6 w-6 place-items-center rounded-full bg-primary-soft text-[10px] font-medium text-primary">
+              {{ thread.author_username.charAt(0).toUpperCase() }}
+            </span>
+            <span class="font-medium">{{ thread.author_username }}</span>
+            <span v-if="thread.author_display_name" class="text-tx-muted">({{ thread.author_display_name }})</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{{ formatDate(thread.created_at) }}</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ thread.view_count }} vistas</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ thread.reply_count }} respuestas</span>
+        </div>
           
           <div v-if="pollError" class="mb-3 p-3 rounded-lg bg-danger/10 border border-danger/50 text-sm text-danger">
             {{ pollError }}
           </div>
 
           <ul class="space-y-2" role="list">
-            <li v-for="option in threadPoll.options" :key="option.id" class="relative">
+            <li v-for="option in pollOptions" :key="option.id" class="relative">
               <button
                 type="button"
                 :disabled="pollLoading || userVotedOption !== null"
@@ -362,17 +354,17 @@ onMounted(async () => {
                     class="relative flex-1"
                     :class="option.voted ? 'bg-primary/10' : ''"
                   >
-                    <div class="absolute inset-0 rounded-lg" :style="{ width: option.vote_count > 0 ? `${Math.min(100, (option.vote_count / threadPoll.options.reduce((sum, o) => sum + o.vote_count, 0)) * 100)}%` : '0%' }" class="bg-primary/20 rounded-lg" />
+                    <div class="absolute inset-0 rounded-lg bg-primary/20" :style="{ width: option.vote_count > 0 && pollTotalVotes > 0 ? `${Math.min(100, (option.vote_count / pollTotalVotes) * 100)}%` : '0%' }" />
                     <div class="relative p-3">
                       <p class="text-sm font-medium text-tx">{{ option.text }}</p>
                       <p class="text-xs text-tx-muted mt-1">
                         {{ option.vote_count }} {{ option.vote_count === 1 ? 'voto' : 'votos' }}
-                        <span v-if="threadPoll.public_votes && option.voted" class="ml-2 text-primary">(Tu voto)</span>
+                        <span v-if="pollPublicVotes && option.voted" class="ml-2 text-primary">(Tu voto)</span>
                       </p>
                     </div>
                   </div>
                   <div class="w-16 text-right text-sm font-mono text-tx-muted">
-                    {{ threadPoll.options.reduce((sum, o) => sum + o.vote_count, 0) > 0 ? Math.round((option.vote_count / threadPoll.options.reduce((sum, o) => sum + o.vote_count, 0)) * 100) : 0 }}%
+                    {{ pollTotalVotes > 0 ? Math.round((option.vote_count / pollTotalVotes) * 100) : 0 }}%
                   </div>
                 </div>
               </button>
@@ -385,7 +377,7 @@ onMounted(async () => {
               <RouterLink to="/login" class="text-primary hover:underline">Inicia sesión</RouterLink> para votar
             </span>
             <span v-else>
-              Total: {{ threadPoll.options.reduce((sum, o) => sum + o.vote_count, 0) }} votos
+              Total: {{ pollTotalVotes }} votos
             </span>
           </div>
         </div>
@@ -614,5 +606,4 @@ onMounted(async () => {
         Este hilo está cerrado. No se pueden publicar nuevas respuestas.
       </p>
     </div>
-  </div>
 </template>

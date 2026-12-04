@@ -38,7 +38,7 @@ async function handleAddReaction(type: ReactionType) {
   try {
     const apiImport = await import('@/api/endpoints')
     const reactionApi = apiImport.reactionApi
-    let response: ReactionResponse
+    let response
     if (props.type === 'post') {
       response = await reactionApi.addPostReaction(props.targetId, { reaction_type: type })
     } else {

@@ -376,6 +376,8 @@ export interface ThreadWithDetails extends Thread {
   prefix?: ThreadPrefix
 }
 
+export type ThreadType = 'discussion' | 'question' | 'poll' | 'article'
+
 export interface ThreadPrefix {
   id: string
   category_id: string

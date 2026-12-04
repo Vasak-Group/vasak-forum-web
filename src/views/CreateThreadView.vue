@@ -31,6 +31,11 @@ const threadTypeOptions = [
 
 const isPollType = computed(() => threadType.value === 'poll')
 
+const threadTypeOptionsComputed = computed(() => threadTypeOptions.map(opt => ({
+  ...opt,
+  isActive: threadType.value === opt.value
+})))
+
 onMounted(async () => {
   try {
     const response = await categoryApi.list({ include_inactive: false })
@@ -51,6 +56,17 @@ const addPollOption = () => {
 const removePollOption = (index: number) => {
   if (pollOptions.value.length > 2) {
     pollOptions.value.splice(index, 1)
+  }
+}
+
+const setThreadType = (type: ThreadType) => {
+  threadType.value = type
+}
+
+const initPollOptions = () => {
+  showPollOptions.value = true
+  if (pollOptions.value.length < 2) {
+    pollOptions.value = ['', '']
   }
 }
 
@@ -83,8 +99,7 @@ const handleSubmit = async (e: Event) => {
       }
       payload.poll_public_votes = pollPublicVotes.value
     }
-    const response = await threadApi.create(payload)
-    const thread = response.data
+    const thread = await threadApi.create(payload)
     router.push({ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug } })
   } catch (err: any) {
     error.value = err.response?.data?.error || 'Error al crear el hilo'
@@ -110,21 +125,21 @@ const handleSubmit = async (e: Event) => {
         <label class="label">Tipo de hilo</label>
         <div class="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
           <button
-            v-for="opt in threadTypeOptions"
+            v-for="opt in threadTypeOptionsComputed"
             :key="opt.value"
             type="button"
             :class="[
               'thread-type-option relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all',
-              threadType.value === opt.value
+              opt.isActive
                 ? 'border-primary bg-primary/5'
                 : 'border-line hover:border-primary/50',
             ]"
-            @click="threadType = opt.value as ThreadType"
+            @click="setThreadType(opt.value)"
           >
-            <svg class="h-6 w-6" :class="threadType.value === opt.value ? 'text-primary' : 'text-tx-muted'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="h-6 w-6" :class="opt.isActive ? 'text-primary' : 'text-tx-muted'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="opt.icon" />
             </svg>
-            <span class="text-sm font-medium" :class="threadType.value === opt.value ? 'text-primary' : 'text-tx'">{{ opt.label }}</span>
+            <span class="text-sm font-medium" :class="opt.isActive ? 'text-primary' : 'text-tx'">{{ opt.label }}</span>
           </button>
         </div>
       </div>
@@ -205,7 +220,7 @@ const handleSubmit = async (e: Event) => {
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2v2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
         </svg>
         <span class="text-sm text-tx">Añadir una encuesta a este hilo</span>
-        <button type="button" class="btn-secondary text-sm ml-auto" @click="showPollOptions = true; if (pollOptions.value.length < 2) { pollOptions.value = ['', ''] }">
+        <button type="button" class="btn-secondary text-sm ml-auto" @click="initPollOptions">
           Crear encuesta
         </button>
       </div>

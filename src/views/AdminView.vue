@@ -142,13 +142,13 @@ const loadUsers = async () => {
       role: (userFilters.role || undefined) as AdminUser['role'] | undefined,
       is_active: userFilters.is_active === '' ? undefined : userFilters.is_active === 'true',
     })
-    const clamped = clampPage(userFilters.page, res.data.total_pages)
+    const clamped = clampPage(userFilters.page, res.total_pages)
     if (clamped !== userFilters.page) {
       userFilters.page = clamped
       return loadUsers()
     }
-    users.value = res.data
-    for (const user of res.data.data) roleDrafts[user.id] = user.role
+    users.value = res
+    for (const user of res.data) roleDrafts[user.id] = user.role
   } catch (e) {
     users.value = null
     report(e, 'No se pudieron cargar los usuarios.')
@@ -254,12 +254,12 @@ const loadReports = async () => {
       page: reportPage.value,
       per_page: 20,
     })
-    const clamped = clampPage(reportPage.value, res.data.total_pages)
+    const clamped = clampPage(reportPage.value, res.total_pages)
     if (clamped !== reportPage.value) {
       reportPage.value = clamped
       return loadReports()
     }
-    reports.value = res.data
+    reports.value = res
   } catch (e) {
     reports.value = null
     report(e, 'No se pudieron cargar los reportes.')
@@ -301,16 +301,16 @@ const loadModerationLogs = async () => {
   notice.value = null
   try {
     const res = await moderationApi.getModerationLogs(moderationLogFilters.value)
-    const clamped = clampPage(moderationLogFilters.value.page!, res.data.total_pages)
+    const clamped = clampPage(moderationLogFilters.value.page!, res.total_pages)
     if (clamped !== moderationLogFilters.value.page) {
       moderationLogFilters.value.page = clamped
       return loadModerationLogs()
     }
-    moderationLogs.value = res.data
+    moderationLogs.value = res
     if (!moderationStats.value) {
       try {
         const statsRes = await moderationApi.getModerationStats()
-        moderationStats.value = statsRes.data
+        moderationStats.value = statsRes
       } catch {
         // Ignore stats error
       }
@@ -359,7 +359,7 @@ const loadUserNotes = async (userId: string) => {
   userNotesLoading.value[userId] = true
   try {
     const res = await moderationApi.getUserNotes(userId)
-    userNotesMap.value[userId] = res.data
+    userNotesMap.value[userId] = res
   } catch (e) {
     userNotesMap.value[userId] = []
     console.error('Error loading user notes:', e)
@@ -677,7 +677,7 @@ onMounted(() => {
       </div>
 
       <!-- Reportes -->
-      <div v-else class="space-y-5 px-5 py-5">
+      <div v-else-if="activeTab === 'reports'" class="space-y-5 px-5 py-5">
         <div class="flex gap-2">
           <button
             class="btn-secondary"
