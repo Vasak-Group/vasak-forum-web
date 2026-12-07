@@ -470,17 +470,26 @@ onMounted(async () => {
               :key="solutionPost.id"
               class="flex gap-4 px-4 py-4 transition-colors touch-target bg-success/5 border-l-4 border-success"
             >
-              <div class="shrink-0">
-                <img v-if="solutionPost.author_avatar_url" :src="solutionPost.author_avatar_url" :alt="solutionPost.author_username" class="h-10 w-10 rounded-full object-cover" />
-                <span v-else class="grid h-10 w-10 place-items-center rounded-full bg-primary-soft text-sm font-medium text-primary">
-                  {{ solutionPost.author_username.charAt(0).toUpperCase() }}
-                </span>
+              <div class="post-userinfo shrink-0 w-32 flex-shrink-0 flex-col items-center gap-2 pr-4 border-r border-line">
+                <div class="flex flex-col items-center gap-1">
+                  <img v-if="solutionPost.author_avatar_url" :src="solutionPost.author_avatar_url" :alt="solutionPost.author_username" class="w-12 h-12 rounded-full object-cover" />
+                  <span v-else class="grid w-12 h-12 place-items-center rounded-full bg-primary-soft text-lg font-medium text-primary">
+                    {{ solutionPost.author_username.charAt(0).toUpperCase() }}
+                  </span>
+                  <span class="text-sm font-semibold text-tx text-center">{{ solutionPost.author_username }}</span>
+                  <span v-if="solutionPost.author_display_name" class="text-xs text-tx-muted text-center">({{ solutionPost.author_display_name }})</span>
+                  <span class="badge badge-success text-xs">Solución</span>
+                  <span v-if="solutionPost.author_role === 'moderator'" class="badge badge-primary text-xs">Moderador</span>
+                  <span v-else-if="solutionPost.author_role === 'admin'" class="badge badge-danger text-xs">Admin</span>
+                </div>
+                <div class="text-xs text-tx-muted text-center mt-2 border-t border-line pt-2 w-full">
+                  <div>Registrado: {{ formatDate(solutionPost.created_at, 'monthYear') }}</div>
+                  <div class="mt-1">Mensajes: 0</div>
+                </div>
               </div>
 
               <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted">
-                  <span class="text-sm font-semibold text-tx">{{ solutionPost.author_username }}</span>
-                  <span v-if="solutionPost.author_display_name">({{ solutionPost.author_display_name }})</span>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted mb-2">
                   <RouterLink
                     :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug }, hash: 'post-' + solutionPost.id }"
                     class="transition-colors hover:text-primary"
@@ -490,10 +499,9 @@ onMounted(async () => {
                   <span class="badge badge-success">Solución</span>
                   <span v-if="solutionPost.author_role === 'moderator'" class="badge badge-primary">Moderador</span>
                   <span v-else-if="solutionPost.author_role === 'admin'" class="badge badge-danger">Admin</span>
-                 
                 </div>
 
-                <div class="markdown-content mt-2" v-html="renderMarkdown(solutionPost.content)"></div>
+                <div class="markdown-content" v-html="renderMarkdown(solutionPost.content)"></div>
 
                 <ReactionButtons
                   v-if="authStore.isAuthenticated"
@@ -530,17 +538,26 @@ onMounted(async () => {
             :key="post.id"
             class="flex gap-4 px-4 py-4 transition-colors touch-target"
           >
-            <div class="shrink-0">
-              <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="h-10 w-10 rounded-full object-cover" />
-              <span v-else class="grid h-10 w-10 place-items-center rounded-full bg-primary-soft text-sm font-medium text-primary">
-                {{ post.author_username.charAt(0).toUpperCase() }}
-              </span>
+            <div class="post-userinfo shrink-0 w-32 flex-shrink-0 flex-col items-center gap-2 pr-4 border-r border-line">
+              <div class="flex flex-col items-center gap-1">
+                <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="w-12 h-12 rounded-full object-cover" />
+                <span v-else class="grid w-12 h-12 place-items-center rounded-full bg-primary-soft text-sm font-medium text-primary">
+                  {{ post.author_username.charAt(0).toUpperCase() }}
+                </span>
+                <span class="text-sm font-semibold text-tx text-center">{{ post.author_username }}</span>
+                <span v-if="post.author_display_name" class="text-xs text-tx-muted text-center">({{ post.author_display_name }})</span>
+                <span v-if="post.is_solution" class="badge badge-success text-xs">Solución</span>
+                <span v-if="post.author_role === 'moderator'" class="badge badge-primary text-xs">Moderador</span>
+                <span v-else-if="post.author_role === 'admin'" class="badge badge-danger text-xs">Admin</span>
+              </div>
+              <div class="text-xs text-tx-muted text-center mt-2 border-t border-line pt-2 w-full">
+                <div>Registrado: {{ formatDate(post.created_at, 'monthYear') }}</div>
+                <div class="mt-1">Mensajes: 0</div>
+              </div>
             </div>
 
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted">
-                <span class="text-sm font-semibold text-tx">{{ post.author_username }}</span>
-                <span v-if="post.author_display_name">({{ post.author_display_name }})</span>
+              <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted mb-2">
                 <RouterLink
                   :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug }, hash: 'post-' + post.id }"
                   class="transition-colors hover:text-primary"
@@ -550,12 +567,10 @@ onMounted(async () => {
                 <span v-if="post.is_solution" class="badge badge-success">Solución</span>
                 <span v-if="post.author_role === 'moderator'" class="badge badge-primary">Moderador</span>
                 <span v-else-if="post.author_role === 'admin'" class="badge badge-danger">Admin</span>
-               
               </div>
 
-              <div class="markdown-content mt-2" v-html="renderMarkdown(post.content)"></div>
+              <div class="markdown-content" v-html="renderMarkdown(post.content)"></div>
 
-              <!-- Post reactions -->
               <ReactionButtons
                 v-if="authStore.isAuthenticated"
                 type="post"

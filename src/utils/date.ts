@@ -1,5 +1,11 @@
-export function formatDate(dateString: string): string {
+export function formatDate(dateString: string, format: 'full' | 'monthYear' = 'full'): string {
   const date = new Date(dateString)
+  if (format === 'monthYear') {
+    return new Intl.DateTimeFormat('es-ES', {
+      month: 'short',
+      year: 'numeric',
+    }).format(date)
+  }
   return new Intl.DateTimeFormat('es-ES', {
     day: '2-digit',
     month: '2-digit',
