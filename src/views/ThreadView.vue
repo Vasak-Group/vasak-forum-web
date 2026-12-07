@@ -313,31 +313,52 @@ onMounted(async () => {
     <div v-if="thread" class="space-y-6">
       <section class="card overflow-hidden">
         <div class="border-b border-line px-5 py-4">
-        <div class="flex flex-wrap items-center gap-2">
-          <span v-if="thread.is_pinned" class="badge badge-warning">Fijado</span>
-          <span v-if="thread.is_locked" class="badge badge-danger">Cerrado</span>
-        </div>
-        <h1 class="mt-2 text-xl font-bold tracking-tight text-tx sm:text-2xl">{{ thread.title }}</h1>
-
-        <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-tx-muted">
-          <span class="flex items-center gap-2 text-tx">
-            <img v-if="thread.author_avatar_url" :src="thread.author_avatar_url" :alt="thread.author_username" class="h-6 w-6 rounded-full object-cover" />
-            <span v-else class="grid h-6 w-6 place-items-center rounded-full bg-primary-soft text-[10px] font-medium text-primary">
-              {{ thread.author_username.charAt(0).toUpperCase() }}
-            </span>
-            <span class="font-medium">{{ thread.author_username }}</span>
-            <span v-if="thread.author_display_name" class="text-tx-muted">({{ thread.author_display_name }})</span>
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{{ formatDate(thread.created_at) }}</span>
-          <span aria-hidden="true">·</span>
-          <span>{{ thread.view_count }} vistas</span>
-          <span aria-hidden="true">·</span>
-          <span>{{ thread.reply_count }} respuestas</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span v-if="thread.is_pinned" class="badge badge-warning">Fijado</span>
+            <span v-if="thread.is_locked" class="badge badge-danger">Cerrado</span>
+          </div>
+          <h1 class="mt-2 text-xl font-bold tracking-tight text-tx sm:text-2xl">{{ thread.title }}</h1>
         </div>
 
-        <div class="markdown-content px-5 py-5" v-html="renderMarkdown(thread.content)"></div>
-          
+        <div class="flex">
+          <!-- User info sidebar (XenForo style) -->
+          <div class="post-userinfo shrink-0 w-32 flex-shrink-0 flex-col items-center gap-2 pr-4 border-r border-line">
+            <div class="flex flex-col items-center gap-1">
+              <img v-if="thread.author_avatar_url" :src="thread.author_avatar_url" :alt="thread.author_username" class="w-12 h-12 rounded-full object-cover" />
+              <span v-else class="grid w-12 h-12 place-items-center rounded-full bg-primary-soft text-lg font-medium text-primary">
+                {{ thread.author_username.charAt(0).toUpperCase() }}
+              </span>
+              <span class="text-sm font-semibold text-tx text-center">{{ thread.author_username }}</span>
+              <span v-if="thread.author_display_name" class="text-xs text-tx-muted text-center">({{ thread.author_display_name }})</span>
+              <span v-if="thread.is_pinned" class="badge badge-warning text-xs">Fijado</span>
+              <span v-if="thread.is_locked" class="badge badge-danger text-xs">Cerrado</span>
+              <span v-if="thread.author_role === 'moderator'" class="badge badge-primary text-xs">Moderador</span>
+              <span v-else-if="thread.author_role === 'admin'" class="badge badge-danger text-xs">Admin</span>
+            </div>
+            <div class="text-xs text-tx-muted text-center mt-2 border-t border-line pt-2 w-full">
+              <div class="flex items-center justify-center gap-1">
+                <font-awesome-icon :icon="['fas', 'calendar-alt']" class="w-3 h-3" />
+                <span>Registrado: {{ formatDate(thread.created_at, 'monthYear') }}</span>
+              </div>
+              <div class="flex items-center justify-center gap-1 mt-1">
+                <font-awesome-icon :icon="['fas', 'comment']" class="w-3 h-3" />
+                <span>{{ thread.reply_count }} respuestas</span>
+              </div>
+              <div class="flex items-center justify-center gap-1 mt-1">
+                <font-awesome-icon :icon="['fas', 'eye']" class="w-3 h-3" />
+                <span>{{ thread.view_count }} vistas</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main content -->
+          <div class="min-w-0 flex-1">
+            <div class="markdown-content px-5 py-5" v-html="renderMarkdown(thread.content)"></div>
+          </div>
+        </div>
+
+        <!-- Poll (outside flex container) -->
+        <div v-if="pollOptions.length > 0" class="mt-4">
           <div v-if="pollError" class="mb-3 p-3 rounded-lg bg-danger/10 border border-danger/50 text-sm text-danger">
             {{ pollError }}
           </div>
@@ -390,6 +411,7 @@ onMounted(async () => {
           </div>
         </div>
 
+        <!-- Thread actions -->
         <div v-if="authStore.isAuthenticated" class="flex flex-wrap gap-2 border-t border-line px-5 py-3">
           <button
             v-if="authStore.user?.id === thread.author_id || authStore.isModerator"

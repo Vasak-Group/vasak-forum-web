@@ -1,8 +1,13 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import router from './router'
+import { library } from '@fortawesome/fontawesome-svg-core'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faUser, faCalendarAlt, faComment, faCheckCircle, faStar, faFlag, faLock, faThumbTack, faTrash, faEdit, faReply, faExclamationTriangle, faUserShield, faUserTie, faCrown, faMedal } from '@fortawesome/free-solid-svg-icons'
 import './style.css'
 import App from './App.vue'
+
+library.add(faUser, faCalendarAlt, faComment, faCheckCircle, faStar, faFlag, faLock, faThumbTack, faTrash, faEdit, faReply, faExclamationTriangle, faUserShield, faUserTie, faCrown, faMedal)
 
 // El tema sigue al sistema. Tailwind resuelve `dark:` con prefers-color-scheme,
 // pero las reglas escritas a mano en style.css cuelgan de la clase `.dark`.
@@ -11,4 +16,5 @@ document.documentElement.classList.toggle('dark', window.matchMedia('(prefers-co
 const app = createApp(App)
 app.use(createPinia())
 app.use(router)
+app.component('font-awesome-icon', FontAwesomeIcon)
 app.mount('#app')

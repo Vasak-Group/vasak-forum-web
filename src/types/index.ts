@@ -103,6 +103,7 @@ export interface ThreadWithDetails extends Thread {
   author_username: string
   author_display_name: string | null
   author_avatar_url: string | null
+  author_role: 'user' | 'moderator' | 'admin'
   poll?: Poll
   prefix?: ThreadPrefix
 }
@@ -364,16 +365,6 @@ export interface Poll {
   options: PollOption[]
   closes_at: string | null
   public_votes: boolean
-}
-
-export interface ThreadWithDetails extends Thread {
-  category_name: string
-  category_slug: string
-  author_username: string
-  author_display_name: string | null
-  author_avatar_url: string | null
-  poll?: Poll
-  prefix?: ThreadPrefix
 }
 
 export type ThreadType = 'discussion' | 'question' | 'poll' | 'article'
