@@ -214,6 +214,12 @@ const votePoll = async (optionId: string) => {
 
 const canPost = computed(() => authStore.isAuthenticated && thread.value && !thread.value.is_locked)
 
+// Find solution post (pinned at top)
+const solutionPost = computed(() => posts.value.find(p => p.is_solution) || null)
+
+// Regular posts (excluding solution)
+const regularPosts = computed(() => posts.value.filter(p => !p.is_solution))
+
 const reportTarget = ref<{ type: 'thread' | 'post'; id: string } | null>(null)
 const reportReason = ref('')
 const reporting = ref(false)
@@ -329,6 +335,8 @@ onMounted(async () => {
           <span aria-hidden="true">·</span>
           <span>{{ thread.reply_count }} respuestas</span>
         </div>
+
+        <div class="markdown-content px-5 py-5" v-html="renderMarkdown(thread.content)"></div>
           
           <div v-if="pollError" class="mb-3 p-3 rounded-lg bg-danger/10 border border-danger/50 text-sm text-danger">
             {{ pollError }}
@@ -456,8 +464,68 @@ onMounted(async () => {
         </div>
 
         <ol v-else class="divide-y divide-line">
+          <template v-if="solutionPost">
+            <li
+              :id="'post-' + solutionPost.id"
+              :key="solutionPost.id"
+              class="flex gap-4 px-4 py-4 transition-colors touch-target bg-success/5 border-l-4 border-success"
+            >
+              <div class="shrink-0">
+                <img v-if="solutionPost.author_avatar_url" :src="solutionPost.author_avatar_url" :alt="solutionPost.author_username" class="h-10 w-10 rounded-full object-cover" />
+                <span v-else class="grid h-10 w-10 place-items-center rounded-full bg-primary-soft text-sm font-medium text-primary">
+                  {{ solutionPost.author_username.charAt(0).toUpperCase() }}
+                </span>
+              </div>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted">
+                  <span class="text-sm font-semibold text-tx">{{ solutionPost.author_username }}</span>
+                  <span v-if="solutionPost.author_display_name">({{ solutionPost.author_display_name }})</span>
+                  <RouterLink
+                    :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug }, hash: 'post-' + solutionPost.id }"
+                    class="transition-colors hover:text-primary"
+                  >
+                    {{ formatDate(solutionPost.created_at) }}
+                  </RouterLink>
+                  <span class="badge badge-success">Solución</span>
+                  <span v-if="solutionPost.author_role === 'moderator'" class="badge badge-primary">Moderador</span>
+                  <span v-else-if="solutionPost.author_role === 'admin'" class="badge badge-danger">Admin</span>
+                 
+                </div>
+
+                <div class="markdown-content mt-2" v-html="renderMarkdown(solutionPost.content)"></div>
+
+                <ReactionButtons
+                  v-if="authStore.isAuthenticated"
+                  type="post"
+                  :target-id="solutionPost.id"
+                />
+
+                <div
+                  v-if="authStore.isAuthenticated && (authStore.user?.id === thread.author_id || authStore.user?.id === solutionPost.author_id || authStore.isModerator)"
+                  class="mt-2 flex flex-wrap gap-3 text-xs text-tx-muted"
+                >
+                  <button
+                    v-if="authStore.user?.id === thread.author_id || authStore.isModerator"
+                    class="transition-colors hover:text-primary"
+                    @click="handleUnmarkSolution(solutionPost.id)"
+                  >
+                    Desmarcar solución
+                  </button>
+                  <button
+                    v-if="authStore.user?.id === solutionPost.author_id || authStore.isModerator"
+                    class="text-danger transition-colors hover:text-danger"
+                    @click="handleDeletePost(solutionPost.id)"
+                  >
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+            </li>
+          </template>
+
           <li
-            v-for="post in posts"
+            v-for="post in regularPosts"
             :id="'post-' + post.id"
             :key="post.id"
             class="flex gap-4 px-4 py-4 transition-colors touch-target"
