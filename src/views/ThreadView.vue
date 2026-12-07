@@ -47,6 +47,9 @@ const threadSlug = computed(() => route.params.threadSlug as string)
 const threadWithGamification = computed(() => thread.value as ThreadWithDetails | null)
 const postsWithGamification = computed(() => posts.value as PostWithAuthor[])
 
+// Thread data (unwrapped for template use)
+const threadData = computed(() => thread.value!)
+
 const loadThread = async () => {
   try {
     const response = await threadApi.getBySlug(categorySlug.value, threadSlug.value)
@@ -299,61 +302,61 @@ onMounted(async () => {
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
       <RouterLink
-        :to="{ name: 'category', params: { categorySlug: thread.category_slug } }"
+        :to="{ name: 'category', params: { categorySlug: threadData.category_slug } }"
         class="transition-colors hover:text-primary"
       >
-        {{ thread.category_name }}
+        {{ threadData.category_name }}
       </RouterLink>
       <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
-      <span class="truncate text-tx">{{ thread.title }}</span>
+      <span class="truncate text-tx">{{ threadData.title }}</span>
     </nav>
 
     <div v-if="thread" class="space-y-6">
       <section class="card overflow-hidden">
         <div class="border-b border-line px-5 py-4">
           <div class="flex flex-wrap items-center gap-2">
-            <span v-if="thread.is_pinned" class="badge badge-warning">Fijado</span>
-            <span v-if="thread.is_locked" class="badge badge-danger">Cerrado</span>
+            <span v-if="threadData.is_pinned" class="badge badge-warning">Fijado</span>
+            <span v-if="threadData.is_locked" class="badge badge-danger">Cerrado</span>
           </div>
-          <h1 class="mt-2 text-xl font-bold tracking-tight text-tx sm:text-2xl">{{ thread.title }}</h1>
+          <h1 class="mt-2 text-xl font-bold tracking-tight text-tx sm:text-2xl">{{ threadData.title }}</h1>
         </div>
 
         <div class="flex">
           <!-- User info sidebar (XenForo style) -->
           <div class="post-userinfo shrink-0 w-32 flex-shrink-0 flex-col items-center gap-2 pr-4 border-r border-line">
             <div class="flex flex-col items-center gap-1">
-              <img v-if="thread.author_avatar_url" :src="thread.author_avatar_url" :alt="thread.author_username" class="w-12 h-12 rounded-full object-cover" />
+              <img v-if="threadData.author_avatar_url" :src="threadData.author_avatar_url" :alt="threadData.author_username" class="w-12 h-12 rounded-full object-cover" />
               <span v-else class="grid w-12 h-12 place-items-center rounded-full bg-primary-soft text-lg font-medium text-primary">
-                {{ thread.author_username.charAt(0).toUpperCase() }}
+                {{ threadData.author_username.charAt(0).toUpperCase() }}
               </span>
-              <span class="text-sm font-semibold text-tx text-center">{{ thread.author_username }}</span>
-              <span v-if="thread.author_display_name" class="text-xs text-tx-muted text-center">({{ thread.author_display_name }})</span>
-              <span v-if="thread.is_pinned" class="badge badge-warning text-xs">Fijado</span>
-              <span v-if="thread.is_locked" class="badge badge-danger text-xs">Cerrado</span>
-              <span v-if="thread.author_role === 'moderator'" class="badge badge-primary text-xs">Moderador</span>
-              <span v-else-if="thread.author_role === 'admin'" class="badge badge-danger text-xs">Admin</span>
+              <span class="text-sm font-semibold text-tx text-center">{{ threadData.author_username }}</span>
+              <span v-if="threadData.author_display_name" class="text-xs text-tx-muted text-center">({{ threadData.author_display_name }})</span>
+              <span v-if="threadData.is_pinned" class="badge badge-warning text-xs">Fijado</span>
+              <span v-if="threadData.is_locked" class="badge badge-danger text-xs">Cerrado</span>
+              <span v-if="threadData.author_role === 'moderator'" class="badge badge-primary text-xs">Moderador</span>
+              <span v-else-if="threadData.author_role === 'admin'" class="badge badge-danger text-xs">Admin</span>
             </div>
             <div class="text-xs text-tx-muted text-center mt-2 border-t border-line pt-2 w-full">
               <div class="flex items-center justify-center gap-1">
                 <font-awesome-icon :icon="['fas', 'calendar-alt']" class="w-3 h-3" />
-                <span>Registrado: {{ formatDate(thread.created_at, 'monthYear') }}</span>
+                <span>Registrado: {{ formatDate(threadData.created_at, 'monthYear') }}</span>
               </div>
               <div class="flex items-center justify-center gap-1 mt-1">
                 <font-awesome-icon :icon="['fas', 'comment']" class="w-3 h-3" />
-                <span>{{ thread.reply_count }} respuestas</span>
+                <span>{{ threadData.reply_count }} respuestas</span>
               </div>
               <div class="flex items-center justify-center gap-1 mt-1">
                 <font-awesome-icon :icon="['fas', 'eye']" class="w-3 h-3" />
-                <span>{{ thread.view_count }} vistas</span>
+                <span>{{ threadData.view_count }} vistas</span>
               </div>
             </div>
           </div>
 
           <!-- Main content -->
           <div class="min-w-0 flex-1">
-            <div class="markdown-content px-5 py-5" v-html="renderMarkdown(thread.content)"></div>
+            <div class="markdown-content px-5 py-5" v-html="renderMarkdown(threadData.content)"></div>
           </div>
         </div>
 
@@ -414,24 +417,24 @@ onMounted(async () => {
         <!-- Thread actions -->
         <div v-if="authStore.isAuthenticated" class="flex flex-wrap gap-2 border-t border-line px-5 py-3">
           <button
-            v-if="authStore.user?.id === thread.author_id || authStore.isModerator"
+            v-if="authStore.user?.id === threadData.author_id || authStore.isModerator"
             class="btn-secondary"
             @click="handleLockThread"
           >
-            {{ thread.is_locked ? 'Desbloquear' : 'Bloquear' }}
+            {{ threadData.is_locked ? 'Desbloquear' : 'Bloquear' }}
           </button>
           <button v-if="authStore.isModerator" class="btn-secondary" @click="handlePinThread">
-            {{ thread.is_pinned ? 'Desfijar' : 'Fijar' }}
+            {{ threadData.is_pinned ? 'Desfijar' : 'Fijar' }}
           </button>
           <button
-            v-if="authStore.user?.id !== thread.author_id"
+            v-if="authStore.user?.id !== threadData.author_id"
             class="btn-secondary"
-            @click="openReport('thread', thread.id)"
+            @click="openReport('thread', threadData.id)"
           >
             Reportar
           </button>
           <button
-            v-if="authStore.isModerator || authStore.user?.id === thread.author_id"
+            v-if="authStore.isModerator || authStore.user?.id === threadData.author_id"
             class="btn-danger ml-auto"
             @click="handleDeleteThread"
           >
@@ -440,7 +443,7 @@ onMounted(async () => {
         </div>
 
         <form
-          v-if="reportTarget?.type === 'thread' && reportTarget.id === thread.id"
+          v-if="reportTarget?.type === 'thread' && reportTarget.id === threadData.id"
           class="space-y-2 border-t border-line px-5 py-3"
           @submit.prevent="submitReport"
         >
@@ -461,7 +464,7 @@ onMounted(async () => {
           </div>
         </form>
         <p
-          v-else-if="reportFeedback?.type === 'thread' && reportFeedback.id === thread.id"
+          v-else-if="reportFeedback?.type === 'thread' && reportFeedback.id === threadData.id"
           class="border-t border-line px-5 py-2 text-xs"
           :class="reportFeedback.error ? 'text-danger' : 'text-success'"
           role="status"
@@ -513,7 +516,7 @@ onMounted(async () => {
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted mb-2">
                   <RouterLink
-                    :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug }, hash: 'post-' + solutionPost.id }"
+                    :to="{ name: 'thread', params: { categorySlug: threadData.category_slug, threadSlug: threadData.slug }, hash: 'post-' + solutionPost.id }"
                     class="transition-colors hover:text-primary"
                   >
                     {{ formatDate(solutionPost.created_at) }}
@@ -532,11 +535,11 @@ onMounted(async () => {
                 />
 
                 <div
-                  v-if="authStore.isAuthenticated && (authStore.user?.id === thread.author_id || authStore.user?.id === solutionPost.author_id || authStore.isModerator)"
+                  v-if="authStore.isAuthenticated && (authStore.user?.id === threadData.author_id || authStore.user?.id === solutionPost.author_id || authStore.isModerator)"
                   class="mt-2 flex flex-wrap gap-3 text-xs text-tx-muted"
                 >
                   <button
-                    v-if="authStore.user?.id === thread.author_id || authStore.isModerator"
+                    v-if="authStore.user?.id === threadData.author_id || authStore.isModerator"
                     class="transition-colors hover:text-primary"
                     @click="handleUnmarkSolution(solutionPost.id)"
                   >
@@ -581,7 +584,7 @@ onMounted(async () => {
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted mb-2">
                 <RouterLink
-                  :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug }, hash: 'post-' + post.id }"
+                  :to="{ name: 'thread', params: { categorySlug: threadData.category_slug, threadSlug: threadData.slug }, hash: 'post-' + post.id }"
                   class="transition-colors hover:text-primary"
                 >
                   {{ formatDate(post.created_at) }}
@@ -600,18 +603,18 @@ onMounted(async () => {
               />
 
               <div
-                v-if="authStore.isAuthenticated && (authStore.user?.id === thread.author_id || authStore.user?.id === post.author_id || authStore.isModerator)"
+                v-if="authStore.isAuthenticated && (authStore.user?.id === threadData.author_id || authStore.user?.id === post.author_id || authStore.isModerator)"
                 class="mt-2 flex flex-wrap gap-3 text-xs text-tx-muted"
               >
                 <button
-                  v-if="!post.is_solution && (authStore.user?.id === thread.author_id || authStore.isModerator)"
+                  v-if="!post.is_solution && (authStore.user?.id === threadData.author_id || authStore.isModerator)"
                   class="transition-colors hover:text-primary"
                   @click="handleMarkSolution(post.id)"
                 >
                   Marcar solución
                 </button>
                 <button
-                  v-if="post.is_solution && (authStore.user?.id === thread.author_id || authStore.isModerator)"
+                  v-if="post.is_solution && (authStore.user?.id === threadData.author_id || authStore.isModerator)"
                   class="transition-colors hover:text-primary"
                   @click="handleUnmarkSolution(post.id)"
                 >
@@ -707,7 +710,7 @@ onMounted(async () => {
         para participar en la discusión.
       </p>
 
-      <p v-else-if="thread.is_locked" class="card px-5 py-4 text-center text-sm text-tx-muted">
+      <p v-else-if="threadData.is_locked" class="card px-5 py-4 text-center text-sm text-tx-muted">
         Este hilo está cerrado. No se pueden publicar nuevas respuestas.
       </p>
     </div>
