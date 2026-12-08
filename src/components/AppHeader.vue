@@ -89,8 +89,6 @@ const onLeave = (el: Element) => {
             </div>
 
             <div v-if="authStore.isAuthenticated" class="relative">
-              <NotificationBell />
-
               <button
                 class="flex items-center gap-2 rounded-full p-1.5 pr-2 transition-colors hover:bg-veil"
                 :aria-expanded="showDropdown"
@@ -104,9 +102,6 @@ const onLeave = (el: Element) => {
                 />
                 <span v-else class="grid h-8 w-8 place-items-center rounded-full bg-primary-soft text-sm font-medium text-primary">
                   {{ authStore.user?.username?.charAt(0).toUpperCase() }}
-                </span>
-                <span class="hidden text-sm font-medium text-tx sm:block">
-                  {{ authStore.user?.username }}
                 </span>
                 <svg class="h-4 w-4 text-tx-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
