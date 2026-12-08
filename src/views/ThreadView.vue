@@ -323,7 +323,7 @@ onMounted(async () => {
           <h1 class="mt-2 text-xl font-bold tracking-tight text-tx sm:text-2xl">{{ threadData.title }}</h1>
         </div>
 
-        <div class="flex">
+        <div class="flex py-4 px-4">
           <!-- User info sidebar (XenForo style) -->
           <div class="post-userinfo shrink-0 w-32 flex-shrink-0 flex-col items-center gap-2 pr-4 border-r border-line">
             <div class="flex flex-col items-center gap-1">
