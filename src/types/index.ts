@@ -116,6 +116,9 @@ export interface Post {
   is_solution: boolean
   created_at: string
   updated_at: string
+  reply_count: number
+  up_votes: number
+  down_votes: number
 }
 
 export interface PostWithAuthor extends Post {
@@ -123,6 +126,7 @@ export interface PostWithAuthor extends Post {
   author_display_name: string | null
   author_avatar_url: string | null
   author_role: 'user' | 'moderator' | 'admin'
+  reply_count: number
 }
 
 export interface PaginatedResponse<T> {

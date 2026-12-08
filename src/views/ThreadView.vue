@@ -8,6 +8,7 @@ import { renderMarkdown } from '@/utils/markdown'
 import ReactionButtons from '@/components/ReactionButtons.vue'
 import ThreadWatchButton from '@/components/ThreadWatchButton.vue'
 import MentionsAutocomplete from '@/components/MentionsAutocomplete.vue'
+import PostItem from '@/components/PostItem.vue'
 import type { PostWithAuthor, ThreadWithDetails, ReactionType, ReactionCounts, Poll, PollOption } from '@/types'
 
 const route = useRoute()
@@ -218,10 +219,10 @@ const votePoll = async (optionId: string) => {
 const canPost = computed(() => authStore.isAuthenticated && thread.value && !thread.value.is_locked)
 
 // Find solution post (pinned at top)
-const solutionPost = computed(() => posts.value.find(p => p.is_solution) || null)
+const solutionPost = computed((): PostWithAuthor | null => posts.value.find(p => p.is_solution) || null)
 
 // Regular posts (excluding solution)
-const regularPosts = computed(() => posts.value.filter(p => !p.is_solution))
+const regularPosts = computed((): PostWithAuthor[] => posts.value.filter(p => !p.is_solution))
 
 const reportTarget = ref<{ type: 'thread' | 'post'; id: string } | null>(null)
 const reportReason = ref('')
@@ -325,30 +326,30 @@ onMounted(async () => {
 
         <div class="flex py-4 px-4">
           <!-- User info sidebar (XenForo style) -->
-          <div class="post-userinfo shrink-0 w-32 flex-shrink-0 flex-col items-center gap-2 pr-4 border-r border-line">
-            <div class="flex flex-col items-center gap-1">
-              <img v-if="threadData.author_avatar_url" :src="threadData.author_avatar_url" :alt="threadData.author_username" class="w-12 h-12 rounded-full object-cover" />
-              <span v-else class="grid w-12 h-12 place-items-center rounded-full bg-primary-soft text-lg font-medium text-primary">
+          <div class="post-userinfo shrink-0 w-40 flex-shrink-0 flex-col items-center gap-3 pr-6 border-r border-line">
+            <div class="flex flex-col items-center gap-2">
+              <img v-if="threadData.author_avatar_url" :src="threadData.author_avatar_url" :alt="threadData.author_username" class="w-16 h-16 rounded-full object-cover" />
+              <span v-else class="grid w-16 h-16 place-items-center rounded-full bg-primary-soft text-2xl font-medium text-primary">
                 {{ threadData.author_username.charAt(0).toUpperCase() }}
               </span>
-              <span class="text-sm font-semibold text-tx text-center">{{ threadData.author_username }}</span>
-              <span v-if="threadData.author_display_name" class="text-xs text-tx-muted text-center">({{ threadData.author_display_name }})</span>
-              <span v-if="threadData.is_pinned" class="badge badge-warning text-xs">Fijado</span>
-              <span v-if="threadData.is_locked" class="badge badge-danger text-xs">Cerrado</span>
-              <span v-if="threadData.author_role === 'moderator'" class="badge badge-primary text-xs">Moderador</span>
-              <span v-else-if="threadData.author_role === 'admin'" class="badge badge-danger text-xs">Admin</span>
+              <span class="text-base font-semibold text-tx text-center">{{ threadData.author_username }}</span>
+              <span v-if="threadData.author_display_name" class="text-sm text-tx-muted text-center">({{ threadData.author_display_name }})</span>
+              <span v-if="threadData.is_pinned" class="badge badge-warning text-sm">Fijado</span>
+              <span v-if="threadData.is_locked" class="badge badge-danger text-sm">Cerrado</span>
+              <span v-if="threadData.author_role === 'moderator'" class="badge badge-primary text-sm">Moderador</span>
+              <span v-else-if="threadData.author_role === 'admin'" class="badge badge-danger text-sm">Admin</span>
             </div>
-            <div class="text-xs text-tx-muted text-center mt-2 border-t border-line pt-2 w-full">
-              <div class="flex items-center justify-center gap-1">
-                <font-awesome-icon :icon="['fas', 'calendar-alt']" class="w-3 h-3" />
+            <div class="text-sm text-tx-muted text-center mt-4 pt-4 border-t border-line w-full space-y-3">
+              <div class="flex items-center justify-center gap-2">
+                <font-awesome-icon :icon="['fas', 'calendar-alt']" class="w-4 h-4 text-tx-muted" />
                 <span>Registrado: {{ formatDate(threadData.created_at, 'monthYear') }}</span>
               </div>
-              <div class="flex items-center justify-center gap-1 mt-1">
-                <font-awesome-icon :icon="['fas', 'comment']" class="w-3 h-3" />
+              <div class="flex items-center justify-center gap-2">
+                <font-awesome-icon :icon="['fas', 'comment']" class="w-4 h-4 text-tx-muted" />
                 <span>{{ threadData.reply_count }} respuestas</span>
               </div>
-              <div class="flex items-center justify-center gap-1 mt-1">
-                <font-awesome-icon :icon="['fas', 'eye']" class="w-3 h-3" />
+              <div class="flex items-center justify-center gap-1">
+                <font-awesome-icon :icon="['fas', 'eye']" class="w-4 h-4 text-tx-muted" />
                 <span>{{ threadData.view_count }} vistas</span>
               </div>
             </div>
@@ -490,71 +491,13 @@ onMounted(async () => {
 
         <ol v-else class="divide-y divide-line">
           <template v-if="solutionPost">
-            <li
-              :id="'post-' + solutionPost.id"
-              :key="solutionPost.id"
-              class="flex gap-4 px-4 py-4 transition-colors touch-target bg-success/5 border-l-4 border-success"
-            >
-              <div class="post-userinfo shrink-0 w-32 flex-shrink-0 flex-col items-center gap-2 pr-4 border-r border-line">
-                <div class="flex flex-col items-center gap-1">
-                  <img v-if="solutionPost.author_avatar_url" :src="solutionPost.author_avatar_url" :alt="solutionPost.author_username" class="w-12 h-12 rounded-full object-cover" />
-                  <span v-else class="grid w-12 h-12 place-items-center rounded-full bg-primary-soft text-lg font-medium text-primary">
-                    {{ solutionPost.author_username.charAt(0).toUpperCase() }}
-                  </span>
-                  <span class="text-sm font-semibold text-tx text-center">{{ solutionPost.author_username }}</span>
-                  <span v-if="solutionPost.author_display_name" class="text-xs text-tx-muted text-center">({{ solutionPost.author_display_name }})</span>
-                  <span class="badge badge-success text-xs">Solución</span>
-                  <span v-if="solutionPost.author_role === 'moderator'" class="badge badge-primary text-xs">Moderador</span>
-                  <span v-else-if="solutionPost.author_role === 'admin'" class="badge badge-danger text-xs">Admin</span>
-                </div>
-                <div class="text-xs text-tx-muted text-center mt-2 border-t border-line pt-2 w-full">
-                  <div>Registrado: {{ formatDate(solutionPost.created_at, 'monthYear') }}</div>
-                  <div class="mt-1">Mensajes: 0</div>
-                </div>
-              </div>
-
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted mb-2">
-                  <RouterLink
-                    :to="{ name: 'thread', params: { categorySlug: threadData.category_slug, threadSlug: threadData.slug }, hash: 'post-' + solutionPost.id }"
-                    class="transition-colors hover:text-primary"
-                  >
-                    {{ formatDate(solutionPost.created_at) }}
-                  </RouterLink>
-                  <span class="badge badge-success">Solución</span>
-                  <span v-if="solutionPost.author_role === 'moderator'" class="badge badge-primary">Moderador</span>
-                  <span v-else-if="solutionPost.author_role === 'admin'" class="badge badge-danger">Admin</span>
-                </div>
-
-                <div class="markdown-content" v-html="renderMarkdown(solutionPost.content)"></div>
-
-                <ReactionButtons
-                  v-if="authStore.isAuthenticated"
-                  type="post"
-                  :target-id="solutionPost.id"
-                />
-
-                <div
-                  v-if="authStore.isAuthenticated && (authStore.user?.id === threadData.author_id || authStore.user?.id === solutionPost.author_id || authStore.isModerator)"
-                  class="mt-2 flex flex-wrap gap-3 text-xs text-tx-muted"
-                >
-                  <button
-                    v-if="authStore.user?.id === threadData.author_id || authStore.isModerator"
-                    class="transition-colors hover:text-primary"
-                    @click="handleUnmarkSolution(solutionPost.id)"
-                  >
-                    Desmarcar solución
-                  </button>
-                  <button
-                    v-if="authStore.user?.id === solutionPost.author_id || authStore.isModerator"
-                    class="text-danger transition-colors hover:text-danger"
-                    @click="handleDeletePost(solutionPost.id)"
-                  >
-                    Eliminar
-                  </button>
-                </div>
-              </div>
-            </li>
+            <PostItem
+              :post="solutionPost"
+              :thread="threadData"
+              :is-solution="true"
+              @unmark-solution="handleUnmarkSolution"
+              @delete-post="handleDeletePost"
+            />
           </template>
 
           <li
@@ -563,108 +506,14 @@ onMounted(async () => {
             :key="post.id"
             class="flex gap-4 px-4 py-4 transition-colors touch-target"
           >
-            <div class="post-userinfo shrink-0 w-32 flex-shrink-0 flex-col items-center gap-2 pr-4 border-r border-line">
-              <div class="flex flex-col items-center gap-1">
-                <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="w-12 h-12 rounded-full object-cover" />
-                <span v-else class="grid w-12 h-12 place-items-center rounded-full bg-primary-soft text-sm font-medium text-primary">
-                  {{ post.author_username.charAt(0).toUpperCase() }}
-                </span>
-                <span class="text-sm font-semibold text-tx text-center">{{ post.author_username }}</span>
-                <span v-if="post.author_display_name" class="text-xs text-tx-muted text-center">({{ post.author_display_name }})</span>
-                <span v-if="post.is_solution" class="badge badge-success text-xs">Solución</span>
-                <span v-if="post.author_role === 'moderator'" class="badge badge-primary text-xs">Moderador</span>
-                <span v-else-if="post.author_role === 'admin'" class="badge badge-danger text-xs">Admin</span>
-              </div>
-              <div class="text-xs text-tx-muted text-center mt-2 border-t border-line pt-2 w-full">
-                <div>Registrado: {{ formatDate(post.created_at, 'monthYear') }}</div>
-                <div class="mt-1">Mensajes: 0</div>
-              </div>
-            </div>
-
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted mb-2">
-                <RouterLink
-                  :to="{ name: 'thread', params: { categorySlug: threadData.category_slug, threadSlug: threadData.slug }, hash: 'post-' + post.id }"
-                  class="transition-colors hover:text-primary"
-                >
-                  {{ formatDate(post.created_at) }}
-                </RouterLink>
-                <span v-if="post.is_solution" class="badge badge-success">Solución</span>
-                <span v-if="post.author_role === 'moderator'" class="badge badge-primary">Moderador</span>
-                <span v-else-if="post.author_role === 'admin'" class="badge badge-danger">Admin</span>
-              </div>
-
-              <div class="markdown-content" v-html="renderMarkdown(post.content)"></div>
-
-              <ReactionButtons
-                v-if="authStore.isAuthenticated"
-                type="post"
-                :target-id="post.id"
-              />
-
-              <div
-                v-if="authStore.isAuthenticated && (authStore.user?.id === threadData.author_id || authStore.user?.id === post.author_id || authStore.isModerator)"
-                class="mt-2 flex flex-wrap gap-3 text-xs text-tx-muted"
-              >
-                <button
-                  v-if="!post.is_solution && (authStore.user?.id === threadData.author_id || authStore.isModerator)"
-                  class="transition-colors hover:text-primary"
-                  @click="handleMarkSolution(post.id)"
-                >
-                  Marcar solución
-                </button>
-                <button
-                  v-if="post.is_solution && (authStore.user?.id === threadData.author_id || authStore.isModerator)"
-                  class="transition-colors hover:text-primary"
-                  @click="handleUnmarkSolution(post.id)"
-                >
-                  Desmarcar solución
-                </button>
-                <button
-                  v-if="authStore.user?.id === post.author_id || authStore.isModerator"
-                  class="text-danger transition-colors hover:text-danger"
-                  @click="handleDeletePost(post.id)"
-                >
-                  Eliminar
-                </button>
-              </div>
-
-              <div v-if="authStore.isAuthenticated && authStore.user?.id !== post.author_id" class="mt-2">
-                <button class="text-xs text-tx-muted transition-colors hover:text-primary" @click="openReport('post', post.id)">
-                  Reportar
-                </button>
-              </div>
-
-              <form
-                v-if="reportTarget?.type === 'post' && reportTarget.id === post.id"
-                class="mt-2 space-y-2"
-                @submit.prevent="submitReport"
-              >
-                <textarea
-                  v-model="reportReason"
-                  rows="2"
-                  class="input resize-y"
-                  placeholder="Motivo del reporte"
-                  aria-label="Motivo del reporte"
-                  maxlength="500"
-                  required
-                ></textarea>
-                <div class="flex gap-2">
-                  <button type="submit" class="btn-primary" :disabled="reporting || !reportReason.trim()">
-                    {{ reporting ? 'Enviando...' : 'Enviar reporte' }}
-                  </button>
-                  <button type="button" class="btn-secondary" @click="cancelReport">Cancelar</button>
-                </div>
-              </form>
-              <p
-                v-else-if="reportFeedback?.type === 'post' && reportFeedback.id === post.id"
-                class="mt-2 text-xs"
-                :class="reportFeedback.error ? 'text-danger' : 'text-success'"
-                role="status"
-              >
-                {{ reportFeedback.text }}
-              </p>
-            </div>
+            <PostItem
+              :post="post"
+              :thread="threadData"
+              @mark-solution="handleMarkSolution"
+              @unmark-solution="handleUnmarkSolution"
+              @delete-post="handleDeletePost"
+              @report="openReport"
+            />
           </li>
         </ol>
 
