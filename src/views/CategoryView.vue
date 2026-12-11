@@ -6,6 +6,7 @@ import ForumIcon from '@/components/ForumIcon.vue'
 import { categoryApi, threadApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate, formatRelativeTime } from '@/utils/date'
+import { renderMarkdown } from '@/utils/markdown'
 import type { Category, ThreadWithDetails } from '@/types'
 
 const route = useRoute()
@@ -67,6 +68,15 @@ const createThread = () => {
 }
 
 const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
+
+const threadPreview = (content: string) => {
+  // Strip markdown syntax for preview
+  const plain = content
+    .replace(/[#*`_\[\]()~>|-]/g, '')
+    .replace(/\n+/g, ' ')
+    .trim()
+  return plain.length > 150 ? plain.slice(0, 150) + '…' : plain
+}
 
 const getVisiblePages = computed(() => {
   const pages = []
@@ -148,8 +158,14 @@ const getVisiblePages = computed(() => {
           <li v-for="thread in threads" :key="thread.id">
             <RouterLink
               :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug } }"
-              class="group grid gap-3 px-5 py-4 transition-colors hover:bg-veil touch-target md:grid-cols-[minmax(0,1fr)_6rem_13rem] md:items-center"
+              class="group grid gap-3 px-5 py-4 transition-colors hover:bg-veil touch-target md:grid-cols-[4rem_minmax(0,1fr)_6rem_13rem] md:items-center"
             >
+              <div class="hidden md:block flex items-center justify-center">
+                <span class="grid h-12 w-12 place-items-center rounded-full bg-primary-soft text-sm font-medium text-primary">
+                  {{ thread.author_username.charAt(0).toUpperCase() }}
+                </span>
+              </div>
+
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="truncate text-[15px] font-semibold text-tx transition-colors group-hover:text-primary">
@@ -158,9 +174,9 @@ const getVisiblePages = computed(() => {
                   <span v-if="thread.is_pinned" class="badge badge-warning">Fijado</span>
                   <span v-if="thread.is_locked" class="badge badge-danger">Cerrado</span>
                 </div>
-                <p class="mt-0.5 line-clamp-1 text-sm text-tx-muted">{{ thread.content }}</p>
+                <p class="mt-0.5 line-clamp-1 text-sm text-tx-muted">{{ threadPreview(thread.content) }}</p>
                 <div class="mt-2 flex flex-wrap items-center gap-2 text-xs text-tx-muted">
-                  <span class="grid h-5 w-5 place-items-center rounded-full bg-primary-soft text-[10px] font-medium text-primary">
+                  <span class="grid h-5 w-5 place-items-center rounded-full bg-primary-soft text-[10px] font-medium text-primary md:hidden">
                     {{ thread.author_username.charAt(0).toUpperCase() }}
                   </span>
                   <span class="font-medium text-tx">{{ thread.author_username }}</span>
@@ -171,17 +187,17 @@ const getVisiblePages = computed(() => {
               </div>
 
               <div class="hidden gap-4 text-xs text-tx-muted md:flex">
-                <span>
-                  <span class="block text-sm font-semibold leading-tight text-tx">{{ thread.reply_count }}</span>
-                  respuestas
+                <span class="flex flex-col items-center">
+                  <span class="text-sm font-semibold leading-tight text-tx">{{ thread.reply_count }}</span>
+                  <span class="text-[10px] text-tx-muted">respuestas</span>
                 </span>
-                <span>
-                  <span class="block text-sm font-semibold leading-tight text-tx">{{ thread.view_count }}</span>
-                  vistas
+                <span class="flex flex-col items-center">
+                  <span class="text-sm font-semibold leading-tight text-tx">{{ thread.view_count }}</span>
+                  <span class="text-[10px] text-tx-muted">vistas</span>
                 </span>
               </div>
 
-              <div class="hidden min-w-0 text-xs text-tx-muted md:block">
+              <div class="hidden min-w-0 text-xs text-tx-muted md:block md:pl-4">
                 <span class="block font-medium text-tx">{{ thread.author_username }}</span>
                 <span class="mt-0.5 block">{{ formatRelativeTime(thread.last_activity_at) }}</span>
               </div>
