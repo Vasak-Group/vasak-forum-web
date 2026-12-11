@@ -52,6 +52,12 @@ const formatDateShort = (dateString: string) => {
   }).format(new Date(dateString))
 }
 
+const showFullContent = ref(false)
+const contentSummary = computed(() => {
+  const text = post.content.replace(/[#*_`\[\]()~]/g, '').trim()
+  return text.length > 300 ? text.slice(0, 300) + '…' : text
+})
+
 const cancelReport = () => {
   reportTarget.value = null
   reportReason.value = ''
@@ -94,8 +100,8 @@ const submitReport = async () => {
   <li class="flex gap-4 px-4 py-4 transition-colors touch-target">
     <div class="post-userinfo shrink-0 w-40 flex-shrink-0 flex-col items-center gap-3 pr-6 border-r border-line">
       <div class="flex flex-col items-center gap-2">
-        <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="w-16 h-16 rounded-full object-cover" />
-        <span v-else class="grid w-16 h-16 place-items-center rounded-full bg-primary-soft text-2xl font-medium text-primary">
+        <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="w-20 h-20 rounded-full object-cover" />
+        <span v-else class="grid w-20 h-20 place-items-center rounded-full bg-primary-soft text-3xl font-medium text-primary">
           {{ post.author_username.charAt(0).toUpperCase() }}
         </span>
         <span class="text-base font-semibold text-tx text-center">{{ post.author_username }}</span>
@@ -118,6 +124,10 @@ const submitReport = async () => {
 
     <div class="min-w-0 flex-1">
       <div class="flex flex-wrap items-center gap-2 text-xs text-tx-muted mb-2">
+        <img v-if="post.author_avatar_url" :src="post.author_avatar_url" :alt="post.author_username" class="w-8 h-8 rounded-full object-cover shrink-0" />
+        <span v-else class="grid w-8 h-8 place-items-center rounded-full bg-primary-soft text-sm font-medium text-primary shrink-0">
+          {{ post.author_username.charAt(0).toUpperCase() }}
+        </span>
         <RouterLink
           :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug }, hash: 'post-' + post.id }"
           class="transition-colors hover:text-primary"
@@ -129,7 +139,18 @@ const submitReport = async () => {
         <span v-else-if="post.author_role === 'admin'" class="badge badge-danger">Admin</span>
       </div>
 
-      <div class="markdown-content" v-html="renderMarkdown(post.content)"></div>
+      <div class="markdown-content prose prose-sm max-w-none">
+        <div v-if="!showFullContent && contentSummary !== post.content.replace(/[#*_`\[\]()~]/g, '').trim()">
+          <div v-html="renderMarkdown(contentSummary)"></div>
+          <button class="mt-2 text-sm text-primary hover:underline" @click="showFullContent = true">
+            Mostrar más
+          </button>
+        </div>
+        <div v-else v-html="renderMarkdown(post.content)"></div>
+        <button v-if="showFullContent && contentSummary !== post.content.replace(/[#*_`\[\]()~]/g, '').trim()" class="mt-2 text-sm text-primary hover:underline" @click="showFullContent = false">
+          Mostrar menos
+        </button>
+      </div>
 
       <ReactionButtons
         v-if="authStore.isAuthenticated"

@@ -102,13 +102,13 @@ onMounted(() => {
               </span>
 
               <span class="hidden gap-4 text-xs text-tx-muted md:flex">
-                <span>
-                  <span class="block text-sm font-semibold leading-tight text-tx">{{ category.thread_count }}</span>
-                  hilos
+                <span class="flex flex-col items-center">
+                  <span class="text-sm font-semibold leading-tight text-tx">{{ category.thread_count }}</span>
+                  <span class="text-[10px] text-tx-muted">hilos</span>
                 </span>
-                <span>
-                  <span class="block text-sm font-semibold leading-tight text-tx">{{ category.post_count }}</span>
-                  mensajes
+                <span class="flex flex-col items-center">
+                  <span class="text-sm font-semibold leading-tight text-tx">{{ category.post_count }}</span>
+                  <span class="text-[10px] text-tx-muted">mensajes</span>
                 </span>
               </span>
 
