@@ -10,6 +10,8 @@ import type { CategoryWithStats, ThreadWithDetails } from '@/types'
 const authStore = useAuthStore()
 const categories = ref<CategoryWithStats[]>([])
 const latestThreads = ref<ThreadWithDetails[]>([])
+const trendingThreads = ref<ThreadWithDetails[]>([])
+const latestArticles = ref<ThreadWithDetails[]>([])
 const loading = ref(true)
 
 const totalThreads = computed(() => categories.value.reduce((sum, category) => sum + category.thread_count, 0))
@@ -38,9 +40,29 @@ const loadLatestThreads = async () => {
   }
 }
 
+const loadTrendingThreads = async () => {
+  try {
+    const response = await threadApi.list({ page: 1, per_page: 5, sort: 'most_views' })
+    trendingThreads.value = response.data
+  } catch (err) {
+    console.error('Error loading trending threads:', err)
+  }
+}
+
+const loadLatestArticles = async () => {
+  try {
+    const response = await threadApi.list({ page: 1, per_page: 5, sort: 'newest', thread_type: 'article' })
+    latestArticles.value = response.data
+  } catch (err) {
+    console.error('Error loading latest articles:', err)
+  }
+}
+
 onMounted(() => {
   loadCategories()
   loadLatestThreads()
+  loadTrendingThreads()
+  loadLatestArticles()
 })
 </script>
 
@@ -159,6 +181,76 @@ onMounted(() => {
             </li>
             <li v-if="!loading && latestThreads.length === 0" class="px-4 py-8 text-center text-sm text-tx-muted">
               Todavía no hay mensajes.
+            </li>
+          </ul>
+        </section>
+
+        <section class="card overflow-hidden">
+          <div class="border-b border-line px-4 py-3">
+            <h2 class="text-sm font-semibold text-tx">Trending</h2>
+          </div>
+          <ul class="divide-y divide-line">
+            <li v-for="thread in trendingThreads" :key="thread.id">
+              <RouterLink
+                :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug } }"
+                class="block px-4 py-3 transition-colors hover:bg-veil"
+              >
+                <span class="line-clamp-2 block text-sm font-medium text-tx">{{ thread.title }}</span>
+                <div class="mt-1 flex items-center gap-2 text-xs text-tx-muted">
+                  <span class="flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    {{ thread.view_count }}
+                  </span>
+                  <span class="flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    {{ thread.reply_count }}
+                  </span>
+                  <span>{{ thread.category_name }}</span>
+                </div>
+              </RouterLink>
+            </li>
+            <li v-if="trendingThreads.length === 0" class="px-4 py-8 text-center text-sm text-tx-muted">
+              No hay contenido trending aún.
+            </li>
+          </ul>
+        </section>
+
+        <section class="card overflow-hidden">
+          <div class="border-b border-line px-4 py-3">
+            <h2 class="text-sm font-semibold text-tx">Últimos artículos</h2>
+          </div>
+          <ul class="divide-y divide-line">
+            <li v-for="thread in latestArticles" :key="thread.id">
+              <RouterLink
+                :to="{ name: 'thread', params: { categorySlug: thread.category_slug, threadSlug: thread.slug } }"
+                class="block px-4 py-3 transition-colors hover:bg-veil"
+              >
+                <span class="line-clamp-2 block text-sm font-medium text-tx">{{ thread.title }}</span>
+                <div class="mt-1 flex items-center gap-2 text-xs text-tx-muted">
+                  <span class="flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    {{ thread.view_count }}
+                  </span>
+                  <span class="flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                    {{ thread.reply_count }}
+                  </span>
+                  <span>{{ thread.category_name }}</span>
+                </div>
+              </RouterLink>
+            </li>
+            <li v-if="latestArticles.length === 0" class="px-4 py-8 text-center text-sm text-tx-muted">
+              No hay artículos aún.
             </li>
           </ul>
         </section>
