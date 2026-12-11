@@ -56,6 +56,7 @@ export interface ThreadListParams {
   page?: number
   per_page?: number
   sort?: string
+  thread_type?: string
 }
 
 export interface SearchThreadsParams {

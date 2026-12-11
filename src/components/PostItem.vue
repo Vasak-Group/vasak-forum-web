@@ -54,7 +54,7 @@ const formatDateShort = (dateString: string) => {
 
 const showFullContent = ref(false)
 const contentSummary = computed(() => {
-  const text = post.content.replace(/[#*_`\[\]()~]/g, '').trim()
+  const text = props.post.content.replace(/[#*_`\[\]()~]/g, '').trim()
   return text.length > 300 ? text.slice(0, 300) + '…' : text
 })
 
@@ -140,14 +140,14 @@ const submitReport = async () => {
       </div>
 
       <div class="markdown-content prose prose-sm max-w-none">
-        <div v-if="!showFullContent && contentSummary !== post.content.replace(/[#*_`\[\]()~]/g, '').trim()">
+        <div v-if="!showFullContent && contentSummary !== props.post.content.replace(/[#*_`\[\]()~]/g, '').trim()">
           <div v-html="renderMarkdown(contentSummary)"></div>
           <button class="mt-2 text-sm text-primary hover:underline" @click="showFullContent = true">
             Mostrar más
           </button>
         </div>
-        <div v-else v-html="renderMarkdown(post.content)"></div>
-        <button v-if="showFullContent && contentSummary !== post.content.replace(/[#*_`\[\]()~]/g, '').trim()" class="mt-2 text-sm text-primary hover:underline" @click="showFullContent = false">
+        <div v-else v-html="renderMarkdown(props.post.content)"></div>
+        <button v-if="showFullContent && contentSummary !== props.post.content.replace(/[#*_`\[\]()~]/g, '').trim()" class="mt-2 text-sm text-primary hover:underline" @click="showFullContent = false">
           Mostrar menos
         </button>
       </div>
