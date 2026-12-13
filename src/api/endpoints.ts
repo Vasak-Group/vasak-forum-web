@@ -6,6 +6,7 @@ import type {
   User,
   Category,
   CategoryWithStats,
+  Forum,
   Thread,
   ThreadWithDetails,
   PostWithAuthor,
@@ -92,6 +93,24 @@ export const categoryApi = {
 
   delete: (id: string) =>
     api.delete(`/categories/${id}`),
+}
+
+// Forum endpoints
+export const forumApi = {
+  listByCategory: (categoryId: string, params?: { include_inactive?: boolean }) =>
+    api.get<Forum[]>(`/categories/${categoryId}/forums`, { params }),
+
+  create: (categoryId: string, data: { name: string; slug: string; description?: string; icon?: string; color?: string; sort_order?: number }) =>
+    api.post<Forum>(`/categories/${categoryId}/forums`, data),
+
+  get: (id: string) =>
+    api.get<Forum>(`/forums/${id}`),
+
+  update: (id: string, data: { name?: string; description?: string; icon?: string; color?: string; sort_order?: number; is_active?: boolean }) =>
+    api.put<Forum>(`/forums/${id}`, data),
+
+  delete: (id: string) =>
+    api.delete(`/forums/${id}`),
 }
 
 // Thread endpoints

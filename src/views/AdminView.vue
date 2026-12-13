@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch, Teleport } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { categoryApi, reportApi, threadApi, userApi, moderationApi } from '@/api/endpoints'
+import { categoryApi, forumApi, reportApi, threadApi, userApi, moderationApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate } from '@/utils/date'
 import type {
   AdminUser,
   CategoryWithStats,
+  Forum,
   PaginatedResponse,
   ReportWithContext,
   ThreadWithDetails,
@@ -66,6 +67,14 @@ const categoriesLoading = ref(false)
 const newCategory = reactive({ name: '', slug: '', description: '' })
 const savingCategory = ref(false)
 
+// Foros (por categoría seleccionada)
+const selectedCategoryForForums = ref<string | null>(null)
+const forums = ref<Forum[]>([])
+const forumsLoading = ref(false)
+const newForum = reactive({ category_id: '', name: '', slug: '', description: '', icon: '', color: '', sort_order: 0 })
+const savingForum = ref(false)
+const editingForum = ref<Forum | null>(null)
+
 const loadCategories = async () => {
   categoriesLoading.value = true
   error.value = null
@@ -119,6 +128,104 @@ const deleteCategory = async (category: CategoryWithStats) => {
     ok('Categoría eliminada.')
   } catch (e) {
     report(e, 'No se pudo eliminar la categoría.')
+  }
+}
+
+// Foros
+const loadForums = async () => {
+  if (!selectedCategoryForForums.value) return
+  forumsLoading.value = true
+  try {
+    const res = await forumApi.listByCategory(selectedCategoryForForums.value, { include_inactive: true })
+    forums.value = res.data
+  } catch (e) {
+    forums.value = []
+    report(e, 'No se pudieron cargar los foros.')
+  } finally {
+    forumsLoading.value = false
+  }
+}
+
+const selectCategoryForForums = async (category: CategoryWithStats) => {
+  selectedCategoryForForums.value = category.id
+  await loadForums()
+}
+
+const createForum = async () => {
+  if (!selectedCategoryForForums.value) return
+  savingForum.value = true
+  try {
+    await forumApi.create(selectedCategoryForForums.value, {
+      name: newForum.name,
+      slug: newForum.slug,
+      description: newForum.description || undefined,
+      icon: newForum.icon || undefined,
+      color: newForum.color || undefined,
+      sort_order: newForum.sort_order,
+    })
+    newForum.name = ''
+    newForum.slug = ''
+    newForum.description = ''
+    newForum.icon = ''
+    newForum.color = ''
+    newForum.sort_order = 0
+    await loadForums()
+    ok('Foro creado.')
+  } catch (e) {
+    report(e, 'No se pudo crear el foro.')
+  } finally {
+    savingForum.value = false
+  }
+}
+
+const startEditForum = (forum: Forum) => {
+  editingForum.value = forum
+}
+
+const saveForum = async () => {
+  if (!editingForum.value) return
+  savingForum.value = true
+  try {
+    await forumApi.update(editingForum.value.id, {
+      name: editingForum.value.name,
+      description: editingForum.value.description || undefined,
+      icon: editingForum.value.icon || undefined,
+      color: editingForum.value.color || undefined,
+      sort_order: editingForum.value.sort_order,
+      is_active: editingForum.value.is_active,
+    })
+    editingForum.value = null
+    await loadForums()
+    ok('Foro actualizado.')
+  } catch (e) {
+    report(e, 'No se pudo actualizar el foro.')
+  } finally {
+    savingForum.value = false
+  }
+}
+
+const cancelEditForum = () => {
+  editingForum.value = null
+}
+
+const toggleForum = async (forum: Forum) => {
+  try {
+    await forumApi.update(forum.id, { is_active: !forum.is_active })
+    await loadForums()
+    ok(forum.is_active ? 'Foro oculto.' : 'Foro visible.')
+  } catch (e) {
+    report(e, 'No se pudo actualizar el foro.')
+  }
+}
+
+const deleteForum = async (forum: Forum) => {
+  if (!confirm(`¿Eliminar el foro «${forum.name}» junto con sus hilos?`)) return
+  try {
+    await forumApi.delete(forum.id)
+    await loadForums()
+    ok('Foro eliminado.')
+  } catch (e) {
+    report(e, 'No se pudo eliminar el foro.')
   }
 }
 
@@ -475,6 +582,11 @@ const unbanUser = async (user: AdminUser) => {
 }
 
 const loadActiveTab = () => {
+  // Reset forum selection when leaving categories tab
+  if (activeTab.value !== 'categories') {
+    selectedCategoryForForums.value = null
+    forums.value = []
+  }
   if (activeTab.value === 'categories') loadCategories()
   else if (activeTab.value === 'users') loadUsers()
   else if (activeTab.value === 'content') loadThreads()
@@ -551,11 +663,14 @@ onMounted(() => {
                   {{ category.is_active ? 'Activa' : 'Inactiva' }}
                 </span>
               </div>
-              <p class="text-xs text-tx-muted">/{{ category.slug }} · {{ category.thread_count }} hilos</p>
+              <p class="text-xs text-tx-muted">/{{ category.slug }} · {{ category.thread_count }} hilos · {{ category.forums?.length ?? 0 }} foros</p>
             </div>
             <div v-if="authStore.isAdmin" class="flex gap-2">
               <button class="btn-secondary" @click="toggleCategory(category)">
                 {{ category.is_active ? 'Ocultar' : 'Mostrar' }}
+              </button>
+              <button class="btn-secondary" @click="selectCategoryForForums(category)">
+                {{ selectedCategoryForForums === category.id ? 'Ocultar foros' : 'Gestionar foros' }}
               </button>
               <button
                 class="btn-danger"
@@ -567,6 +682,77 @@ onMounted(() => {
             </div>
           </li>
         </ul>
+
+        <!-- Gestión de foros de la categoría seleccionada -->
+        <div v-if="selectedCategoryForForums && authStore.isAdmin" class="card border-primary/30 p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-tx">Foros de "{{ categories.find(c => c.id === selectedCategoryForForums)?.name }}"</h3>
+            <button class="btn-secondary text-sm" @click="selectedCategoryForForums = null">Volver</button>
+          </div>
+
+          <form v-if="!editingForum" class="grid gap-3 sm:grid-cols-5" @submit.prevent="createForum">
+            <input v-model="newForum.name" class="input" placeholder="Nombre" required />
+            <input v-model="newForum.slug" class="input" placeholder="slug" required />
+            <input v-model="newForum.description" class="input sm:col-span-2" placeholder="Descripción" />
+            <input v-model="newForum.icon" class="input" placeholder="Icono (ej: chat, megaphone)" />
+            <input v-model="newForum.color" class="input" placeholder="Color (ej: #3B82F6)" />
+            <input v-model.number="newForum.sort_order" type="number" class="input" placeholder="Orden" />
+            <button type="submit" class="btn-primary sm:col-span-5 sm:justify-self-start" :disabled="savingForum">
+              {{ savingForum ? 'Creando...' : 'Crear foro' }}
+            </button>
+          </form>
+
+          <form v-else class="grid gap-3 sm:grid-cols-5" @submit.prevent="saveForum">
+            <input v-model="editingForum.name" class="input" placeholder="Nombre" required />
+            <input v-model="editingForum.description" class="input sm:col-span-2" placeholder="Descripción" />
+            <input v-model="editingForum.icon" class="input" placeholder="Icono" />
+            <input v-model="editingForum.color" class="input" placeholder="Color" />
+            <input v-model.number="editingForum.sort_order" type="number" class="input" placeholder="Orden" />
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" v-model="editingForum.is_active" class="rounded border-line" />
+              <span class="text-tx">Activo</span>
+            </label>
+            <div class="flex gap-2 sm:col-span-5 sm:justify-self-start">
+              <button type="submit" class="btn-primary" :disabled="savingForum">
+                {{ savingForum ? 'Guardando...' : 'Guardar' }}
+              </button>
+              <button type="button" class="btn-secondary" @click="cancelEditForum">Cancelar</button>
+            </div>
+          </form>
+
+          <p v-if="forumsLoading" class="text-sm text-tx-muted">Cargando foros...</p>
+          <ul v-else class="divide-y divide-line">
+            <li v-for="forum in forums" :key="forum.id" class="flex flex-wrap items-center gap-3 py-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="grid h-6 w-6 place-items-center rounded" :style="{ backgroundColor: forum.color + '20', color: forum.color }" v-if="forum.color">
+                    {{ forum.icon || 'chat' }}
+                  </span>
+                  <span class="text-sm font-semibold text-tx">{{ forum.name }}</span>
+                  <span class="badge" :class="forum.is_active ? 'badge-success' : 'badge-warning'">
+                    {{ forum.is_active ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </div>
+                <p class="text-xs text-tx-muted">/{{ forum.slug }} · {{ forum.thread_count }} hilos · {{ forum.post_count }} mensajes</p>
+              </div>
+              <div class="flex gap-2">
+                <button class="btn-secondary" @click="toggleForum(forum)">
+                  {{ forum.is_active ? 'Ocultar' : 'Mostrar' }}
+                </button>
+                <button class="btn-secondary" @click="startEditForum(forum)">
+                  {{ editingForum?.id === forum.id ? 'Cancelar edición' : 'Editar' }}
+                </button>
+                <button
+                  class="btn-danger"
+                  :aria-label="'Eliminar el foro ' + forum.name"
+                  @click="deleteForum(forum)"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <!-- Usuarios -->

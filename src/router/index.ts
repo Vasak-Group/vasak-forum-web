@@ -31,6 +31,11 @@ const router = createRouter({
       component: () => import('@/views/CategoryView.vue'),
     },
     {
+      path: '/forum/:categorySlug/:forumSlug',
+      name: 'forum-threads',
+      component: () => import('@/views/ForumThreadView.vue'),
+    },
+    {
       path: '/forum/:categorySlug/:threadSlug',
       name: 'thread',
       component: () => import('@/views/ThreadView.vue'),
