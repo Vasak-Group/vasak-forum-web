@@ -45,14 +45,34 @@ export interface Category {
   last_thread: ThreadSummary | null
 }
 
+export interface Forum {
+  id: string
+  category_id: string
+  name: string
+  slug: string
+  description: string | null
+  icon: string | null
+  color: string | null
+  sort_order: number
+  thread_count: number
+  post_count: number
+  last_post_at: string | null
+  last_post_id: string | null
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
 export interface CategoryWithStats extends Category {
   thread_count: number
   post_count: number
   last_thread: ThreadSummary | null
+  forums: Forum[] | null
 }
 
 export interface ThreadListParams {
   category_id?: string
+  forum_id?: string
   page?: number
   per_page?: number
   sort?: string

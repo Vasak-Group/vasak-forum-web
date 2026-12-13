@@ -12,6 +12,7 @@ const title = ref('')
 const content = ref('')
 const threadType = ref<ThreadType>('discussion')
 const categoryId = ref<string | null>(null)
+const forumId = ref<string | null>(null)
 const categories = ref<Category[]>([])
 const submitting = ref(false)
 const error = ref<string | null>(null)
@@ -42,6 +43,11 @@ onMounted(async () => {
     categories.value = response.data
     const requested = categories.value.find((category) => category.slug === route.query.category)
     categoryId.value = requested?.id ?? categories.value[0]?.id ?? null
+    
+    // Set forum_id from query if provided
+    if (route.query.forum) {
+      forumId.value = route.query.forum as string
+    }
   } catch (err) {
     console.error('Error loading categories:', err)
   }
@@ -91,6 +97,9 @@ const handleSubmit = async (e: Event) => {
       content: content.value,
       category_id: categoryId.value,
       thread_type: threadType.value,
+    }
+    if (forumId.value) {
+      payload.forum_id = forumId.value
     }
     if (isPollType.value) {
       payload.poll_options = pollOptions.value.filter(opt => opt.trim())

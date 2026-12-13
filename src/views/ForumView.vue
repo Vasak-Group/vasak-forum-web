@@ -8,6 +8,10 @@ import { formatRelativeTime } from '@/utils/date'
 import type { CategoryWithStats, ThreadWithDetails } from '@/types'
 
 const authStore = useAuthStore()
+
+// Extract reactive values for template to avoid TypeScript issues
+const isAuthenticated = computed(() => authStore.isAuthenticated)
+const currentUser = computed(() => authStore.user)
 const categories = ref<CategoryWithStats[]>([])
 const latestThreads = ref<ThreadWithDetails[]>([])
 const trendingThreads = ref<ThreadWithDetails[]>([])
@@ -76,7 +80,7 @@ onMounted(() => {
           Comparte conocimiento, resuelve dudas y colabora con la comunidad.
         </p>
       </div>
-      <RouterLink v-if="authStore.isAuthenticated" to="/create-thread" class="btn-primary gap-2">
+      <RouterLink v-if="isAuthenticated" to="/create-thread" class="btn-primary gap-2">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
@@ -85,82 +89,105 @@ onMounted(() => {
     </div>
 
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <section class="card overflow-hidden">
-        <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-          <h2 class="text-sm font-semibold text-tx">Foros</h2>
-          <span class="text-xs text-tx-muted">{{ totalThreads }} hilos · {{ totalPosts }} mensajes</span>
-        </div>
-
-        <div v-if="loading" class="divide-y divide-line">
-          <div v-for="i in 5" :key="i" class="flex items-center gap-4 px-4 py-4">
-            <div class="h-11 w-11 shrink-0 animate-pulse rounded-lg bg-veil-strong"></div>
-            <div class="flex-1 space-y-2">
-              <div class="h-4 w-1/3 animate-pulse rounded bg-veil-strong"></div>
-              <div class="h-3 w-2/3 animate-pulse rounded bg-veil-strong"></div>
+      <div v-if="loading" class="space-y-6">
+        <div v-for="i in 5" :key="i" class="card overflow-hidden animate-pulse">
+          <div class="border-b border-line px-4 py-3">
+            <div class="h-4 w-1/4 bg-veil-strong rounded"></div>
+          </div>
+          <div class="divide-y divide-line p-4">
+            <div v-for="j in 3" :key="j" class="flex items-center gap-4 px-4 py-4">
+              <div class="h-11 w-11 shrink-0 rounded-lg bg-veil-strong"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-4 w-1/3 bg-veil-strong rounded"></div>
+                <div class="h-3 w-1/4 bg-veil-strong rounded"></div>
+              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <ul v-else class="divide-y divide-line">
-          <li v-for="category in categories" :key="category.id">
-            <RouterLink
-              :to="{ name: 'category', params: { categorySlug: category.slug } }"
-              class="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 px-4 py-4 transition-colors hover:bg-veil touch-target md:grid-cols-[auto_minmax(0,1fr)_6rem_13rem]"
-            >
-              <span
-                class="grid h-11 w-11 shrink-0 place-items-center rounded-lg"
-                :style="{ backgroundColor: tint(category.color), color: category.color ?? '#4F46E5' }"
-              >
-                <ForumIcon :name="category.icon" />
-              </span>
 
-              <span class="min-w-0">
-                <span class="block truncate text-[15px] font-semibold text-tx transition-colors group-hover:text-primary">
-                  {{ category.name }}
+        <div v-else class="space-y-6">
+          <template v-for="category in categories" :key="category.id">
+            <section class="card overflow-hidden">
+              <!-- Category Header -->
+              <div class="flex items-center gap-4 border-b border-line px-4 py-4 bg-veil/50">
+                <span
+                  class="grid h-11 w-11 shrink-0 place-items-center rounded-lg"
+                  :style="{ backgroundColor: category.color ? category.color + '1a' : tint(category.color), color: category.color ?? '#4F46E5' }"
+                >
+                  <ForumIcon :name="category.icon" />
                 </span>
-                <span v-if="category.description" class="mt-0.5 line-clamp-1 block text-sm text-tx-muted">
-                  {{ category.description }}
-                </span>
-              </span>
+                <div class="min-w-0 flex-1">
+                  <h2 class="text-lg font-semibold text-tx">{{ category.name }}</h2>
+                  <p v-if="category.description" class="mt-0.5 line-clamp-1 text-sm text-tx-muted">
+                    {{ category.description }}
+                  </p>
+                </div>
+                <span class="text-xs text-tx-muted whitespace-nowrap">{{ category.thread_count }} hilos · {{ category.post_count }} mensajes</span>
+              </div>
 
-              <span class="hidden gap-4 text-xs text-tx-muted md:flex">
-                <span class="flex flex-col items-center">
-                  <span class="text-sm font-semibold leading-tight text-tx">{{ category.thread_count }}</span>
-                  <span class="text-[10px] text-tx-muted">hilos</span>
-                </span>
-                <span class="flex flex-col items-center">
-                  <span class="text-sm font-semibold leading-tight text-tx">{{ category.post_count }}</span>
-                  <span class="text-[10px] text-tx-muted">mensajes</span>
-                </span>
-              </span>
+              <!-- Forums in this category -->
+              <ul v-if="category.forums && category.forums.length > 0" class="divide-y divide-line">
+              <li v-for="forum in category.forums" :key="forum.id">
+                <RouterLink
+                  :to="{ name: 'forum-threads', params: { categorySlug: category.slug, forumSlug: forum.slug } }"
+                  class="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 px-4 py-4 transition-colors hover:bg-veil touch-target md:grid-cols-[auto_minmax(0,1fr)_6rem_13rem]"
+                >
+                  <span
+                    class="grid h-11 w-11 shrink-0 place-items-center rounded-lg"
+                    :style="{ backgroundColor: forum.color ? forum.color + '1a' : tint(category.color), color: forum.color ?? category.color ?? '#4F46E5' }"
+                  >
+                    <ForumIcon :name="forum.icon ?? category.icon" />
+                  </span>
 
-              <span class="hidden min-w-0 text-xs text-tx-muted md:block">
-                <span v-if="category.last_thread" class="block truncate font-medium text-tx">
-                  {{ category.last_thread.title }}
-                </span>
-                <span v-if="category.last_thread" class="mt-0.5 block">
-                  {{ category.last_thread.author_username }} · {{ formatRelativeTime(category.last_thread.last_activity_at) }}
-                </span>
-                <span v-else>Sin mensajes</span>
-              </span>
+                  <span class="min-w-0">
+                    <span class="block truncate text-[15px] font-semibold text-tx transition-colors group-hover:text-primary">
+                      {{ forum.name }}
+                    </span>
+                    <span v-if="forum.description" class="mt-0.5 line-clamp-1 block text-sm text-tx-muted">
+                      {{ forum.description }}
+                    </span>
+                  </span>
 
-              <span class="col-span-2 flex items-center gap-2 text-xs text-tx-muted md:hidden">
-                <span>{{ category.thread_count }} hilos</span>
-                <span aria-hidden="true">·</span>
-                <span>{{ category.post_count }} mensajes</span>
-                <span v-if="category.last_thread" class="ml-auto truncate">
-                  {{ formatRelativeTime(category.last_thread.last_activity_at) }}
-                </span>
-              </span>
-            </RouterLink>
-          </li>
-        </ul>
+                  <span class="hidden gap-4 text-xs text-tx-muted md:flex">
+                    <span class="flex flex-col items-center">
+                      <span class="text-sm font-semibold leading-tight text-tx">{{ forum.thread_count }}</span>
+                      <span class="text-[10px] text-tx-muted">hilos</span>
+                    </span>
+                    <span class="flex flex-col items-center">
+                      <span class="text-sm font-semibold leading-tight text-tx">{{ forum.post_count }}</span>
+                      <span class="text-[10px] text-tx-muted">mensajes</span>
+                    </span>
+                  </span>
 
-        <div v-if="!loading && categories.length === 0" class="px-4 py-12 text-center">
-          <h3 class="text-sm font-medium text-tx">No hay categorías</h3>
-          <p class="mt-1 text-sm text-tx-muted">No hay categorías disponibles en este momento.</p>
-        </div>
-      </section>
+                  <span class="hidden min-w-0 text-xs text-tx-muted md:block">
+                    <span v-if="forum.last_post_at" class="block truncate font-medium text-tx">
+                      {{ forum.last_post_at }}
+                    </span>
+                    <span v-else>Sin mensajes</span>
+                  </span>
+
+                  <span class="col-span-2 flex items-center gap-2 text-xs text-tx-muted md:hidden">
+                    <span>{{ forum.thread_count }} hilos</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{{ forum.post_count }} mensajes</span>
+                  </span>
+                </RouterLink>
+              </li>
+            </ul>
+
+            <div v-else-if="!loading" class="px-4 py-8 text-center text-sm text-tx-muted">
+              No hay foros en esta categoría aún.
+            </div>
+          </section>
+        </template>
+      </div>
+
+      <div v-if="!loading && categories.length === 0" class="px-4 py-12 text-center">
+        <h3 class="text-sm font-medium text-tx">No hay categorías</h3>
+        <p class="mt-1 text-sm text-tx-muted">No hay categorías disponibles en este momento.</p>
+      </div>
 
       <aside class="space-y-6">
         <section class="card overflow-hidden">
@@ -273,7 +300,7 @@ onMounted(() => {
             <div class="rounded-lg bg-veil px-3 py-2">
               <dt class="text-xs text-tx-muted">Mi cuenta</dt>
               <dd class="truncate text-sm font-semibold text-tx">
-                {{ authStore.user?.username ?? 'Invitado' }}
+                {{ currentUser?.username ?? 'Invitado' }}
               </dd>
             </div>
           </dl>
