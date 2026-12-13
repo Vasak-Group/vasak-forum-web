@@ -111,20 +111,18 @@ onMounted(() => {
           <template v-for="category in categories" :key="category.id">
             <section class="card overflow-hidden">
               <!-- Category Header -->
-              <div class="flex items-center gap-4 border-b border-line px-4 py-4 bg-veil/50">
+              <div class="flex items-center gap-2 border-b border-line px-3 py-1 bg-veil/50">
                 <span
-                  class="grid h-11 w-11 shrink-0 place-items-center rounded-lg"
+                  class="grid h-6 w-6 shrink-0 place-items-center rounded"
                   :style="{ backgroundColor: category.color ? category.color + '1a' : tint(category.color), color: category.color ?? '#4F46E5' }"
                 >
                   <ForumIcon :name="category.icon" />
                 </span>
-                <div class="min-w-0 flex-1">
-                  <h2 class="text-lg font-semibold text-tx">{{ category.name }}</h2>
-                  <p v-if="category.description" class="mt-0.5 line-clamp-1 text-sm text-tx-muted">
-                    {{ category.description }}
-                  </p>
+                <div class="min-w-0 flex-1 flex items-center gap-2">
+                  <h2 class="text-sm font-semibold text-tx">{{ category.name }}</h2>
+                  <span v-if="category.description" class="text-[10px] text-tx-muted hidden sm:inline">{{ category.description }}</span>
                 </div>
-                <span class="text-xs text-tx-muted whitespace-nowrap">{{ category.thread_count }} hilos · {{ category.post_count }} mensajes</span>
+                <span class="text-[10px] text-tx-muted whitespace-nowrap">{{ category.thread_count }} hilos · {{ category.post_count }} mensajes</span>
               </div>
 
               <!-- Forums in this category -->
