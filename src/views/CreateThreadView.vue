@@ -3,7 +3,7 @@ import { onMounted, ref, computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { categoryApi, threadApi } from '@/api/endpoints'
 import type { Category, ThreadType } from '@/types'
-import MentionsAutocomplete from '@/components/MentionsAutocomplete.vue'
+import MarkdownEditor from '@/components/MarkdownEditor.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -169,12 +169,11 @@ const handleSubmit = async (e: Event) => {
 
       <div>
         <label for="content" class="label">Contenido</label>
-        <MentionsAutocomplete v-model="content" :placeholder="'Contá tu pregunta o tema con detalle. Se acepta Markdown. Usá @ para mencionar usuarios.'" />
-        <p class="mt-1 text-xs text-tx-muted">
-          Podés usar
-          <a href="https://www.markdownguide.org/basic-syntax/" target="_blank" rel="noopener noreferrer" class="font-medium text-primary hover:underline">Markdown</a>
-          para formatear el texto.
-        </p>
+        <MarkdownEditor
+          v-model="content"
+          :placeholder="'Contá tu pregunta o tema con detalle. Se acepta Markdown. Usá @ para mencionar usuarios.'"
+          :rows="18"
+        />
       </div>
 
       <!-- Poll Options -->
