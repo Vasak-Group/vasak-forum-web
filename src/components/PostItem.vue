@@ -2,10 +2,11 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import ReactionButtons from '@/components/ReactionButtons.vue'
+import MarkdownEditor from '@/components/MarkdownEditor.vue'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate } from '@/utils/date'
 import { renderMarkdown } from '@/utils/markdown'
-import { reportApi } from '@/api/endpoints'
+import { postApi, reportApi } from '@/api/endpoints'
 import type { PostWithAuthor } from '@/types'
 
 interface Props {
@@ -57,6 +58,29 @@ const contentSummary = computed(() => {
   const text = props.post.content.replace(/[#*_`\[\]()~]/g, '').trim()
   return text.length > 300 ? text.slice(0, 300) + '…' : text
 })
+
+const isEditing = ref(false)
+const editContent = ref('')
+
+const startEdit = () => {
+  editContent.value = props.post.content
+  isEditing.value = true
+}
+
+const cancelEdit = () => {
+  isEditing.value = false
+  editContent.value = ''
+}
+
+const saveEdit = async () => {
+  if (!editContent.value.trim()) return
+  try {
+    await postApi.update(props.post.id, { content: editContent.value })
+    isEditing.value = false
+  } catch (err) {
+    console.error('Error updating post:', err)
+  }
+}
 
 const cancelReport = () => {
   reportTarget.value = null
@@ -139,7 +163,7 @@ const submitReport = async () => {
         <span v-else-if="post.author_role === 'admin'" class="badge badge-danger">Admin</span>
       </div>
 
-      <div class="markdown-content prose prose-sm max-w-none">
+      <div v-if="!isEditing" class="markdown-content prose prose-sm max-w-none">
         <div v-if="!showFullContent && contentSummary !== props.post.content.replace(/[#*_`\[\]()~]/g, '').trim()">
           <div v-html="renderMarkdown(contentSummary)"></div>
           <button class="mt-2 text-sm text-primary hover:underline" @click="showFullContent = true">
@@ -150,6 +174,18 @@ const submitReport = async () => {
         <button v-if="showFullContent && contentSummary !== props.post.content.replace(/[#*_`\[\]()~]/g, '').trim()" class="mt-2 text-sm text-primary hover:underline" @click="showFullContent = false">
           Mostrar menos
         </button>
+      </div>
+
+      <div v-else class="space-y-3">
+        <MarkdownEditor
+          v-model="editContent"
+          :placeholder="'Editá tu respuesta... Se acepta Markdown. Usá @ para mencionar usuarios.'"
+          :rows="12"
+        />
+        <div class="flex justify-end gap-2">
+          <button class="btn-secondary" @click="cancelEdit">Cancelar</button>
+          <button class="btn-primary" @click="saveEdit">Guardar</button>
+        </div>
       </div>
 
       <ReactionButtons
@@ -175,6 +211,13 @@ const submitReport = async () => {
           @click="$emit('unmark-solution', post.id)"
         >
           Desmarcar solución
+        </button>
+        <button
+          v-if="canManagePost"
+          class="transition-colors hover:text-primary"
+          @click="startEdit"
+        >
+          Editar
         </button>
         <button
           v-if="canManagePost"
