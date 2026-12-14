@@ -276,7 +276,7 @@ const canRedo = computed(() => historyIndex.value < history.value.length - 1)
 <template>
   <div class="markdown-editor">
     <!-- Toolbar -->
-    <div class="editor-toolbar flex flex-wrap items-center gap-2 p-2 border-b border-line bg-veil/50 rounded-t-xl">
+    <div class="editor-toolbar flex flex-wrap items-center gap-2 p-2 border-b border-line rounded-t-xl" style="background-color: var(--color-bg);">
       <div v-for="(btn, i) in toolbarButtons" :key="i" class="flex items-center gap-2">
         <template v-if="btn.type === 'separator'">
           <div class="w-px h-6 mx-1 bg-line"></div>
@@ -334,17 +334,18 @@ const canRedo = computed(() => historyIndex.value < history.value.length - 1)
     <div class="relative" :class="{ 'split-view': showPreview }">
       <!-- Editor -->
       <div class="editor-pane" :class="{ 'half': showPreview }">
-        <textarea
-          ref="textareaRef"
-          v-model="props.modelValue"
-          @input="handleInput"
-          @keydown="handleKeydown"
-          @keyup="checkMentions(props.modelValue, ($event.target as HTMLTextAreaElement).selectionStart)"
-          :placeholder="props.placeholder"
-          :rows="props.rows || 15"
-          class="editor-textarea w-full h-full resize-none border-none bg-transparent text-tx placeholder:text-tx-muted focus:outline-none font-mono text-sm leading-relaxed"
-          spellcheck="false"
-        ></textarea>
+        <div class="editor-container border border-line rounded-b-xl" style="background-color: var(--color-bg);">
+          <textarea
+            ref="textareaRef"
+            v-model="props.modelValue"
+            @input="handleInput"
+            @keydown="handleKeydown"
+            @keyup="checkMentions(props.modelValue, ($event.target as HTMLTextAreaElement).selectionStart)"
+            :placeholder="props.placeholder"
+            :rows="props.rows || 15"
+            class="editor-textarea w-full h-full resize-none border-none bg-transparent text-tx placeholder:text-tx-muted focus:outline-none font-mono text-sm leading-relaxed"
+            spellcheck="false"
+          ></textarea>
         
         <!-- Mentions dropdown -->
         <div v-if="showMentions" class="mentions-dropdown absolute z-20 w-48 bg-surface border border-line rounded-lg shadow-lg mt-1">
@@ -359,9 +360,10 @@ const canRedo = computed(() => historyIndex.value < history.value.length - 1)
           </div>
         </div>
       </div>
+    </div>
 
       <!-- Preview -->
-      <div v-if="showPreview" class="preview-pane half border-l border-line bg-bg">
+      <div v-if="showPreview" class="preview-pane half border-l border-line" style="background-color: var(--color-bg);">
         <div class="p-4 overflow-auto h-full markdown-preview">
           <div v-html="previewHTML"></div>
         </div>
@@ -418,11 +420,12 @@ const canRedo = computed(() => historyIndex.value < history.value.length - 1)
   border-radius: 0.375rem;
   transition: color 0.2s, background-color 0.2s;
   color: var(--text-muted);
+  background-color: var(--color-bg);
 }
 
 .toolbar-btn:hover {
   color: var(--text);
-  background-color: var(--bg-veil);
+  background-color: var(--color-veil);
 }
 
 .editor-pane {

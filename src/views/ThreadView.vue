@@ -7,7 +7,7 @@ import { formatDate } from '@/utils/date'
 import { renderMarkdown } from '@/utils/markdown'
 import ReactionButtons from '@/components/ReactionButtons.vue'
 import ThreadWatchButton from '@/components/ThreadWatchButton.vue'
-import MentionsAutocomplete from '@/components/MentionsAutocomplete.vue'
+import MarkdownEditor from '@/components/MarkdownEditor.vue'
 import PostItem from '@/components/PostItem.vue'
 import type { PostWithAuthor, ThreadWithDetails, ReactionType, ReactionCounts, Poll, PollOption } from '@/types'
 
@@ -542,9 +542,10 @@ onMounted(async () => {
       <section v-if="canPost" class="card p-5">
         <h3 class="text-sm font-semibold text-tx">Escribir una respuesta</h3>
         <form class="mt-3 space-y-3" @submit.prevent="handleSubmitPost">
-          <MentionsAutocomplete
+          <MarkdownEditor
             v-model="newPostContent"
             :placeholder="'Escribe tu respuesta aquí... Se acepta Markdown. Usá @ para mencionar usuarios.'"
+            :rows="10"
           />
           <button type="submit" :disabled="posting || !newPostContent.trim()" class="btn-primary">
             {{ posting ? 'Publicando...' : 'Publicar respuesta' }}
