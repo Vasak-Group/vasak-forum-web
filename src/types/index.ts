@@ -207,6 +207,14 @@ export interface UpdatePostRequest {
   edit_reason?: string
 }
 
+export interface ThreadBookmarkRequest {
+  thread_id: string
+}
+
+export interface ThreadBookmarkStatus {
+  is_bookmarked: boolean
+}
+
 export interface UpdateProfileRequest {
   display_name?: string
   bio?: string
