@@ -455,6 +455,59 @@ const moderationActionLabels: Record<ModerationAction, string> = {
 
 const getModerationActionLabel = (action: ModerationAction) => moderationActionLabels[action] || action
 
+// Moderation Queue
+const moderationQueue = ref<any[]>([])
+const moderationQueueLoading = ref(false)
+const moderationQueuePage = ref(1)
+const moderationQueuePerPage = ref(20)
+
+const loadModerationQueue = async () => {
+  moderationQueueLoading.value = true
+  error.value = null
+  notice.value = null
+  try {
+    const res = await moderationApi.getModerationQueue({
+      page: moderationQueuePage.value,
+      per_page: moderationQueuePerPage.value,
+    })
+    moderationQueue.value = res.data || []
+    moderationQueuePage.value = res.page || 1
+  } catch (e) {
+    moderationQueue.value = []
+    report(e, 'No se pudieron cargar la cola de moderación.')
+  } finally {
+    moderationQueueLoading.value = false
+  }
+}
+
+const approveQueuePost = async (postId: string) => {
+  try {
+    await moderationApi.approveModerationPost(postId)
+    ok('Post aprobado.')
+    await loadModerationQueue()
+  } catch (e) {
+    report(e, 'No se pudo aprobar el post.')
+  }
+}
+
+const denyQueuePost = async (postId: string, reason: string) => {
+  try {
+    await moderationApi.denyModerationPost(postId, { reason })
+    ok('Post denegado.')
+    await loadModerationQueue()
+  } catch (e) {
+    report(e, 'No se pudo denegar el post.')
+  }
+}
+
+const moderationQueueActionLabels: Record<string, string> = {
+  approve: 'Aprobar',
+  deny: 'Denegar',
+  view: 'Ver',
+}
+
+const getModerationQueueActionLabel = (action: string) => moderationQueueActionLabels[action] || action
+
 // User Notes
 const userNotesMap = ref<Record<string, UserNoteWithContext[]>>({})
 const userNotesLoading = ref<Record<string, boolean>>({})

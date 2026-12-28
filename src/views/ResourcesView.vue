@@ -247,25 +247,17 @@ onMounted(async () => {
               </button>
             </li>
             <li v-for="cat in categories" :key="cat.id">
-              <button
-                type="button"
-                class="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-sm transition-colors hover:bg-veil"
-                :class="activeCategorySlug === cat.slug ? 'bg-primary-soft/60 font-semibold text-primary' : 'text-tx'"
+              <div
+                class="flex items-center gap-2 px-4 py-2.5 rounded-lg transition-colors hover:bg-surface/30 cursor-pointer"
                 @click="selectCategory(cat.slug)"
+                :class="activeCategorySlug === cat.slug ? 'border-primary/50 bg-primary-soft' : 'border-line'"
               >
-                <span class="flex min-w-0 items-center gap-2.5">
-                  <span
-                    class="grid h-7 w-7 shrink-0 place-items-center rounded-lg"
-                    :style="{ backgroundColor: tint(cat.color), color: cat.color || '#dd7878' }"
-                  >
-                    <ForumIcon :name="cat.icon" />
-                  </span>
-                  <span class="truncate">{{ cat.name }}</span>
+                <span class="grid h-7 w-7 place-items-center rounded-lg flex-shrink-0" :style="{ backgroundColor: tint(cat.color), color: cat.color || '#dd7878' }">
+                  <ForumIcon :name="cat.icon" class="h-5 w-5" />
                 </span>
-                <span class="shrink-0 rounded-full bg-veil px-2 py-0.5 text-xs text-tx-muted">
-                  {{ cat.resource_count }}
-                </span>
-              </button>
+                <span class="flex-1 truncate">{{ cat.name }}</span>
+                <span class="text-xs text-tx-muted/60">#{{ cat.resource_count }}</span>
+              </div>
             </li>
           </ul>
         </section>

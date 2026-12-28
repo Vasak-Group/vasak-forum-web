@@ -76,6 +76,12 @@ const avatarStyle = computed(() => {
           <p v-if="user?.display_name" class="mt-1 text-sm text-tx-muted">{{ user?.display_name }}</p>
           <p v-if="user?.bio" class="mt-3 text-sm text-tx-muted">{{ user?.bio }}</p>
 
+          <!-- Online status indicator -->
+          <div v-if="isUserOnline(user?.id)" class="mt-2 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+            <span class="text-xs text-success">En línea</span>
+          </div>
+
           <!-- Gamification summary in header -->
           <div v-if="gamification" class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-tx-muted sm:justify-start">
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-soft text-primary">

@@ -213,6 +213,11 @@ onMounted(() => {
                 <span class="line-clamp-2 block text-sm font-medium text-tx">{{ thread.title }}</span>
                 <span class="mt-1 block text-xs text-tx-muted">
                   {{ thread.author_username }} · {{ formatRelativeTime(thread.last_activity_at) }}
+                  
+                  <span v-if="isUserOnline(thread.author_id)" class="text-[0.65em] ms-1 text-success font-medium">
+                    <span class="w-1 h-1 rounded-full animate-pulse bg-success" />
+                    <span class="text-xs text-success">En línea</span>
+                  </span>
                 </span>
               </RouterLink>
             </li>

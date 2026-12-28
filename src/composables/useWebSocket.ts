@@ -135,6 +135,28 @@ export function useWebSocket() {
   const isConnected = computed(() => connectionState.value.status === 'connected')
   const isConnecting = computed(() => connectionState.value.status === 'connecting' || connectionState.value.status === 'reconnecting')
 
+  // Online users state
+  const onlineUsers = ref<Set<Uuid>>(new Set())
+  const onlineUsersCount = computed(() => onlineUsers.value.size)
+  const isUserOnline = (userId: Uuid) => onlineUsers.value.has(userId)
+
+  // Handle incoming WebSocket messages for online status
+  function handleOnlineStatus(msg: any) {
+    if (msg.type === 'UserOnline') {
+      if (msg.is_online) {
+        onlineUsers.value.add(msg.user_id)
+      } else {
+        onlineUsers.value.delete(msg.user_id)
+      }
+    }
+  }
+
+  // Subscribe to user online/offline events from server
+  function subscribeToOnlineStatus() {
+    on('UserOnline', handleOnlineStatus)
+  }
+
+
   // Build WebSocket URL
   function buildWsUrl(): string {
     const baseUrl = WS_BASE_URL.replace(/^http/, 'ws')
