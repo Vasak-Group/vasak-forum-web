@@ -169,6 +169,8 @@ export const postApi = {
 
   delete: (id: string): Promise<void> =>
     api.delete(`/posts/${id}`).then(r => r.data),
+  markRead: (postId: string) =>
+    api.post<PostResponse>(`/posts/${postId}/mark-read`).then(r => r.data),
 }
 
 // Search endpoints
