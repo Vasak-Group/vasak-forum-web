@@ -202,6 +202,7 @@ export interface UpdateThreadRequest {
 
 export interface UpdatePostRequest {
   content?: string
+  edit_reason?: string
 }
 
 export interface UpdateProfileRequest {
