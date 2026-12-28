@@ -35,18 +35,33 @@ const loadCategories = async () => {
   }
 }
 
+const activeGroup = ref<string | null>(null)
+const groups = ref<Category[]>([])
+
 const loadLatestThreads = async () => {
   try {
-    const response = await threadApi.list({ page: 1, per_page: 5, sort: 'newest' })
+    const response = await threadApi.list({ page: 1, per_page: 5, sort: 'newest', group_id: activeGroup.value })
     latestThreads.value = response.data
   } catch (err) {
     console.error('Error loading latest threads:', err)
   }
 }
 
+const loadGroups = async () => {
+  try {
+    const response = await categoryApi.list({ include_inactive: false })
+    groups.value = response.data as Category[]
+    if (groups.value.length > 0 && !activeGroup.value) {
+      activeGroup.value = groups.value[0].id
+    }
+  } catch (err) {
+    console.error('Error loading groups:', err)
+  }
+}
+
 const loadTrendingThreads = async () => {
   try {
-    const response = await threadApi.list({ page: 1, per_page: 5, sort: 'most_views' })
+    const response = await threadApi.list({ page: 1, per_page: 5, sort: 'most_views', group_id: activeGroup.value })
     trendingThreads.value = response.data
   } catch (err) {
     console.error('Error loading trending threads:', err)
@@ -64,6 +79,7 @@ const loadLatestArticles = async () => {
 
 onMounted(() => {
   loadCategories()
+  loadGroups()
   loadLatestThreads()
   loadTrendingThreads()
   loadLatestArticles()
@@ -218,6 +234,8 @@ onMounted(() => {
                     <span class="w-1 h-1 rounded-full animate-pulse bg-success" />
                     <span class="text-xs text-success">En línea</span>
                   </span>
+
+                  <span v-if="groups.length > 0" class="text-[0.65em] ms-1 text-tx-muted/60">Grupo: {{ activeGroup || 'Todos' }}</span>
                 </span>
               </RouterLink>
             </li>

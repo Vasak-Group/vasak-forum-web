@@ -82,6 +82,38 @@ const avatarStyle = computed(() => {
             <span class="text-xs text-success">En línea</span>
           </div>
 
+          <!-- Reputation score -->
+          <div v-if="user?.reputation" class="mt-2 flex items-center gap-2">
+            <span class="text-xs text-tx-muted">Reputation:</span>
+            <span :class="reputationClass(user.reputation)" class="font-medium text-tx">{{ user.reputation }}</span>
+          </div>
+
+          <!-- Ignore/Block controls -->
+          <div v-if="canInteractWithUser" class="mt-3 flex flex-wrap items-center gap-2">
+            <button 
+              v-if="!isUserIgnored(user?.id)" 
+              @click="ignoreUser(user?.id)" 
+              class="rounded bg-warning text-tx font-semibold text-[10px] px-3 py-1 hover:bg-yellow-200 transition-colors"
+              title="Ignorar usuario"
+            >
+              Ignorar
+            </button>
+            <button 
+              v-if="isUserIgnored(user?.id)" 
+              @click="unignoreUser(user?.id)" 
+              class="rounded bg-success text-tx font-semibold text-[10px] px-3 py-1 hover:bg-green-200 transition-colors"
+              title="Desbloquear usuario"
+            >
+              Desbloquear
+            </button>
+          </div>
+
+          <!-- Last activity timestamp -->
+          <div v-if="user?.last_seen_at" class="mt-3 text-xs text-tx-muted">
+            <span v-if="isUserOnline(user?.id)">En línea hace poco</span>
+            <span v-else>Última actividad: {{ formatLastSeen(user.last_seen_at) }}</span>
+          </div>
+
           <!-- Gamification summary in header -->
           <div v-if="gamification" class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-tx-muted sm:justify-start">
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-soft text-primary">

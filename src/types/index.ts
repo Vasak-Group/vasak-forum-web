@@ -73,6 +73,14 @@ export interface CategoryWithStats extends Category {
 export interface ThreadListParams {
   category_id?: string
   forum_id?: string
+  group_id?: string
+  page?: number
+  per_page?: number
+  sort?: string
+  thread_type?: string
+}
+  category_id?: string
+  forum_id?: string
   page?: number
   per_page?: number
   sort?: string

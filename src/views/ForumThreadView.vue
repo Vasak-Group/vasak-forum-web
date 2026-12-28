@@ -210,6 +210,10 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
                   </h3>
                   <span v-if="thread.is_pinned" class="badge badge-warning text-[0.65em] ml-1">Fijado</span>
                   <span v-if="thread.is_locked" class="badge badge-danger text-[0.65em] ml-1">Cerrado</span>
+
+                  <span v-if="thread.author_reputation" class="text-[0.65em] ms-2 text-tx-muted">
+                    Rep: {{ thread.author_reputation }}
+                  </span>
                 </div>
                 <p class="mt-1 text-sm text-tx-muted line-clamp-1">{{ threadPreview(thread.content) }}</p>
               </div>
@@ -226,6 +230,10 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                   {{ thread.view_count }} vistas
+                </span>
+
+                <span v-if="thread.last_activity_at" class="text-[0.65em] ms-1 text-tx-muted/60">
+                  {{ formatLastSeen(thread.last_activity_at) }}
                 </span>
 
                 <span v-if="isUserOnline(thread.author_id)" class="flex items-center gap-1 text-success">
