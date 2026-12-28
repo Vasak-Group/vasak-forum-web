@@ -91,6 +91,10 @@ export interface SearchThreadsParams {
   q: string
   category_id?: string
   author_id?: string
+  search_in?: 'title' | 'content' | 'both'
+  author_username?: string
+  tag?: string
+  include_replies?: boolean
   page?: number
   per_page?: number
 }
