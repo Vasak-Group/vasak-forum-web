@@ -710,3 +710,35 @@ export interface ResourceReviewRequest {
 export interface ResourceTagRequest {
   name: string
 }
+export interface ConversationWithParticipants {
+  id: string
+  subject: string | null
+  is_active: boolean
+  created_at: string
+  updated_at: string
+  other_username: string | null
+  other_avatar_url: string | null
+  user_role: 'user' | 'moderator' | 'admin'
+  user_is_muted: boolean
+}
+
+export interface MessageWithSender {
+  id: string
+  conversation_id: string
+  sender_id: string
+  recipient_id: string
+  content: string
+  is_read: boolean
+  created_at: string
+  sender_username: string | null
+  sender_avatar_url: string | null
+}
+
+export interface CreateConversationRequest {
+  other_user_id: string
+}
+
+export interface SendMessageRequest {
+  conversation_id: string
+  content: string
+}
