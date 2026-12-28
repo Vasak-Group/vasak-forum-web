@@ -259,11 +259,11 @@ export interface UpdateUserRequest {
 export interface Report {
   id: string
   reporter_id: string
-  target_type: 'thread' | 'post'
+  target_type: 'thread' | 'post' | 'user' | 'category'
   thread_id: string
   post_id: string | null
-  reason: string
-  status: 'pending' | 'resolved'
+  reason: 'spam' | 'harassment' | 'inappropriate_content' | 'misinformation' | 'off_topic' | 'flamebait' | 'other'
+  status: 'pending' | 'resolved' | 'dismissed'
   resolved_by: string | null
   resolution_note: string | null
   resolved_at: string | null
@@ -280,9 +280,9 @@ export interface ReportWithContext extends Report {
 }
 
 export interface CreateReportRequest {
-  target_type: 'thread' | 'post'
+  target_type: 'thread' | 'post' | 'user' | 'category'
   target_id: string
-  reason: string
+  reason: 'spam' | 'harassment' | 'inappropriate_content' | 'misinformation' | 'off_topic' | 'flamebait' | 'other'
 }
 
 export interface ResolveReportRequest {
@@ -290,7 +290,7 @@ export interface ResolveReportRequest {
 }
 
 export interface ReportListParams {
-  status?: 'pending' | 'resolved'
+  status?: 'pending' | 'resolved' | 'dismissed'
   page?: number
   per_page?: number
 }
