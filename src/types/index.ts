@@ -8,6 +8,8 @@ export interface User {
   role: 'user' | 'moderator' | 'admin'
   is_email_verified: boolean
   created_at: string
+  streak_days: number
+  streak_frozen: boolean | null
 }
 
 export interface Block {
