@@ -54,6 +54,19 @@ import type {
   BanUserRequest,
   UnbanUserRequest,
   ModerationStats,
+  ResourceCategory,
+  ResourceWithDetails,
+  ResourceVersion,
+  ResourceReview,
+  ResourceTag,
+  ResourceListParams,
+  CreateResourceCategoryRequest,
+  UpdateResourceCategoryRequest,
+  CreateResourceRequest,
+  UpdateResourceRequest,
+  ResourceVersionRequest,
+  ResourceReviewRequest,
+  ResourceTagRequest,
 } from '@/types'
 
 // Auth endpoints
@@ -270,4 +283,81 @@ export const moderationApi = {
 
   deleteUserNote: (noteId: string): Promise<void> =>
     api.delete(`/api/admin/user-notes/${noteId}`).then(r => r.data),
+}
+
+// Resource Manager endpoints (XenForo-style)
+export const resourceApi = {
+  // Categories
+  listCategories: (params?: { include_inactive?: boolean }): Promise<ResourceCategory[]> =>
+    api.get<ResourceCategory[]>('/resources/categories', { params }).then(r => r.data),
+
+  getCategory: (id: string): Promise<ResourceCategory> =>
+    api.get<ResourceCategory>(`/resources/categories/${id}`).then(r => r.data),
+
+  createCategory: (data: CreateResourceCategoryRequest): Promise<ResourceCategory> =>
+    api.post<ResourceCategory>('/resources/categories', data).then(r => r.data),
+
+  updateCategory: (id: string, data: UpdateResourceCategoryRequest): Promise<ResourceCategory> =>
+    api.put<ResourceCategory>(`/resources/categories/${id}`, data).then(r => r.data),
+
+  deleteCategory: (id: string): Promise<void> =>
+    api.delete(`/resources/categories/${id}`).then(r => r.data),
+
+  // Resources
+  list: (params?: ResourceListParams): Promise<PaginatedResponse<ResourceWithDetails>> =>
+    api.get<PaginatedResponse<ResourceWithDetails>>('/resources', { params }).then(r => r.data),
+
+  get: (id: string): Promise<ResourceWithDetails> =>
+    api.get<ResourceWithDetails>(`/resources/${id}`).then(r => r.data),
+
+  getBySlug: (categorySlug: string, resourceSlug: string): Promise<ResourceWithDetails> =>
+    api.get<ResourceWithDetails>(`/resources/by-slug/${categorySlug}/${resourceSlug}`).then(r => r.data),
+
+  create: (data: CreateResourceRequest): Promise<ResourceWithDetails> =>
+    api.post<ResourceWithDetails>('/resources', data).then(r => r.data),
+
+  update: (id: string, data: UpdateResourceRequest): Promise<ResourceWithDetails> =>
+    api.put<ResourceWithDetails>(`/resources/${id}`, data).then(r => r.data),
+
+  delete: (id: string): Promise<void> =>
+    api.delete(`/resources/${id}`).then(r => r.data),
+
+  trackDownload: (id: string): Promise<ResourceWithDetails> =>
+    api.post<ResourceWithDetails>(`/resources/${id}/download`).then(r => r.data),
+
+  // Versions
+  listVersions: (resourceId: string): Promise<ResourceVersion[]> =>
+    api.get<ResourceVersion[]>(`/resources/${resourceId}/versions`).then(r => r.data),
+
+  createVersion: (resourceId: string, data: ResourceVersionRequest): Promise<ResourceVersion> =>
+    api.post<ResourceVersion>(`/resources/${resourceId}/versions`, data).then(r => r.data),
+
+  updateVersion: (resourceId: string, versionId: string, data: ResourceVersionRequest): Promise<ResourceVersion> =>
+    api.put<ResourceVersion>(`/resources/${resourceId}/versions/${versionId}`, data).then(r => r.data),
+
+  deleteVersion: (resourceId: string, versionId: string): Promise<void> =>
+    api.delete(`/resources/${resourceId}/versions/${versionId}`).then(r => r.data),
+
+  // Tags
+  listTags: (resourceId: string): Promise<ResourceTag[]> =>
+    api.get<ResourceTag[]>(`/resources/${resourceId}/tags`).then(r => r.data),
+
+  addTag: (resourceId: string, data: ResourceTagRequest): Promise<ResourceTag> =>
+    api.post<ResourceTag>(`/resources/${resourceId}/tags`, data).then(r => r.data),
+
+  removeTag: (resourceId: string, tagId: string): Promise<void> =>
+    api.delete(`/resources/${resourceId}/tags/${tagId}`).then(r => r.data),
+
+  // Reviews
+  listReviews: (resourceId: string): Promise<ResourceReview[]> =>
+    api.get<ResourceReview[]>(`/resources/${resourceId}/reviews`).then(r => r.data),
+
+  addReview: (resourceId: string, data: ResourceReviewRequest): Promise<ResourceReview> =>
+    api.post<ResourceReview>(`/resources/${resourceId}/reviews`, data).then(r => r.data),
+
+  updateReview: (resourceId: string, reviewId: string, data: ResourceReviewRequest): Promise<ResourceReview> =>
+    api.put<ResourceReview>(`/resources/${resourceId}/reviews/${reviewId}`, data).then(r => r.data),
+
+  deleteReview: (resourceId: string, reviewId: string): Promise<void> =>
+    api.delete(`/resources/${resourceId}/reviews/${reviewId}`).then(r => r.data),
 }

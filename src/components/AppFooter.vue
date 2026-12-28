@@ -14,6 +14,7 @@ import { RouterLink } from 'vue-router'
 
       <nav class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-tx-muted" aria-label="Pie de página">
         <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
+        <RouterLink to="/resources" class="transition-colors hover:text-primary">Recursos</RouterLink>
         <RouterLink to="/search" class="transition-colors hover:text-primary">Buscar</RouterLink>
         <RouterLink to="/create-thread" class="transition-colors hover:text-primary">Crear hilo</RouterLink>
         <RouterLink to="/profile" class="transition-colors hover:text-primary">Mi perfil</RouterLink>

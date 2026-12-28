@@ -520,3 +520,153 @@ export interface ModerationStats {
   actions_this_week: number
   actions_this_month: number
 }
+
+// Resource types (XenForo-style Resource Manager)
+export interface ResourceCategory {
+  id: string
+  category_id: string
+  name: string
+  slug: string
+  description: string | null
+  icon: string | null
+  color: string | null
+  sort_order: number
+  resource_count: number
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface ResourceTag {
+  id: string
+  resource_id: string
+  name: string
+  slug: string
+}
+
+export interface ResourceVersion {
+  id: string
+  resource_id: string
+  version_string: string
+  changelog: string | null
+  file_url: string | null
+  file_size: number | null
+  is_default: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface ResourceReview {
+  id: string
+  resource_id: string
+  author_id: string
+  rating: number
+  title: string
+  content: string
+  is_approved: boolean
+  created_at: string
+  updated_at: string
+  author_username: string
+  author_avatar_url: string | null
+  author_display_name: string | null
+}
+
+export interface Resource {
+  id: string
+  category_id: string
+  author_id: string
+  title: string
+  slug: string
+  description: string
+  external_url: string
+  version: string | null
+  version_string: string | null
+  download_count: number
+  view_count: number
+  rating: number
+  review_count: number
+  is_featured: boolean
+  is_active: boolean
+  category_color: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface ResourceWithDetails extends Resource {
+  category_name: string
+  category_slug: string
+  author_username: string
+  author_display_name: string | null
+  author_avatar_url: string | null
+  author_role: 'user' | 'moderator' | 'admin'
+  last_activity_at: string | null
+  tags: ResourceTag[]
+  versions: ResourceVersion[]
+  reviews: ResourceReview[]
+}
+
+export interface ResourceListParams {
+  category_id?: string
+  forum_id?: string
+  page?: number
+  per_page?: number
+  sort?: 'newest' | 'oldest' | 'updated' | 'most_downloads' | 'most_views' | 'top_rated' | 'featured' | string
+  search?: string
+}
+
+export interface CreateResourceCategoryRequest {
+  category_id: string
+  name: string
+  slug: string
+  description?: string
+  icon?: string
+  color?: string
+  sort_order?: number
+}
+
+export interface UpdateResourceCategoryRequest {
+  name?: string
+  description?: string
+  icon?: string
+  color?: string
+  sort_order?: number
+  is_active?: boolean
+}
+
+export interface CreateResourceRequest {
+  title: string
+  slug: string
+  description: string
+  external_url: string
+  category_id: string
+  version?: string
+  tags?: string[]
+}
+
+export interface UpdateResourceRequest {
+  title?: string
+  description?: string
+  external_url?: string
+  version?: string
+  is_featured?: boolean
+  is_active?: boolean
+  tags?: string[]
+}
+
+export interface ResourceVersionRequest {
+  version_string: string
+  changelog?: string
+  file_url?: string
+  file_size?: number
+  is_default?: boolean
+}
+
+export interface ResourceReviewRequest {
+  rating: number
+  title: string
+  content: string
+}
+
+export interface ResourceTagRequest {
+  name: string
+}

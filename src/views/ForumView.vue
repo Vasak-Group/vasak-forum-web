@@ -72,21 +72,33 @@ onMounted(() => {
 
 <template>
   <div class="space-y-6">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-widest text-primary">Comunidad</p>
-        <h1 class="mt-1 text-2xl font-bold tracking-tight text-tx sm:text-3xl">Foro VasakOS</h1>
-        <p class="mt-1 max-w-2xl text-sm text-tx-muted">
-          Comparte conocimiento, resuelve dudas y colabora con la comunidad.
-        </p>
+    <section class="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-surface via-surface to-primary-soft/50 p-6 sm:p-8 shadow-sm">
+      <div class="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-primary/15 blur-2xl" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-16 left-1/3 h-40 w-40 rounded-full bg-secondary/10 blur-2xl" aria-hidden="true"></div>
+      <div class="relative flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-primary">Comunidad</p>
+          <h1 class="mt-1 text-2xl font-bold tracking-tight text-tx sm:text-3xl">Foro VasakOS</h1>
+          <p class="mt-1 max-w-2xl text-sm text-tx-muted">
+            Comparte conocimiento, resuelve dudas y colabora con la comunidad.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <RouterLink to="/resources" class="btn-secondary gap-2">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+            Explorar recursos
+          </RouterLink>
+          <RouterLink v-if="isAuthenticated" to="/create-thread" class="btn-primary gap-2 shadow-sm">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            Nuevo hilo
+          </RouterLink>
+        </div>
       </div>
-      <RouterLink v-if="isAuthenticated" to="/create-thread" class="btn-primary gap-2">
-        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-        </svg>
-        Nuevo hilo
-      </RouterLink>
-    </div>
+    </section>
 
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div v-if="loading" class="space-y-6">
@@ -111,18 +123,18 @@ onMounted(() => {
           <template v-for="category in categories" :key="category.id">
             <section class="card overflow-hidden">
               <!-- Category Header -->
-              <div class="flex items-center gap-2 border-b border-line px-3 py-1 bg-veil/50">
+              <div class="flex items-center gap-3 border-b border-line bg-veil/60 px-4 py-2.5">
                 <span
-                  class="grid h-6 w-6 shrink-0 place-items-center rounded"
+                  class="grid h-7 w-7 shrink-0 place-items-center rounded-lg"
                   :style="{ backgroundColor: category.color ? category.color + '1a' : tint(category.color), color: category.color ?? '#4F46E5' }"
                 >
                   <ForumIcon :name="category.icon" />
                 </span>
                 <div class="min-w-0 flex-1 flex items-center gap-2">
                   <h2 class="text-sm font-semibold text-tx">{{ category.name }}</h2>
-                  <span v-if="category.description" class="text-[10px] text-tx-muted hidden sm:inline">{{ category.description }}</span>
+                  <span v-if="category.description" class="hidden truncate text-xs text-tx-muted sm:inline">{{ category.description }}</span>
                 </div>
-                <span class="text-[10px] text-tx-muted whitespace-nowrap">{{ category.thread_count }} hilos · {{ category.post_count }} mensajes</span>
+                <span class="whitespace-nowrap rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium text-tx-muted">{{ category.thread_count }} hilos · {{ category.post_count }} mensajes</span>
               </div>
 
               <!-- Forums in this category -->
@@ -161,7 +173,7 @@ onMounted(() => {
 
                   <span class="hidden min-w-0 text-xs text-tx-muted md:block">
                     <span v-if="forum.last_post_at" class="block truncate font-medium text-tx">
-                      {{ forum.last_post_at }}
+                      {{ formatRelativeTime(forum.last_post_at) }}
                     </span>
                     <span v-else>Sin mensajes</span>
                   </span>

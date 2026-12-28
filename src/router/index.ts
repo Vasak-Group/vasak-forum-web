@@ -31,14 +31,35 @@ const router = createRouter({
       component: () => import('@/views/CategoryView.vue'),
     },
     {
-      path: '/forum/:categorySlug/:forumSlug',
+      path: '/forum/:categorySlug/f/:forumSlug',
       name: 'forum-threads',
       component: () => import('@/views/ForumThreadView.vue'),
     },
     {
       path: '/forum/:categorySlug/:threadSlug',
       name: 'thread',
-      component: () => import('@/views/ThreadView.vue'),
+      component: () => import('@/views/ForumOrThreadView.vue'),
+    },
+    {
+      path: '/resources',
+      name: 'resources',
+      component: () => import('@/views/ResourcesView.vue'),
+    },
+    {
+      path: '/resources/create',
+      name: 'create-resource',
+      component: () => import('@/views/CreateResourceView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/resources/:categorySlug',
+      name: 'resources-category',
+      component: () => import('@/views/ResourcesView.vue'),
+    },
+    {
+      path: '/resources/:categorySlug/:resourceSlug',
+      name: 'resource-detail',
+      component: () => import('@/views/ResourceDetailView.vue'),
     },
     {
       path: '/create-thread',

@@ -250,7 +250,7 @@
   border: 1px solid var(--use-ui-border);
   border-radius: calc(var(--corner-radius) + 4px);
   background-color: var(--use-ui-surface);
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
 }
 
 /* Navegación */

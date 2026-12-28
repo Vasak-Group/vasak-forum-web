@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { postApi, reportApi, threadApi, reactionApi, watchApi, threadApi as threadApiFull } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
@@ -9,7 +9,12 @@ import ReactionButtons from '@/components/ReactionButtons.vue'
 import ThreadWatchButton from '@/components/ThreadWatchButton.vue'
 import MarkdownEditor from '@/components/MarkdownEditor.vue'
 import PostItem from '@/components/PostItem.vue'
-import type { PostWithAuthor, ThreadWithDetails, ReactionType, ReactionCounts, Poll, PollOption } from '@/types'
+import type { PostWithAuthor, ThreadWithDetails, ReactionType, ReactionCounts, Poll } from '@/types'
+
+const props = defineProps<{
+  categorySlugProp?: string
+  threadSlugProp?: string
+}>()
 
 const route = useRoute()
 const router = useRouter()
@@ -18,6 +23,8 @@ const authStore = useAuthStore()
 const thread = ref<ThreadWithDetails | null>(null)
 const posts = ref<PostWithAuthor[]>([])
 const loading = ref(true)
+const threadLoading = ref(true)
+const notFound = ref(false)
 const pagination = ref({ page: 1, per_page: 20, total: 0, total_pages: 0 })
 const newPostContent = ref('')
 const posting = ref(false)
@@ -41,8 +48,8 @@ const pollTotalVotes = computed(() => pollOptions.value.reduce((sum, o) => sum +
 const pollPublicVotes = computed(() => threadPoll.value?.public_votes ?? false)
 const pollClosesAt = computed(() => threadPoll.value?.closes_at ?? null)
 
-const categorySlug = computed(() => route.params.categorySlug as string)
-const threadSlug = computed(() => route.params.threadSlug as string)
+const categorySlug = computed(() => props.categorySlugProp || (route.params.categorySlug as string))
+const threadSlug = computed(() => props.threadSlugProp || (route.params.threadSlug as string))
 
 // Type-safe accessors for thread with gamification fields
 const threadWithGamification = computed(() => thread.value as ThreadWithDetails | null)
@@ -52,6 +59,8 @@ const postsWithGamification = computed(() => posts.value as PostWithAuthor[])
 const threadData = computed(() => thread.value!)
 
 const loadThread = async () => {
+  threadLoading.value = true
+  notFound.value = false
   try {
     const response = await threadApi.getBySlug(categorySlug.value, threadSlug.value)
     thread.value = response as ThreadWithDetails
@@ -60,23 +69,14 @@ const loadThread = async () => {
     if (thread.value?.poll) {
       threadPoll.value = thread.value.poll
       if (authStore.isAuthenticated) {
-        // Check if user already voted
         const votedOption = threadPoll.value.options.find(opt => opt.voted)
         if (votedOption) {
           userVotedOption.value = votedOption.id
         }
       }
-    }
-
-    // Load thread reactions if authenticated
-    if (authStore.isAuthenticated && thread.value) {
-      try {
-        const reactionResponse = await reactionApi.addThreadReaction(thread.value.id, { reaction_type: 'like' })
-        // This is a hack - the API doesn't have a GET for thread reactions yet
-        // We'll just track user reaction locally
-      } catch (e) {
-        // Ignore - we just wanted to check if there are reactions
-      }
+    } else {
+      threadPoll.value = null
+      userVotedOption.value = null
     }
 
     // Load watch status
@@ -90,7 +90,10 @@ const loadThread = async () => {
     }
   } catch (err) {
     console.error('Error loading thread:', err)
-    router.push({ name: 'forum' })
+    thread.value = null
+    notFound.value = true
+  } finally {
+    threadLoading.value = false
   }
 }
 
@@ -290,14 +293,44 @@ const getVisiblePages = computed(() => {
   return pages
 })
 
-onMounted(async () => {
+const loadAll = async () => {
+  pagination.value.page = 1
   await loadThread()
-  await loadPosts()
+  if (thread.value) {
+    await loadPosts()
+  } else {
+    loading.value = false
+  }
+}
+
+onMounted(loadAll)
+
+watch([categorySlug, threadSlug], () => {
+  loadAll()
 })
 </script>
 
 <template>
-  <nav v-if="thread" class="flex items-center gap-1.5 text-xs text-tx-muted mb-6" aria-label="Ruta de navegación">
+  <div v-if="threadLoading" class="space-y-6">
+    <div class="h-4 w-56 animate-pulse rounded bg-veil-strong"></div>
+    <section class="card p-6 space-y-4">
+      <div class="h-7 w-2/3 animate-pulse rounded bg-veil-strong"></div>
+      <div class="h-4 w-1/3 animate-pulse rounded bg-veil-strong"></div>
+      <div class="space-y-2 pt-4">
+        <div class="h-4 w-full animate-pulse rounded bg-veil-strong"></div>
+        <div class="h-4 w-5/6 animate-pulse rounded bg-veil-strong"></div>
+        <div class="h-4 w-2/3 animate-pulse rounded bg-veil-strong"></div>
+      </div>
+    </section>
+  </div>
+
+  <div v-else-if="notFound" class="card px-6 py-16 text-center">
+    <h1 class="text-xl font-bold text-tx">Artículo o hilo no encontrado</h1>
+    <p class="mt-2 text-sm text-tx-muted">No pudimos encontrar el contenido que buscás. Puede que haya sido eliminado o que el enlace sea incorrecto.</p>
+    <RouterLink to="/forum" class="btn-primary mt-5">Volver al foro</RouterLink>
+  </div>
+
+  <nav v-else-if="thread" class="flex items-center gap-1.5 text-xs text-tx-muted mb-6" aria-label="Ruta de navegación">
       <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
       <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -324,9 +357,21 @@ onMounted(async () => {
           <h1 class="mt-2 text-xl font-bold tracking-tight text-tx sm:text-2xl">{{ threadData.title }}</h1>
         </div>
 
-        <div class="flex py-4 px-4">
-          <!-- User info sidebar (XenForo style) -->
-          <div class="post-userinfo shrink-0 w-40 flex-shrink-0 flex-col items-center gap-3 pr-6 border-r border-line">
+        <div class="flex flex-col md:flex-row py-4 px-4 gap-4 md:gap-0">
+          <!-- Mobile compact author bar -->
+          <div class="flex items-center gap-3 border-b border-line pb-3 md:hidden">
+            <img v-if="threadData.author_avatar_url" :src="threadData.author_avatar_url" :alt="threadData.author_username" class="h-10 w-10 rounded-full object-cover" />
+            <span v-else class="grid h-10 w-10 place-items-center rounded-full bg-primary-soft text-sm font-semibold text-primary">
+              {{ threadData.author_username.charAt(0).toUpperCase() }}
+            </span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-tx">{{ threadData.author_display_name || threadData.author_username }}</p>
+              <p class="text-xs text-tx-muted">{{ formatDate(threadData.created_at) }} · {{ threadData.reply_count }} resp. · {{ threadData.view_count }} vistas</p>
+            </div>
+          </div>
+
+          <!-- User info sidebar (XenForo style, desktop) -->
+          <div class="post-userinfo hidden md:flex shrink-0 w-44 flex-col items-center gap-3 pr-6 border-r border-line">
             <div class="flex flex-col items-center gap-2">
               <img v-if="threadData.author_avatar_url" :src="threadData.author_avatar_url" :alt="threadData.author_username" class="w-16 h-16 rounded-full object-cover" />
               <span v-else class="grid w-16 h-16 place-items-center rounded-full bg-primary-soft text-2xl font-medium text-primary">

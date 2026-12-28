@@ -1,26 +1,30 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import ForumIcon from '@/components/ForumIcon.vue'
 import { categoryApi, forumApi, threadApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate, formatRelativeTime } from '@/utils/date'
 import type { Category, Forum, ThreadWithDetails } from '@/types'
 
+const props = defineProps<{
+  categorySlugProp?: string
+  forumSlugProp?: string
+}>()
+
 const route = useRoute()
-const router = useRouter()
 const authStore = useAuthStore()
 
 const category = ref<Category | null>(null)
 const forum = ref<Forum | null>(null)
 const threads = ref<ThreadWithDetails[]>([])
 const loading = ref(true)
+const notFound = ref(false)
 const pagination = ref({ page: 1, per_page: 20, total: 0, total_pages: 0 })
 const sort = ref('newest')
 
-const categorySlug = computed(() => route.params.categorySlug as string)
-const forumSlug = computed(() => route.params.forumSlug as string)
+const categorySlug = computed(() => props.categorySlugProp || (route.params.categorySlug as string))
+const forumSlug = computed(() => props.forumSlugProp || (route.params.forumSlug as string) || (route.params.threadSlug as string))
 
 const loadCategory = async () => {
   try {
@@ -32,12 +36,24 @@ const loadCategory = async () => {
 }
 
 const loadForum = async () => {
-  if (!category.value) return
+  if (!category.value) {
+    notFound.value = true
+    loading.value = false
+    return
+  }
   try {
     const response = await forumApi.listByCategory(category.value.id, { include_inactive: false })
     forum.value = response.data.find((f) => f.slug === forumSlug.value) ?? null
+    if (!forum.value) {
+      notFound.value = true
+      loading.value = false
+    } else {
+      notFound.value = false
+    }
   } catch (err) {
     console.error('Error loading forum:', err)
+    notFound.value = true
+    loading.value = false
   }
 }
 
@@ -62,10 +78,21 @@ const loadThreads = async () => {
   }
 }
 
-onMounted(async () => {
+const loadAll = async () => {
+  loading.value = true
+  notFound.value = false
   await loadCategory()
   await loadForum()
-  await loadThreads()
+  if (!notFound.value) {
+    await loadThreads()
+  }
+}
+
+onMounted(loadAll)
+
+watch([categorySlug, forumSlug], () => {
+  pagination.value.page = 1
+  loadAll()
 })
 
 const handleSortChange = (newSort: string) => {
@@ -104,14 +131,20 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div v-if="notFound" class="card px-6 py-16 text-center">
+    <h1 class="text-xl font-bold text-tx">Foro no encontrado</h1>
+    <p class="mt-2 text-sm text-tx-muted">El foro que buscás no existe o fue movido.</p>
+    <RouterLink to="/forum" class="btn-primary mt-5">Volver al foro</RouterLink>
+  </div>
+
+  <div v-else class="space-y-6">
     <nav class="flex items-center gap-1.5 text-xs text-tx-muted" aria-label="Ruta de navegación">
       <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
       <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
       </svg>
-      <RouterLink :to="{ name: 'category', params: { categorySlug: category?.slug } }" class="transition-colors hover:text-primary">
-        {{ category?.name }}
+      <RouterLink v-if="category?.slug" :to="{ name: 'category', params: { categorySlug: category.slug } }" class="transition-colors hover:text-primary">
+        {{ category.name }}
       </RouterLink>
       <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
