@@ -10,6 +10,19 @@ export interface User {
   created_at: string
 }
 
+export interface Block {
+  id: string
+  blocker_id: string
+  blocked_id: string
+  created_at: string
+}
+
+export interface BlockStatus {
+  is_blocked: boolean
+  blocked_by: string | null
+  block_created_at: string | null
+}
+
 export interface AuthResponse {
   access_token: string
   refresh_token: string
@@ -283,6 +296,10 @@ export interface CreateReportRequest {
   target_type: 'thread' | 'post' | 'user' | 'category'
   target_id: string
   reason: 'spam' | 'harassment' | 'inappropriate_content' | 'misinformation' | 'off_topic' | 'flamebait' | 'other'
+}
+
+export interface CreateBlockRequest {
+  reason?: 'spam' | 'harassment' | 'inappropriate_content' | 'misinformation' | 'off_topic' | 'flamebait' | 'other'
 }
 
 export interface ResolveReportRequest {
