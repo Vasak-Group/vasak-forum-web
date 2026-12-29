@@ -448,7 +448,7 @@ watch([categorySlug, threadSlug], () => {
               </button>
             </li>
           </ul>
-          
+
           <div class="mt-3 text-center text-xs text-tx-muted">
             <span v-if="userVotedOption">Gracias por votar</span>
             <span v-else-if="!authStore.isAuthenticated">
@@ -499,6 +499,15 @@ watch([categorySlug, threadSlug], () => {
             class="input resize-y"
             placeholder="Motivo del reporte"
             aria-label="Motivo del reporte"
+            maxlength="500"
+            required
+          ></textarea>
+          <textarea
+            v-model="somePlaceholder"
+            rows="1"
+            class="input resize-y"
+            placeholder="Motivo adicional"
+            aria-label="Motivo adicional"
             maxlength="500"
             required
           ></textarea>

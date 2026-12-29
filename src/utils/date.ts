@@ -1,5 +1,6 @@
 export function formatDate(dateString: string, format: 'full' | 'monthYear' = 'full'): string {
   const date = new Date(dateString)
+  if (isNaN(date.getTime())) return ''
   if (format === 'monthYear') {
     return new Intl.DateTimeFormat('es-ES', {
       month: 'short',

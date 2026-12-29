@@ -81,7 +81,8 @@ jobs:
 
       - name: Frontend Build
         run: bun run build
-        # Verificar que el build fue exitoso
+
+      - name: Verify Frontend Build
         run: |
           if [ ! -d "dist" ]; then
             echo "❌ Build failed - no dist folder"

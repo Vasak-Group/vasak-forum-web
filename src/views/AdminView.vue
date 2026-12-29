@@ -244,11 +244,10 @@ const loadUsers = async () => {
   error.value = null
   notice.value = null
   try {
-    const res = await userApi.list({
-      page: userFilters.page,
-      role: (userFilters.role || undefined) as AdminUser['role'] | undefined,
-      is_active: userFilters.is_active === '' ? undefined : userFilters.is_active === 'true',
-    })
+    const params: Record<string, unknown> = { page: userFilters.page }
+    if (userFilters.role) params.role = userFilters.role
+    if (userFilters.is_active !== '') params.is_active = userFilters.is_active === 'true'
+    const res = await userApi.list(params)
     const clamped = clampPage(userFilters.page, res.total_pages)
     if (clamped !== userFilters.page) {
       userFilters.page = clamped
@@ -1054,7 +1053,7 @@ onMounted(() => {
         <!-- Logs -->
         <div class="card overflow-hidden">
           <p v-if="moderationLogsLoading" class="p-5 text-center text-sm text-tx-muted">Cargando logs de moderación...</p>
-          
+
           <!-- Mobile card view -->
           <div v-else-if="moderationLogs" class="md:hidden space-y-3 p-4 divide-y divide-line">
             <div v-for="log in moderationLogs.data" :key="log.id" class="py-3">
