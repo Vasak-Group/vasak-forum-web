@@ -94,13 +94,6 @@ export interface ThreadListParams {
   sort?: string
   thread_type?: string
 }
-  category_id?: string
-  forum_id?: string
-  page?: number
-  per_page?: number
-  sort?: string
-  thread_type?: string
-}
 
 export interface SearchThreadsParams {
   q: string
