@@ -20,7 +20,7 @@ const authStore = useAuthStore()
 const router = useRouter()
 
 const reportTarget = ref<{ type: 'thread' | 'post'; id: string } | null>(null)
-const reportReason = ref('')
+const reportReason = ref<'spam' | 'harassment' | 'inappropriate_content' | 'misinformation' | 'off_topic' | 'flamebait' | 'other'>('other')
 const reporting = ref(false)
 const reportFeedback = ref<{ type: 'thread' | 'post'; id: string; text: string; error: boolean } | null>(null)
 
@@ -84,7 +84,7 @@ const saveEdit = async () => {
 
 const cancelReport = () => {
   reportTarget.value = null
-  reportReason.value = ''
+  reportReason.value = 'other'
   reportFeedback.value = null
 }
 
@@ -96,7 +96,7 @@ const submitReport = async () => {
     await reportApi.create({
       target_type: target.type,
       target_id: target.id,
-      reason: reportReason.value.trim(),
+      reason: reportReason.value.trim() as 'spam' | 'harassment' | 'inappropriate_content' | 'misinformation' | 'off_topic' | 'flamebait' | 'other',
     })
     reportFeedback.value = {
       type: target.type,
@@ -105,7 +105,7 @@ const submitReport = async () => {
       error: false,
     }
     reportTarget.value = null
-    reportReason.value = ''
+    reportReason.value = 'other'
   } catch (err) {
     const e = err as { response?: { data?: { error?: string } } }
     reportFeedback.value = {

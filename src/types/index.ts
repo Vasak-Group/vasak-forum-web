@@ -10,6 +10,8 @@ export interface User {
   created_at: string
   streak_days: number
   streak_frozen: boolean | null
+  reputation: number
+  last_seen_at: string | null
 }
 
 export interface Block {
@@ -126,6 +128,7 @@ export interface Thread {
   id: string
   category_id: string
   author_id: string
+  author_reputation: number
   title: string
   slug: string
   content: string
@@ -735,3 +738,22 @@ export interface SendMessageRequest {
   conversation_id: string
   content: string
 }
+
+export interface PostResponse {
+  id: string
+  content: string
+  author_id: string
+  author_username: string
+  author_display_name: string | null
+  author_avatar_url: string | null
+  created_at: string
+  updated_at: string
+  forum_id: string | null
+  category_id: string | null
+  is_pinned: boolean
+  reactions: Reaction[]
+  thread_id: string | null
+  is_edited: boolean
+}
+
+export type Uuid = string

@@ -88,6 +88,17 @@ const loadAll = async () => {
   }
 }
 
+function formatLastSeen(date: string | null): string {
+  if (!date) return 'N/A'
+  const d = new Date(date)
+  const now = new Date()
+  const diffMs = now.getTime() - d.getTime()
+  const diffDays = Math.floor(diffMs / 86400000)
+  if (diffDays === 0) return 'Hoy'
+  if (diffDays === 1) return 'Ayer'
+  return \`hace \${diffDays} días\`
+}
+
 onMounted(loadAll)
 
 watch([categorySlug, forumSlug], () => {

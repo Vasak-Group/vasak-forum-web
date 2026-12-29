@@ -1,0 +1,14 @@
+# Pre-commit hooks for VasakOS Forum Web (Vue 3 + Bun)
+# Estos hooks se ejecutan AUTOMÁTICAMENTE antes de cada commit
+# Si alguno falla, el commit se bloquea y deberás corregir los errores
+
+repos:
+  # 1. Pre-commit hooks estándar
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.4.0
+    hooks:
+      - id: trailing-whitespace          # Elimina espacios en blanco al final
+      - id: end-of-file-fixer            # Asegura que los archivos terminen con newline
+      - id: check-yaml                   # Valida sintaxis YAML (útil para CI)
+      - id: debug-statements             # Impide console.log, console.warn etc.
+        args: ["--whitelist", "console"] # Opcional: permitir console para debugging

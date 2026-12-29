@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const somePlaceholder = ref<string>('')
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { postApi, reportApi, threadApi, reactionApi, watchApi, threadApi as threadApiFull } from '@/api/endpoints'
@@ -228,7 +229,7 @@ const solutionPost = computed((): PostWithAuthor | null => posts.value.find(p =>
 const regularPosts = computed((): PostWithAuthor[] => posts.value.filter(p => !p.is_solution))
 
 const reportTarget = ref<{ type: 'thread' | 'post'; id: string } | null>(null)
-const reportReason = ref('')
+const reportReason = ref<'spam' | 'harassment' | 'inappropriate_content' | 'misinformation' | 'off_topic' | 'flamebait' | 'other'>('other')
 const reporting = ref(false)
 const reportFeedback = ref<{ type: 'thread' | 'post'; id: string; text: string; error: boolean } | null>(null)
 
@@ -251,7 +252,7 @@ const submitReport = async () => {
     await reportApi.create({
       target_type: target.type,
       target_id: target.id,
-      reason: reportReason.value.trim(),
+      reason: reportReason.value.trim() as 'spam' | 'harassment' | 'inappropriate_content' | 'misinformation' | 'off_topic' | 'flamebait' | 'other',
     })
     reportFeedback.value = {
       type: target.type,

@@ -25,7 +25,7 @@ import type {
   UpdateUserRequest,
   Report,
   ReportWithContext,
-  ReportListParams,
+  PostResponse, ReportListParams,
   CreateReportRequest,
   ResolveReportRequest,
   GamificationProfile,
@@ -196,7 +196,7 @@ export const reportApi = {
   create: (data: CreateReportRequest) =>
     api.post<Report>('/reports', data),
 
-  list: (params?: ReportListParams): Promise<PaginatedResponse<ReportWithContext>> =>
+  list: (params?: PostResponse, ReportListParams): Promise<PaginatedResponse<ReportWithContext>> =>
     api.get<PaginatedResponse<ReportWithContext>>('/reports', { params }).then(r => r.data),
 
   resolve: (id: string, data: ResolveReportRequest = {}): Promise<ReportWithContext> =>
@@ -270,6 +270,16 @@ export const moderationApi = {
 
   getModerationLogs: (params?: ModerationLogListParams): Promise<PaginatedResponse<ModerationLogWithContext>> =>
     api.get<PaginatedResponse<ModerationLogWithContext>>('/api/admin/moderation-logs', { params }).then(r => r.data),
+
+  
+  getModerationQueue: (moderationLogFilters: ModerationLogListParams): Promise<PaginatedResponse<ModerationLogWithContext>> =>
+    api.get<PaginatedResponse<ModerationLogWithContext>>('/api/admin/moderation-queue', { params: moderationLogFilters }).then(r => r.data),
+
+  approveModerationPost: (postId: string): Promise<AdminUser> =>
+    api.post<AdminUser>(`/api/admin/posts/${postId}/approve`).then(r => r.data),
+
+  denyModerationPost: (postId: string, reason: { reason: string }): Promise<AdminUser> =>
+    api.post<AdminUser>(`/api/admin/posts/${postId}/deny`, { reason }).then(r => r.data),
 
   getModerationStats: (): Promise<ModerationStats> =>
     api.get<ModerationStats>('/api/admin/moderation-stats').then(r => r.data),

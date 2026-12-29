@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { isUserOnline } from '@/composables/useWebSocket'
 import { RouterLink } from 'vue-router'
 import ForumIcon from '@/components/ForumIcon.vue'
 import { categoryApi, threadApi } from '@/api/endpoints'
@@ -13,6 +14,8 @@ const authStore = useAuthStore()
 const isAuthenticated = computed(() => authStore.isAuthenticated)
 const currentUser = computed(() => authStore.user)
 const categories = ref<CategoryWithStats[]>([])
+const activeGroup = ref<string | null>(null)
+const groups = ref<ThreadWithDetails[]>([])
 const latestThreads = ref<ThreadWithDetails[]>([])
 const trendingThreads = ref<ThreadWithDetails[]>([])
 const latestArticles = ref<ThreadWithDetails[]>([])
@@ -68,6 +71,16 @@ const loadLatestArticles = async () => {
   } catch (err) {
     console.error('Error loading latest articles:', err)
   }
+}
+
+function loadGroups() {
+  threadApi.list({ forum_id: 'all', per_page: 10 })
+    .then((response: any) => {
+      groups.value = response.data
+    })
+    .catch((err) => {
+      console.error('Error loading groups:', err)
+    })
 }
 
 onMounted(() => {

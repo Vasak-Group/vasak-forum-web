@@ -1,4 +1,5 @@
 import { ref, onUnmounted, computed } from 'vue'
+import type { Uuid } from '@/types'
 import { useAuthStore } from '@/stores/auth'
 
 // Configuration via environment variables
@@ -7,7 +8,7 @@ const WS_PATH = import.meta.env.VITE_WS_PATH || '/api/ws'
 const RECONNECT_INTERVAL = Number(import.meta.env.VITE_WS_RECONNECT_INTERVAL) || 5000
 const HEARTBEAT_INTERVAL = Number(import.meta.env.VITE_WS_HEARTBEAT_INTERVAL) || 30000
 
-export type WsMessageType =
+export type WsMessageType = 'PostReactionAdded' | 'ThreadReactionAdded' | 'NewPost' | 'Notification' | 'NotificationSummary' | 'ThreadWatchStatus' | 'UserWatchStatus' | 'Pong' | 'Error' | 'Subscribed' | 'Unsubscribed' | 'UserOnline'
   | 'PostReactionAdded'
   | 'ThreadReactionAdded'
   | 'NewPost'
@@ -407,3 +408,4 @@ export function getWebSocket() {
   }
   return wsInstance
 }
+export { isUserOnline }

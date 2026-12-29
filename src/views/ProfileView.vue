@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { isUserOnline } from '@/composables/useWebSocket'
 import { RouterLink, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { userApi } from '@/api/endpoints'
@@ -24,6 +25,25 @@ const roleLabel = computed(() => {
 
 const gamification = ref<GamificationProfile | null>(null)
 const gamificationLoading = ref(false)
+const canInteractWithUser = computed(() => user.value?.id !== authStore.user?.id)
+
+function isUserIgnored(userId: string): boolean {
+  const ignored = authStore.ignoredUsers || []
+  return ignored.some((id: string) => id === userId)
+}
+
+function ignoreUser(userId: string): void {
+  const ignored = authStore.ignoredUsers || []
+  if (!ignored.some((id: string) => id === userId)) {
+    ignored.push(userId)
+    authStore.setIgnoredUsers(ignored)
+  }
+}
+
+function unignoreUser(userId: string): void {
+  const ignored = authStore.ignoredUsers || []
+  authStore.setIgnoredUsers(ignored.filter((id: string) => id !== userId))
+}
 
 const loadGamification = async () => {
   if (!user.value) return
@@ -46,6 +66,23 @@ const xpProgress = computed(() => {
   const total = gamification.value.total_xp + gamification.value.xp_to_next_level
   return total > 0 ? (gamification.value.total_xp / total) * 100 : 0
 })
+
+function reputationClass(reputation: number): string {
+  if (reputation >= 1000) return 'reputation-great'
+  if (reputation >= 100) return 'reputation-good'
+  return 'reputation-low'
+}
+
+function formatLastSeen(date: string | null): string {
+  if (!date) return 'N/A'
+  const d = new Date(date)
+  const now = new Date()
+  const diffMs = now.getTime() - d.getTime()
+  const diffDays = Math.floor(diffMs / 86400000)
+  if (diffDays === 0) return 'Hoy'
+  if (diffDays === 1) return 'Ayer'
+  return `hace ${diffDays} días`
+}
 
 const avatarStyle = computed(() => {
   if (!user.value?.avatar_url) return {}
