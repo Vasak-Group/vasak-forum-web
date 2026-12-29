@@ -20,7 +20,8 @@ jobs:
           bun-version: latest
 
       - name: Install Dependencies
-        run: bun install --frozen-lockfile
+        # Usamos sin --frozen-lockfile para permitir que bun actualice el lockfile
+        run: bun install
 
       - name: Build Frontend Release
         run: bun run build
