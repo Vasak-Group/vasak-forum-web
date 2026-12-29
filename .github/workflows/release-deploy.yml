@@ -3,22 +3,32 @@ name: Release Deploy
 on:
   release:
     types: [published]  # Se dispara cuando publicas un Release en GitHub
-  workflow_dispatch:     # También se puede ejecutar manualmente desde la UI
+  workflow_dispatch:    # También se puede ejecutar manualmente
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     
     steps:
+      # ===================== FRONTEND (Vue/Bun) =====================
+      
       - name: 📥 Checkout código
         uses: actions/checkout@v4
 
-      - name: 📁 Download Frontend Artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: dist-build
-          path: /tmp/deploy
+      - name: 📦 Install Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: 🏗️ Build Frontend Release
+        # Build el frontend Vue en modo release
+        run: bun run build
+        # Verificar que el build fue exitoso
+        run: |
+          if [ ! -d "dist" ]; then
+            echo "❌ Frontend build failed - no dist folder"
+            exit 1
+          fi
+          echo "✅ Frontend build successful"
 
       - name: 🔧 Setup SSH Known Hosts
         run: |
@@ -34,12 +44,10 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
 
       - name: 📦 Deploy Frontend to VPS
-        # Subir files del frontend
+        # Subir files del frontend al VPS
         run: |
           scp -r -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no \
-            /tmp/deploy/dist/* \
-            root@${{ secrets.VASAK_COMMUNITY_VPS_IP }}:${{ secrets.VASAK_COMMUNITY_FRONTEND_WEB_PATH }}
-          
+            dist/* root@${{ secrets.VASAK_COMMUNITY_VPS_IP }}:${{ secrets.VASAK_COMMUNITY_FRONTEND_WEB_PATH }}
           ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no root@${{ secrets.VASAK_COMMUNITY_VPS_IP }} \
             "chmod -R 755 ${{ secrets.VASAK_COMMUNITY_FRONTEND_WEB_PATH }}"
 
