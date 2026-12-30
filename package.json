@@ -8,7 +8,8 @@
     "build": "vue-tsc -b && vite build",
     "test": "bun test",
     "preview": "vite preview",
-    "lint": "node_modules/.bin/eslint ."
+    "lint": "node_modules/.bin/eslint .",
+    "typecheck": "npx vue-tsc --noEmit"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
