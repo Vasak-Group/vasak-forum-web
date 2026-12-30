@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { isUserOnline } from '@/composables/useWebSocket'
+import { getWebSocket } from '@/composables/useWebSocket'
 import { RouterLink, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { userApi } from '@/api/endpoints'
@@ -9,6 +9,7 @@ import type { GamificationProfile } from '@/types'
 
 const authStore = useAuthStore()
 const route = useRoute()
+const { isUserOnline } = getWebSocket()
 
 const user = computed(() => authStore.user)
 const tabs = ['perfil', 'actividad', 'gamificacion', 'configuracion'] as const
@@ -27,20 +28,22 @@ const gamification = ref<GamificationProfile | null>(null)
 const gamificationLoading = ref(false)
 const canInteractWithUser = computed(() => user.value?.id !== authStore.user?.id)
 
-function isUserIgnored(userId: string): boolean {
+function isUserIgnored(userId: string | undefined): boolean {
+  if (!userId) return false
   const ignored = authStore.ignoredUsers || []
   return ignored.some((id: string) => id === userId)
 }
 
-function ignoreUser(userId: string): void {
+function ignoreUser(userId: string | undefined): void {
+  if (!userId) return
   const ignored = authStore.ignoredUsers || []
   if (!ignored.some((id: string) => id === userId)) {
-    ignored.push(userId)
-    authStore.setIgnoredUsers(ignored)
+    authStore.setIgnoredUsers([...ignored, userId])
   }
 }
 
-function unignoreUser(userId: string): void {
+function unignoreUser(userId: string | undefined): void {
+  if (!userId) return
   const ignored = authStore.ignoredUsers || []
   authStore.setIgnoredUsers(ignored.filter((id: string) => id !== userId))
 }

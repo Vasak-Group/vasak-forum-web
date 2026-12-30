@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { isUserOnline } from '@/composables/useWebSocket'
+import { getWebSocket } from '@/composables/useWebSocket'
 import { RouterLink } from 'vue-router'
 import ForumIcon from '@/components/ForumIcon.vue'
 import { categoryApi, threadApi } from '@/api/endpoints'
@@ -9,6 +9,7 @@ import { formatRelativeTime } from '@/utils/date'
 import type { CategoryWithStats, ThreadWithDetails } from '@/types'
 
 const authStore = useAuthStore()
+const { isUserOnline } = getWebSocket()
 
 // Extract reactive values for template to avoid TypeScript issues
 const isAuthenticated = computed(() => authStore.isAuthenticated)

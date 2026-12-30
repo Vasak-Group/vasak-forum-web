@@ -229,7 +229,7 @@ const solutionPost = computed((): PostWithAuthor | null => posts.value.find(p =>
 const regularPosts = computed((): PostWithAuthor[] => posts.value.filter(p => !p.is_solution))
 
 const reportTarget = ref<{ type: 'thread' | 'post'; id: string } | null>(null)
-const reportReason = ref<'spam' | 'harassment' | 'inappropriate_content' | 'misinformation' | 'off_topic' | 'flamebait' | 'other'>('other')
+const reportReason = ref<'' | 'spam' | 'harassment' | 'inappropriate_content' | 'misinformation' | 'off_topic' | 'flamebait' | 'other'>('')
 const reporting = ref(false)
 const reportFeedback = ref<{ type: 'thread' | 'post'; id: string; text: string; error: boolean } | null>(null)
 

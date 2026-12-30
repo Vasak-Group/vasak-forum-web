@@ -139,7 +139,7 @@ export function useWebSocket() {
   // Online users state
   const onlineUsers = ref<Set<Uuid>>(new Set())
   const onlineUsersCount = computed(() => onlineUsers.value.size)
-  const isUserOnline = (userId: Uuid) => onlineUsers.value.has(userId)
+  const isUserOnline = (userId: Uuid | undefined) => !!userId && onlineUsers.value.has(userId)
 
   // Handle incoming WebSocket messages for online status
   function handleOnlineStatus(msg: any) {
@@ -384,6 +384,9 @@ export function useWebSocket() {
     connectionState,
     isConnected,
     isConnecting,
+    onlineUsers,
+    onlineUsersCount,
+    isUserOnline,
 
     // Methods
     connect,
@@ -408,4 +411,3 @@ export function getWebSocket() {
   }
   return wsInstance
 }
-export { isUserOnline }

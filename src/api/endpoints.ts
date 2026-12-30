@@ -196,7 +196,7 @@ export const reportApi = {
   create: (data: CreateReportRequest) =>
     api.post<Report>('/reports', data),
 
-  list: (params?: PostResponse, ReportListParams): Promise<PaginatedResponse<ReportWithContext>> =>
+  list: (params?: ReportListParams): Promise<PaginatedResponse<ReportWithContext>> =>
     api.get<PaginatedResponse<ReportWithContext>>('/reports', { params }).then(r => r.data),
 
   resolve: (id: string, data: ResolveReportRequest = {}): Promise<ReportWithContext> =>

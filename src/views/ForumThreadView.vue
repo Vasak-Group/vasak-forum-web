@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import ForumIcon from '@/components/ForumIcon.vue'
 import { categoryApi, forumApi, threadApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
+import { getWebSocket } from '@/composables/useWebSocket'
 import { formatDate, formatRelativeTime } from '@/utils/date'
 import type { Category, Forum, ThreadWithDetails } from '@/types'
 
@@ -14,6 +15,7 @@ const props = defineProps<{
 
 const route = useRoute()
 const authStore = useAuthStore()
+const { isUserOnline } = getWebSocket()
 
 const category = ref<Category | null>(null)
 const forum = ref<Forum | null>(null)
@@ -96,7 +98,7 @@ function formatLastSeen(date: string | null): string {
   const diffDays = Math.floor(diffMs / 86400000)
   if (diffDays === 0) return 'Hoy'
   if (diffDays === 1) return 'Ayer'
-  return \`hace \${diffDays} días\`
+  return `hace ${diffDays} días`
 }
 
 onMounted(loadAll)

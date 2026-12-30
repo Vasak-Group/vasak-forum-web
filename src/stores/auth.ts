@@ -10,6 +10,12 @@ export const useAuthStore = defineStore('auth', () => {
   const refreshToken = ref<string | null>(localStorage.getItem('refresh_token'))
   const loading = ref(false)
   const error = ref<string | null>(null)
+  const ignoredUsers = ref<string[]>(JSON.parse(localStorage.getItem('ignored_users') || '[]'))
+
+  function setIgnoredUsers(ids: string[]) {
+    ignoredUsers.value = ids
+    localStorage.setItem('ignored_users', JSON.stringify(ids))
+  }
 
   const isAuthenticated = computed(() => !!accessToken.value && !!user.value)
   const isAdmin = computed(() => user.value?.role === 'admin')
@@ -142,5 +148,7 @@ export const useAuthStore = defineStore('auth', () => {
     initAuth,
     setTokens,
     clearTokens,
+    ignoredUsers,
+    setIgnoredUsers,
   }
 })

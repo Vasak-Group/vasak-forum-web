@@ -344,6 +344,12 @@ export interface ReactionResponse {
   user_reaction: ReactionType | null
 }
 
+export interface Reaction {
+  user_id: string
+  reaction_type: ReactionType
+  created_at: string
+}
+
 export interface AddReactionRequest {
   reaction_type: ReactionType
 }
