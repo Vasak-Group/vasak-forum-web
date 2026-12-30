@@ -1,14 +1,14 @@
 {
-  "name": "vasak-forum-web-mvp",
+  "name": "vasak-forum-web",
   "private": true,
-  "version": "0.1.5",
+  "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
     "test": "bun test",
     "preview": "vite preview",
-    "lint": "eslint ."
+    "lint": "node_modules/.bin/eslint ."
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
