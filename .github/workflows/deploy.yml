@@ -6,6 +6,7 @@ name: Deploy Web on Release
 on:
   release:
     types: [published]
+  workflow_dispatch: {}
 
 # Evita deploys solapados si se publican dos releases seguidos.
 concurrency:
@@ -54,9 +55,16 @@ jobs:
 
       - name: Sincronizar al VPS
         run: |
-          # Espejo exacto del web root con el build: --delete borra del destino lo que
-          # no este en dist/. OJO: el web root tiene que ser exclusivo del frontend.
+          # Espejo del web root con el build (--delete). Como el web root es de aaPanel:
+          #  - --rsync-path="sudo rsync": corre el rsync remoto como root (permisos).
+          #  - --exclude: preserva los archivos propios de aaPanel (SSL, config, error pages).
           rsync -rlz --delete \
+            --rsync-path="sudo rsync" \
+            --exclude='.well-known' \
+            --exclude='.htaccess' \
+            --exclude='.user.ini' \
+            --exclude='404.html' \
+            --exclude='502.html' \
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
             dist/ \
             "${{ secrets.VASAK_COMMUNITY_VPS_USER }}@${{ secrets.VASAK_COMMUNITY_VPS_IP }}:${{ secrets.VASAK_COMMUNITY_FRONTEND_WEB_PATH }}/"
