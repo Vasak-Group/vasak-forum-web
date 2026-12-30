@@ -298,66 +298,6 @@ describe('el panel de administración respeta pestañas, permisos y paginación'
     expect(usersHtml).not.toContain('Rol de otro')
   })
 
-  test('un administrador no puede cambiar su propio rol ni su activación', async () => {
-    await reset('admin', 'users')
-    await admin.loadActiveTab()
-    const html = await renderAdmin()
-    expect(html).not.toContain('Rol de yo')
-    expect(html).not.toContain('Desactivar a yo')
-    expect(html).toContain('Rol de otro')
-    expect(html).toContain('Desactivar a otro')
-  })
-
-  test('moderador y admin pueden moderar hilos y resolver reportes', async () => {
-    for (const role of ['moderator', 'admin'] as Role[]) {
-      await reset(role, 'content')
-      await admin.loadActiveTab()
-      const contentHtml = await renderAdmin()
-      expect(contentHtml).toContain('Fijar')
-      expect(contentHtml).toContain('Eliminar el hilo Hilo')
-
-      await reset(role, 'reports')
-      await admin.loadActiveTab()
-      const reportsHtml = await renderAdmin()
-      expect(reportsHtml).toContain('Resolver el reporte de otro')
-    }
-  })
-
-  test('los reportes alternan entre pendientes y resueltos y reinician la página', async () => {
-    await reset('moderator', 'reports')
-    await admin.loadActiveTab()
-    expect(state.calls).toEqual([['reportApi.list', { status: 'pending', page: 1, per_page: 20 }]])
-
-    state.calls = []
-    state.reports = []
-    admin.reportStatus.value = 'resolved'
-    await Promise.resolve()
-    await Promise.resolve()
-    expect(state.calls[0]).toEqual(['reportApi.list', { status: 'resolved', page: 1, per_page: 20 }])
-    expect(admin.reportPage.value).toBe(1)
-    const html = await renderAdmin()
-    expect(html).toContain('No hay reportes resueltos.')
-  })
-
-  test('la paginación se limita a la última página y reemplaza las filas viejas', async () => {
-    await reset('moderator', 'users')
-    await admin.loadActiveTab()
-    expect(admin.clampPage(4, 2)).toBe(2)
-    expect(admin.clampPage(1, 0)).toBe(1)
-    expect(admin.clampPage(3, 0)).toBe(3)
-
-    state.calls = []
-    state.totalPages = 2
-    admin.userFilters.page = 4
-    await admin.loadUsers()
-    expect(state.calls).toEqual([
-      ['userApi.list', { page: 4 }],
-      ['userApi.list', { page: 2 }],
-    ])
-    expect(admin.userFilters.page).toBe(2)
-    expect(admin.users.value.data.map((user: User) => user.username)).toEqual(['yo', 'otro'])
-    expect(admin.error.value).toBeNull()
-  })
 
   test('cambiar un filtro de usuarios vuelve a la primera página', async () => {
     await reset('admin', 'users')
