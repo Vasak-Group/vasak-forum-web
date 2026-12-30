@@ -1,0 +1,56 @@
+name: Deploy Web on Release
+
+# Se dispara al PUBLICAR un release en GitHub. Compila el frontend y sincroniza
+# el build estatico (dist/) por SSH al web root del VPS (aaPanel lo sirve directo,
+# no hay servicio que reiniciar). Ningun secreto queda en el codigo: todo via secrets.
+on:
+  release:
+    types: [published]
+
+# Evita deploys solapados si se publican dos releases seguidos.
+concurrency:
+  group: deploy-web-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+        with:
+          version: "1.0.x"
+
+      - name: Install deps
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Verificar build
+        run: |
+          test -f dist/index.html || { echo "ERROR: no se genero dist/index.html"; exit 1; }
+          echo "Build OK ($(find dist -type f | wc -l) archivos)"
+
+      - name: Configurar clave SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.VASAK_COMMUNITY_DEPLOY_SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      - name: Sincronizar al VPS
+        run: |
+          # Copia el contenido de dist/ dentro del web root. Sin --delete para no
+          # tocar nada ajeno al build; si queres un espejo exacto, agregale --delete.
+          rsync -rlz \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
+            dist/ \
+            "${{ secrets.VASAK_COMMUNITY_VPS_USER }}@${{ secrets.VASAK_COMMUNITY_VPS_IP }}:${{ secrets.VASAK_COMMUNITY_FRONTEND_WEB_PATH }}/"
+
+      - name: Limpiar clave SSH
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
