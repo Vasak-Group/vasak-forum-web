@@ -30,6 +30,16 @@ jobs:
 
       - name: Build
         run: bun run build
+        env:
+          # Variables de build de Vite (se hornean en el bundle). Cargalas en
+          # Settings > Secrets and variables > Actions > pestania "Variables"
+          # (son URLs publicas, no secretos). Si falta alguna, el codigo usa su
+          # default; OJO que el default de VITE_WS_URL es localhost y rompe en prod.
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_WS_URL: ${{ vars.VITE_WS_URL }}
+          VITE_WS_PATH: ${{ vars.VITE_WS_PATH }}
+          VITE_WS_RECONNECT_INTERVAL: ${{ vars.VITE_WS_RECONNECT_INTERVAL }}
+          VITE_WS_HEARTBEAT_INTERVAL: ${{ vars.VITE_WS_HEARTBEAT_INTERVAL }}
 
       - name: Verificar build
         run: |
@@ -44,9 +54,9 @@ jobs:
 
       - name: Sincronizar al VPS
         run: |
-          # Copia el contenido de dist/ dentro del web root. Sin --delete para no
-          # tocar nada ajeno al build; si queres un espejo exacto, agregale --delete.
-          rsync -rlz \
+          # Espejo exacto del web root con el build: --delete borra del destino lo que
+          # no este en dist/. OJO: el web root tiene que ser exclusivo del frontend.
+          rsync -rlz --delete \
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new" \
             dist/ \
             "${{ secrets.VASAK_COMMUNITY_VPS_USER }}@${{ secrets.VASAK_COMMUNITY_VPS_IP }}:${{ secrets.VASAK_COMMUNITY_FRONTEND_WEB_PATH }}/"
