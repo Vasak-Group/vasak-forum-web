@@ -2,7 +2,7 @@
 import { onMounted, ref, computed } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { categoryApi, threadApi } from '@/api/endpoints'
-import type { Category, ThreadType } from '@/types'
+import type { CategoryWithStats, Forum, ThreadType } from '@/types'
 import MarkdownEditor from '@/components/MarkdownEditor.vue'
 import Icon from '@/components/Icon.vue'
 
@@ -12,9 +12,9 @@ const router = useRouter()
 const title = ref('')
 const content = ref('')
 const threadType = ref<ThreadType>('discussion')
-const categoryId = ref<string | null>(null)
 const forumId = ref<string | null>(null)
-const categories = ref<Category[]>([])
+const forumLocked = ref(false)
+const categories = ref<CategoryWithStats[]>([])
 const submitting = ref(false)
 const error = ref<string | null>(null)
 
@@ -33,6 +33,30 @@ const threadTypeOptions = [
 
 const isPollType = computed(() => threadType.value === 'poll')
 
+// Foros agrupados por categoría para el selector (solo categorías con foros activos).
+const forumGroups = computed(() =>
+  categories.value
+    .map((category) => ({
+      category,
+      forums: (category.forums ?? []).filter((forum) => forum.is_active),
+    }))
+    .filter((group) => group.forums.length > 0)
+)
+
+// Foro seleccionado: de él se deriva la categoría a la que pertenece el hilo.
+const selectedForum = computed<Forum | null>(() => {
+  for (const category of categories.value) {
+    const match = (category.forums ?? []).find((forum) => forum.id === forumId.value)
+    if (match) return match
+  }
+  return null
+})
+
+const selectedForumCategory = computed<CategoryWithStats | null>(() => {
+  if (!selectedForum.value) return null
+  return categories.value.find((category) => category.id === selectedForum.value?.category_id) ?? null
+})
+
 const threadTypeOptionsComputed = computed(() => threadTypeOptions.map(opt => ({
   ...opt,
   isActive: threadType.value === opt.value
@@ -40,17 +64,29 @@ const threadTypeOptionsComputed = computed(() => threadTypeOptions.map(opt => ({
 
 onMounted(async () => {
   try {
-    const response = await categoryApi.list({ include_inactive: false })
-    categories.value = response.data
-    const requested = categories.value.find((category) => category.slug === route.query.category)
-    categoryId.value = requested?.id ?? categories.value[0]?.id ?? null
-    
-    // Set forum_id from query if provided
-    if (route.query.forum) {
-      forumId.value = route.query.forum as string
+    const response = await categoryApi.list({ with_stats: true })
+    categories.value = response.data as CategoryWithStats[]
+
+    // El foro llega por contexto (slug) desde la vista del foro: lo resolvemos a su
+    // UUID y bloqueamos el selector. route.query.forum y route.query.category son SLUGS,
+    // no UUIDs: mandar el slug como forum_id es lo que rompía con 422.
+    const forumSlug = route.query.forum as string | undefined
+    const categorySlug = route.query.category as string | undefined
+    if (forumSlug) {
+      const scoped = categorySlug
+        ? categories.value.filter((category) => category.slug === categorySlug)
+        : categories.value
+      for (const category of scoped) {
+        const match = (category.forums ?? []).find((forum) => forum.slug === forumSlug)
+        if (match) {
+          forumId.value = match.id
+          forumLocked.value = true
+          break
+        }
+      }
     }
   } catch (err) {
-    console.error('Error loading categories:', err)
+    console.error('Error cargando foros:', err)
   }
 })
 
@@ -79,8 +115,8 @@ const initPollOptions = () => {
 
 const handleSubmit = async (e: Event) => {
   e.preventDefault()
-  if (!title.value.trim() || !content.value.trim() || !categoryId.value) {
-    error.value = 'Completá todos los campos'
+  if (!title.value.trim() || !content.value.trim() || !selectedForum.value) {
+    error.value = 'Completá todos los campos y elegí un foro'
     return
   }
   if (isPollType.value) {
@@ -96,11 +132,9 @@ const handleSubmit = async (e: Event) => {
     const payload: any = {
       title: title.value,
       content: content.value,
-      category_id: categoryId.value,
+      category_id: selectedForum.value.category_id,
+      forum_id: selectedForum.value.id,
       thread_type: threadType.value,
-    }
-    if (forumId.value) {
-      payload.forum_id = forumId.value
     }
     if (isPollType.value) {
       payload.poll_options = pollOptions.value.filter(opt => opt.trim())
@@ -153,11 +187,25 @@ const handleSubmit = async (e: Event) => {
       </div>
 
       <div>
-        <label for="category" class="label">Categoría</label>
-        <select id="category" v-model="categoryId" required class="input">
-          <option value="" disabled>Elegí una categoría</option>
-          <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
+        <label for="forum" class="label">Foro</label>
+        <!-- Cuando el foro viene por contexto no mostramos selector, solo el foro elegido. -->
+        <div v-if="forumLocked && selectedForum" class="input flex items-center justify-between">
+          <span class="truncate text-tx">
+            <span v-if="selectedForumCategory" class="text-tx-muted">{{ selectedForumCategory.name }} › </span>{{ selectedForum.name }}
+          </span>
+          <button type="button" class="ml-3 shrink-0 text-xs font-medium text-primary hover:underline" @click="forumLocked = false">
+            Cambiar
+          </button>
+        </div>
+        <select v-else id="forum" v-model="forumId" required class="input">
+          <option :value="null" disabled>Elegí un foro</option>
+          <optgroup v-for="group in forumGroups" :key="group.category.id" :label="group.category.name">
+            <option v-for="forum in group.forums" :key="forum.id" :value="forum.id">{{ forum.name }}</option>
+          </optgroup>
         </select>
+        <p v-if="!forumLocked && forumGroups.length === 0" class="mt-1 text-xs text-tx-muted">
+          No hay foros disponibles todavía.
+        </p>
       </div>
 
       <div>
