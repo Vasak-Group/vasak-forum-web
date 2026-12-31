@@ -82,7 +82,7 @@ const onLeave = (el: Element) => {
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <!-- Top bar: Logo | Search | User actions -->
       <div class="flex h-16 items-center gap-4">
-        <RouterLink to="/forum" class="flex shrink-0 items-center gap-2.5 group">
+        <RouterLink to="/" class="flex shrink-0 items-center gap-2.5 group">
           <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-primary to-secondary text-on-primary shadow-sm transition-transform group-hover:scale-105">
             <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -213,7 +213,7 @@ const onLeave = (el: Element) => {
     <!-- Navigation bar (desktop only) -->
     <div class="hidden border-t border-line lg:block">
       <nav class="mx-auto flex max-w-7xl items-center gap-1 px-4 sm:px-6 lg:px-8" aria-label="Principal">
-        <RouterLink to="/forum" class="nav-tab" :aria-current="isSectionActive('/forum') ? 'page' : undefined">
+        <RouterLink to="/" class="nav-tab" :aria-current="(route.path === '/' || isSectionActive('/forum')) ? 'page' : undefined">
           Foro
         </RouterLink>
         <RouterLink to="/resources" class="nav-tab" :aria-current="isSectionActive('/resources') ? 'page' : undefined">
@@ -247,7 +247,7 @@ const onLeave = (el: Element) => {
               class="w-full rounded-lg border border-line bg-veil px-3 py-2 text-sm text-tx placeholder:text-tx-muted focus:border-primary focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary/25"
             />
           </form>
-          <RouterLink to="/forum" class="mobile-link">Foro</RouterLink>
+          <RouterLink to="/" class="mobile-link">Foro</RouterLink>
           <RouterLink to="/resources" class="mobile-link">Recursos</RouterLink>
           <RouterLink v-if="authStore.isAuthenticated" to="/create-thread" class="mobile-link">Nuevo hilo</RouterLink>
           <RouterLink v-if="authStore.isAuthenticated" to="/resources/create" class="mobile-link">Publicar recurso</RouterLink>

@@ -275,7 +275,7 @@ const handleSubmit = async (e: Event) => {
       </div>
 
       <div class="flex justify-end gap-3 border-t border-line pt-4">
-        <RouterLink to="/forum" class="btn-secondary">Cancelar</RouterLink>
+        <RouterLink to="/" class="btn-secondary">Cancelar</RouterLink>
         <button type="submit" :disabled="submitting" class="btn-primary">{{ submitting ? 'Publicando...' : 'Publicar hilo' }}</button>
       </div>
     </form>

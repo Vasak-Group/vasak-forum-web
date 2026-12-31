@@ -60,7 +60,7 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
 <template>
   <div class="space-y-6">
     <nav class="flex items-center gap-1.5 text-xs text-tx-muted" aria-label="Ruta de navegación">
-      <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
+      <RouterLink to="/" class="transition-colors hover:text-primary">Foro</RouterLink>
       <Icon name="chevron-right" class="h-3 w-3" aria-hidden="true" />
       <span class="text-tx">{{ category?.name ?? 'Categoría' }}</span>
     </nav>

@@ -12,7 +12,7 @@ const password = ref('')
 const rememberMe = ref(false)
 const loading = ref(false)
 
-const redirect = (route.query.redirect as string) || '/forum'
+const redirect = (route.query.redirect as string) || '/'
 
 const handleSubmit = async (e: Event) => {
   e.preventDefault()
