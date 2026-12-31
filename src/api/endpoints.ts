@@ -4,6 +4,7 @@ import type {
   LoginRequest,
   RegisterRequest,
   User,
+  OnlineUser,
   Category,
   CategoryWithStats,
   Forum,
@@ -189,6 +190,17 @@ export const userApi = {
 
   getGamificationProfile: (id: string): Promise<GamificationProfile> =>
     api.get<GamificationProfile>(`/users/${id}/gamification`).then(r => r.data),
+}
+
+// Presence endpoints (usuarios en línea)
+export const presenceApi = {
+  // Marca al usuario actual como en línea (heartbeat).
+  heartbeat: (): Promise<void> =>
+    api.post('/users/me/online').then(() => undefined),
+
+  // Lista de usuarios vistos en los últimos `minutes` minutos.
+  listOnline: (minutes = 5): Promise<OnlineUser[]> =>
+    api.get<OnlineUser[]>('/users/online', { params: { minutes } }).then(r => r.data),
 }
 
 // Report endpoints
