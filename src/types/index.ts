@@ -763,3 +763,14 @@ export interface PostResponse {
 }
 
 export type Uuid = string
+
+// Presencia (usuarios en línea, estilo XenForo)
+export interface OnlineUser {
+  id: Uuid
+  username: string
+  display_name: string | null
+  avatar_url: string | null
+  role: 'user' | 'moderator' | 'admin'
+  is_online: boolean
+  last_seen_at: string | null
+}

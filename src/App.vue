@@ -3,11 +3,16 @@ import { RouterView } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import { useAuthStore } from '@/stores/auth'
+import { getPresence } from '@/composables/usePresence'
 
 const authStore = useAuthStore()
 
 // Initialize auth on app mount
 authStore.initAuth()
+
+// Seguimiento de presencia (usuarios en línea): heartbeat + refresco de la
+// lista mientras haya sesión. Se auto-detiene al cerrar sesión.
+getPresence().startAutoTracking()
 </script>
 
 <template>

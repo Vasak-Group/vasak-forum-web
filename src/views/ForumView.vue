@@ -4,6 +4,7 @@ import { getWebSocket } from '@/composables/useWebSocket'
 import { RouterLink } from 'vue-router'
 import Icon from '@/components/Icon.vue'
 import ForumIcon from '@/components/ForumIcon.vue'
+import OnlineUsersCard from '@/components/OnlineUsersCard.vue'
 import { categoryApi, threadApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatRelativeTime } from '@/utils/date'
@@ -220,6 +221,8 @@ onMounted(() => {
       </div>
 
       <aside class="space-y-6">
+        <OnlineUsersCard />
+
         <section class="card overflow-hidden">
           <div class="border-b border-line px-4 py-3">
             <h2 class="text-sm font-semibold text-tx">Últimos mensajes</h2>
