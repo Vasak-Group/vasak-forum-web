@@ -3,6 +3,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import NotificationBell from '@/components/NotificationBell.vue'
+import Icon from '@/components/Icon.vue'
 
 const authStore = useAuthStore()
 const router = useRouter()
@@ -96,9 +97,7 @@ const onLeave = (el: Element) => {
         <div class="hidden flex-1 items-center justify-center px-4 md:flex">
           <form class="w-full max-w-xl" role="search" @submit.prevent="submitSearch">
             <div class="relative">
-              <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tx-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
+              <Icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tx-muted" aria-hidden="true" />
               <input
                 v-model="searchQuery"
                 type="search"
@@ -120,12 +119,8 @@ const onLeave = (el: Element) => {
             :title="isDark ? 'Modo claro' : 'Modo oscuro'"
             @click="toggleTheme"
           >
-            <svg v-if="isDark" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-            </svg>
-            <svg v-else class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
+            <Icon v-if="isDark" name="sun" class="h-5 w-5" aria-hidden="true" />
+            <Icon v-else name="moon" class="h-5 w-5" aria-hidden="true" />
           </button>
 
           <!-- Desktop: NotificationBell + User dropdown -->
@@ -166,9 +161,7 @@ const onLeave = (el: Element) => {
                 <span class="hidden max-w-[8rem] truncate text-sm font-medium text-tx xl:block">
                   {{ authStore.user?.display_name || authStore.user?.username }}
                 </span>
-                <svg class="h-4 w-4 text-tx-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
+                <Icon name="chevron-down" class="h-4 w-4 text-tx-muted" aria-hidden="true" />
               </button>
 
               <Transition @leave="onLeave">
@@ -209,10 +202,8 @@ const onLeave = (el: Element) => {
               :aria-expanded="mobileMenuOpen"
               @click="mobileMenuOpen = !mobileMenuOpen"
             >
-              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path v-if="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                <path v-else stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <Icon v-if="!mobileMenuOpen" name="menu" class="h-6 w-6" aria-hidden="true" />
+              <Icon v-else name="x" class="h-6 w-6" aria-hidden="true" />
             </button>
           </div>
         </div>

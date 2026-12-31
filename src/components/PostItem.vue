@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import ReactionButtons from '@/components/ReactionButtons.vue'
 import MarkdownEditor from '@/components/MarkdownEditor.vue'
+import Icon from '@/components/Icon.vue'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate } from '@/utils/date'
 import { renderMarkdown } from '@/utils/markdown'
@@ -136,11 +137,11 @@ const submitReport = async () => {
       </div>
       <div class="text-sm text-tx-muted text-center mt-4 pt-4 border-t border-line w-full space-y-3">
         <div class="flex items-center justify-center gap-2">
-          <font-awesome-icon :icon="['fas', 'calendar-alt']" class="w-4 h-4 text-tx-muted" />
+          <Icon name="calendar" class="w-4 h-4 text-tx-muted" />
           <span>Registrado: {{ formatDate(post.created_at, 'monthYear') }}</span>
         </div>
         <div class="flex items-center justify-center gap-2">
-          <font-awesome-icon :icon="['fas', 'comment']" class="w-4 h-4 text-tx-muted" />
+          <Icon name="comment" class="w-4 h-4 text-tx-muted" />
           <span>{{ post.reply_count || 0 }} respuestas</span>
         </div>
       </div>

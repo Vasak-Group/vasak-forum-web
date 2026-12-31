@@ -12,9 +12,7 @@
     "typecheck": "npx vue-tsc --noEmit"
   },
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^7.3.1",
-    "@fortawesome/free-solid-svg-icons": "^7.3.1",
-    "@fortawesome/vue-fontawesome": "^3.3.3",
+    "@lucide/vue": "^1.98.0",
     "@vueuse/core": "^15.1.0",
     "axios": "^1.22.0",
     "highlight.js": "^11.12.0",

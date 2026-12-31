@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import { useRoute, useRouter } from 'vue-router'
 import ForumIcon from '@/components/ForumIcon.vue'
 import { categoryApi, forumApi } from '@/api/endpoints'
@@ -60,9 +61,7 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
   <div class="space-y-6">
     <nav class="flex items-center gap-1.5 text-xs text-tx-muted" aria-label="Ruta de navegación">
       <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
-      <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-      </svg>
+      <Icon name="chevron-right" class="h-3 w-3" aria-hidden="true" />
       <span class="text-tx">{{ category?.name ?? 'Categoría' }}</span>
     </nav>
 
@@ -81,9 +80,7 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
           </p>
         </div>
         <RouterLink v-if="authStore.isAuthenticated && forums.length > 0" :to="{ name: 'forum-threads', params: { categorySlug: category?.slug, forumSlug: forums[0]?.slug } }" class="btn-primary gap-2">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+          <Icon name="plus" class="h-4 w-4" aria-hidden="true" />
           Nuevo hilo
         </RouterLink>
       </div>

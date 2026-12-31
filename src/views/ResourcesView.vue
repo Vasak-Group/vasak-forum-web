@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import { resourceApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatRelativeTime } from '@/utils/date'
@@ -164,9 +165,7 @@ onMounted(async () => {
       <div class="relative flex flex-wrap items-end justify-between gap-4">
         <div class="max-w-2xl">
           <div class="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
-            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
+            <Icon name="box" class="h-3.5 w-3.5" aria-hidden="true" />
             Centro de Recursos
           </div>
           <h1 class="mt-3 text-2xl font-bold tracking-tight text-tx sm:text-3xl">
@@ -182,9 +181,7 @@ onMounted(async () => {
           :to="activeCategory ? { name: 'create-resource', query: { category: activeCategory.slug } } : { name: 'create-resource' }"
           class="btn-primary shadow-sm"
         >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+          <Icon name="plus" class="h-4 w-4" aria-hidden="true" />
           Publicar recurso
         </RouterLink>
         <RouterLink
@@ -235,9 +232,7 @@ onMounted(async () => {
               >
                 <span class="flex items-center gap-2.5">
                   <span class="grid h-7 w-7 place-items-center rounded-lg bg-primary/15 text-primary">
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                    </svg>
+                    <Icon name="grid" class="h-4 w-4" aria-hidden="true" />
                   </span>
                   Todos los recursos
                 </span>
@@ -282,9 +277,7 @@ onMounted(async () => {
         <!-- Toolbar: Search + Sort -->
         <div class="card flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center">
           <form class="relative flex-1" role="search" @submit.prevent="applySearch">
-            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tx-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <Icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tx-muted" aria-hidden="true" />
             <input
               v-model="searchInput"
               type="search"
@@ -319,9 +312,7 @@ onMounted(async () => {
           class="space-y-3"
         >
           <h2 class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
-            <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-            </svg>
+            <Icon name="star" class="h-3.5 w-3.5 fill-current" aria-hidden="true" />
             Destacados
           </h2>
           <div class="grid gap-4 md:grid-cols-3">
@@ -346,7 +337,7 @@ onMounted(async () => {
               <div class="mt-3 flex items-center justify-between border-t border-line/60 pt-2.5 text-xs text-tx-muted">
                 <span class="truncate">{{ item.author_username }}</span>
                 <span class="flex items-center gap-1 font-medium text-warning">
-                  ★ {{ Number(item.rating || 0).toFixed(1) }}
+                  <Icon name="star" class="h-3.5 w-3.5 fill-current" aria-hidden="true" /> {{ Number(item.rating || 0).toFixed(1) }}
                 </span>
               </div>
             </RouterLink>
@@ -440,7 +431,7 @@ onMounted(async () => {
                       v-for="star in 5"
                       :key="star"
                       :class="star <= Math.round(Number(item.rating || 0)) ? 'text-warning' : 'text-line-strong/30'"
-                    >★</span>
+                    ><Icon name="star" class="inline h-3.5 w-3.5 fill-current" aria-hidden="true" /></span>
                   </span>
                   <span class="font-medium text-tx">{{ Number(item.rating || 0).toFixed(1) }}</span>
                   <span class="text-tx-muted">({{ item.review_count }})</span>
@@ -468,16 +459,11 @@ onMounted(async () => {
 
               <div class="flex shrink-0 items-center gap-3">
                 <span class="flex items-center gap-1" title="Descargas">
-                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
+                  <Icon name="download" class="h-3.5 w-3.5" aria-hidden="true" />
                   {{ formatNumber(item.download_count) }}
                 </span>
                 <span class="flex items-center gap-1" title="Vistas">
-                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                  </svg>
+                  <Icon name="eye" class="h-3.5 w-3.5" aria-hidden="true" />
                   {{ formatNumber(item.view_count) }}
                 </span>
               </div>
@@ -488,9 +474,7 @@ onMounted(async () => {
         <!-- Empty state -->
         <div v-else class="card px-6 py-14 text-center">
           <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary">
-            <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
+            <Icon name="box" class="h-7 w-7" aria-hidden="true" />
           </div>
           <h3 class="mt-4 text-base font-semibold text-tx">Todavía no hay recursos acá</h3>
           <p class="mx-auto mt-1 max-w-sm text-sm text-tx-muted">

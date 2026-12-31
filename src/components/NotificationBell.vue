@@ -6,6 +6,8 @@ import { useAuthStore } from '@/stores/auth'
 import type { NotificationType, NotificationsSummaryResponse, NotificationResponse } from '@/types'
 import { formatDate } from '@/utils/date'
 import { getWebSocket } from '@/composables/useWebSocket'
+import Icon from '@/components/Icon.vue'
+import type { IconName } from '@/lib/icons'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -23,17 +25,17 @@ const hasNotifications = computed(() => summary.value !== null && (showAll.value
 // WebSocket unsubscribers
 const wsUnsubscribers = ref<(() => void)[]>([])
 
-const notificationIcons: Record<NotificationType, string> = {
-  mention: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
-  reaction: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z',
-  reply: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v12h16V6H4zm0 2h16v2H4V8z',
-  solution: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
-  achievement: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
-  watch_thread: 'M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z',
-  watch_user: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+const notificationIcons: Record<NotificationType, IconName> = {
+  mention: 'message-circle',
+  reaction: 'heart',
+  reply: 'comment',
+  solution: 'check-circle',
+  achievement: 'medal',
+  watch_thread: 'eye',
+  watch_user: 'users',
 }
 
-function getNotificationIcon(type: NotificationType): string {
+function getNotificationIcon(type: NotificationType): IconName {
   return notificationIcons[type] || notificationIcons.mention
 }
 
@@ -201,9 +203,7 @@ onUnmounted(() => {
       :aria-label="unreadCount > 0 ? `Notificaciones (${unreadCount} sin leer)` : 'Notificaciones'"
       :aria-expanded="isOpen"
     >
-      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-      </svg>
+      <Icon name="bell" class="h-5 w-5" aria-hidden="true" />
       <span v-if="unreadCount > 0" class="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-danger text-[10px] font-bold flex items-center justify-center text-on-danger" aria-hidden="true">
         {{ unreadCount > 99 ? '99+' : unreadCount }}
       </span>
@@ -238,18 +238,13 @@ onUnmounted(() => {
 
       <div class="max-h-96 overflow-y-auto">
         <div v-if="loading" class="px-4 py-8 text-center text-tx-muted">
-          <svg class="animate-spin h-6 w-6 mx-auto text-primary" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
+          <Icon name="loader" class="animate-spin h-6 w-6 mx-auto text-primary" aria-hidden="true" />
           <p class="mt-2 text-sm">Cargando notificaciones...</p>
         </div>
 
         <div v-else-if="!hasNotifications">
           <div class="px-4 py-8 text-center text-tx-muted">
-            <svg class="h-10 w-10 mx-auto text-tx-muted/50" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
+            <Icon name="bell" class="h-10 w-10 mx-auto text-tx-muted/50" aria-hidden="true" />
             <p class="mt-2 text-sm">No hay notificaciones</p>
           </div>
         </div>
@@ -271,9 +266,7 @@ onUnmounted(() => {
                 'bg-primary-soft text-primary',
                 notification.read_at ? 'opacity-50' : '',
               ]">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path :d="getNotificationIcon(notification.notification_type)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
-                </svg>
+                <Icon :name="getNotificationIcon(notification.notification_type)" class="h-4 w-4" aria-hidden="true" />
               </div>
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-medium text-tx" :class="{ 'font-bold': !notification.read_at }">
