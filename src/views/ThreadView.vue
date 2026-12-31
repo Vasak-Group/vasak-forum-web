@@ -329,11 +329,11 @@ watch([categorySlug, threadSlug], () => {
   <div v-else-if="notFound" class="card px-6 py-16 text-center">
     <h1 class="text-xl font-bold text-tx">Artículo o hilo no encontrado</h1>
     <p class="mt-2 text-sm text-tx-muted">No pudimos encontrar el contenido que buscás. Puede que haya sido eliminado o que el enlace sea incorrecto.</p>
-    <RouterLink to="/forum" class="btn-primary mt-5">Volver al foro</RouterLink>
+    <RouterLink to="/" class="btn-primary mt-5">Volver al foro</RouterLink>
   </div>
 
   <nav v-else-if="thread" class="flex items-center gap-1.5 text-xs text-tx-muted mb-6" aria-label="Ruta de navegación">
-      <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
+      <RouterLink to="/" class="transition-colors hover:text-primary">Foro</RouterLink>
       <Icon name="chevron-right" class="h-3 w-3" aria-hidden="true" />
       <RouterLink
         :to="{ name: 'category', params: { categorySlug: threadData.category_slug } }"

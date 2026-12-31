@@ -148,7 +148,7 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
   <div v-if="notFound" class="card px-6 py-16 text-center">
     <h1 class="text-xl font-bold text-tx">Foro no encontrado</h1>
     <p class="mt-2 text-sm text-tx-muted">El foro que buscás no existe o fue movido.</p>
-    <RouterLink to="/forum" class="btn-primary mt-5">Volver al foro</RouterLink>
+    <RouterLink to="/" class="btn-primary mt-5">Volver al foro</RouterLink>
   </div>
 
   <div v-else class="space-y-6">
@@ -182,7 +182,7 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
     <!-- Threads list -->
     <section class="thread-list">
       <nav class="flex items-center gap-1.5 text-xs text-tx-muted" aria-label="Ruta de navegación">
-        <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
+        <RouterLink to="/" class="transition-colors hover:text-primary">Foro</RouterLink>
         <Icon name="chevron-right" class="h-3 w-3" aria-hidden="true" />
         <RouterLink v-if="category?.slug" :to="{ name: 'category', params: { categorySlug: category.slug } }" class="transition-colors hover:text-primary">
           {{ category.name }}

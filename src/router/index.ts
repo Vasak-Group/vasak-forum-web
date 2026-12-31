@@ -6,7 +6,13 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/forum',
+      name: 'forum',
+      component: () => import('@/views/ForumView.vue'),
+    },
+    {
+      // Compatibilidad: la home vive en `/`. /forum queda como redirect.
+      path: '/forum',
+      redirect: '/',
     },
     {
       path: '/login',
@@ -19,11 +25,6 @@ const router = createRouter({
       name: 'register',
       component: () => import('@/views/RegisterView.vue'),
       meta: { guest: true },
-    },
-    {
-      path: '/forum',
-      name: 'forum',
-      component: () => import('@/views/ForumView.vue'),
     },
     {
       path: '/forum/:categorySlug',
