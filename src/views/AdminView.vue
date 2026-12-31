@@ -654,7 +654,15 @@ watch(() => [moderationLogFilters.value.moderator_id, moderationLogFilters.value
   loadModerationLogs()
 })
 
-onMounted(() => {
+onMounted(async () => {
+  // Refrescamos el perfil desde el server para que un admin/mod recién
+  // promovido vea los controles correctos sin necesidad de recargar duro
+  // (el rol vive en user.value y solo se refresca al reiniciar la app).
+  try {
+    await authStore.fetchProfile()
+  } catch {
+    // Si falla, seguimos con lo que haya; el guard de abajo igual aplica.
+  }
   if (!authStore.isModerator) {
     router.replace({ name: 'forum' })
     return
