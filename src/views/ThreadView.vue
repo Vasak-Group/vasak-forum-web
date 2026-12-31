@@ -2,6 +2,7 @@
 const somePlaceholder = ref<string>('')
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import { postApi, reportApi, threadApi, reactionApi, watchApi, threadApi as threadApiFull } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate } from '@/utils/date'
@@ -333,18 +334,14 @@ watch([categorySlug, threadSlug], () => {
 
   <nav v-else-if="thread" class="flex items-center gap-1.5 text-xs text-tx-muted mb-6" aria-label="Ruta de navegación">
       <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
-      <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-      </svg>
+      <Icon name="chevron-right" class="h-3 w-3" aria-hidden="true" />
       <RouterLink
         :to="{ name: 'category', params: { categorySlug: threadData.category_slug } }"
         class="transition-colors hover:text-primary"
       >
         {{ threadData.category_name }}
       </RouterLink>
-      <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-      </svg>
+      <Icon name="chevron-right" class="h-3 w-3" aria-hidden="true" />
       <span class="truncate text-tx">{{ threadData.title }}</span>
     </nav>
 
@@ -387,15 +384,15 @@ watch([categorySlug, threadSlug], () => {
             </div>
             <div class="text-sm text-tx-muted text-center mt-4 pt-4 border-t border-line w-full space-y-3">
               <div class="flex items-center justify-center gap-2">
-                <font-awesome-icon :icon="['fas', 'calendar-alt']" class="w-4 h-4 text-tx-muted" />
+                <Icon name="calendar" class="w-4 h-4 text-tx-muted" />
                 <span>Registrado: {{ formatDate(threadData.created_at, 'monthYear') }}</span>
               </div>
               <div class="flex items-center justify-center gap-2">
-                <font-awesome-icon :icon="['fas', 'comment']" class="w-4 h-4 text-tx-muted" />
+                <Icon name="comment" class="w-4 h-4 text-tx-muted" />
                 <span>{{ threadData.reply_count }} respuestas</span>
               </div>
               <div class="flex items-center justify-center gap-1">
-                <font-awesome-icon :icon="['fas', 'eye']" class="w-4 h-4 text-tx-muted" />
+                <Icon name="eye" class="w-4 h-4 text-tx-muted" />
                 <span>{{ threadData.view_count }} vistas</span>
               </div>
             </div>

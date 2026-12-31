@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import { resourceApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate, formatRelativeTime } from '@/utils/date'
@@ -330,18 +331,14 @@ onMounted(loadResource)
       <!-- Breadcrumb -->
       <nav class="flex flex-wrap items-center gap-1.5 text-xs text-tx-muted" aria-label="Ruta de navegación">
         <RouterLink to="/resources" class="transition-colors hover:text-primary">Recursos</RouterLink>
-        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
+        <Icon name="chevron-right" class="h-3 w-3" aria-hidden="true" />
         <RouterLink
           :to="{ name: 'resources-category', params: { categorySlug: resource.category_slug } }"
           class="transition-colors hover:text-primary"
         >
           {{ resource.category_name }}
         </RouterLink>
-        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
+        <Icon name="chevron-right" class="h-3 w-3" aria-hidden="true" />
         <span class="truncate text-tx">{{ resource.title }}</span>
       </nav>
 
@@ -376,7 +373,7 @@ onMounted(loadResource)
               <span v-if="resource.version_string || resource.version" class="rounded-md bg-veil px-2 py-0.5 font-mono text-xs text-tx">
                 v{{ resource.version_string || resource.version }}
               </span>
-              <span v-if="resource.is_featured" class="badge badge-warning">★ Destacado</span>
+              <span v-if="resource.is_featured" class="badge badge-warning inline-flex items-center gap-1"><Icon name="star" class="h-3 w-3" aria-hidden="true" /> Destacado</span>
             </div>
 
             <h1 class="mt-2 text-2xl font-bold tracking-tight text-tx sm:text-3xl">{{ resource.title }}</h1>
@@ -386,16 +383,14 @@ onMounted(loadResource)
               <span>Publicado {{ formatDate(resource.created_at) }}</span>
               <span>Actualizado {{ formatRelativeTime(resource.updated_at) }}</span>
               <span class="flex items-center gap-1 text-warning font-medium">
-                ★ {{ Number(resource.rating || 0).toFixed(1) }} ({{ resource.review_count }})
+                <Icon name="star" class="h-3.5 w-3.5 fill-current" aria-hidden="true" /> {{ Number(resource.rating || 0).toFixed(1) }} ({{ resource.review_count }})
               </span>
             </div>
           </div>
 
           <div class="flex shrink-0 flex-col gap-2 sm:items-end">
             <button type="button" class="btn-primary px-5 py-2.5 shadow-sm" @click="handleDownload">
-              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
+              <Icon name="external-link" class="h-4 w-4" aria-hidden="true" />
               Ir al recurso
             </button>
             <div v-if="canManage" class="flex flex-wrap gap-1.5">
@@ -611,13 +606,13 @@ onMounted(loadResource)
                     v-for="star in 5"
                     :key="star"
                     :class="star <= Math.round(Number(resource.rating || 0)) ? 'text-warning' : 'text-line-strong/30'"
-                  >★</span>
+                  ><Icon name="star" class="h-5 w-5 fill-current" aria-hidden="true" /></span>
                 </div>
                 <p class="mt-1 text-xs text-tx-muted">{{ resource.review_count }} reseñas</p>
               </div>
               <div class="space-y-1.5">
                 <div v-for="star in [5, 4, 3, 2, 1]" :key="star" class="flex items-center gap-2 text-xs">
-                  <span class="w-8 text-right text-tx-muted">{{ star }} ★</span>
+                  <span class="w-8 inline-flex items-center justify-end gap-0.5 text-tx-muted">{{ star }} <Icon name="star" class="h-3 w-3 fill-current" aria-hidden="true" /></span>
                   <div class="h-2 flex-1 overflow-hidden rounded-full bg-veil">
                     <div
                       class="h-full rounded-full bg-warning transition-all"
@@ -645,7 +640,7 @@ onMounted(loadResource)
                     :class="star <= reviewForm.rating ? 'text-warning' : 'text-line-strong/30'"
                     :aria-label="`${star} estrellas`"
                     @click="reviewForm.rating = star"
-                  >★</button>
+                  ><Icon name="star" class="h-6 w-6 fill-current" aria-hidden="true" /></button>
                 </div>
                 <input
                   v-model="reviewForm.title"
@@ -696,7 +691,7 @@ onMounted(loadResource)
                     </div>
                     <div class="flex items-center gap-2">
                       <span class="text-sm text-warning">
-                        <span v-for="s in 5" :key="s" :class="s <= rev.rating ? 'text-warning' : 'text-line-strong/30'">★</span>
+                        <span v-for="s in 5" :key="s" :class="s <= rev.rating ? 'text-warning' : 'text-line-strong/30'"><Icon name="star" class="inline h-4 w-4 fill-current" aria-hidden="true" /></span>
                       </span>
                       <button
                         v-if="authStore.user?.id === rev.author_id"
@@ -746,7 +741,7 @@ onMounted(loadResource)
               </div>
               <div class="flex justify-between gap-2">
                 <dt class="text-tx-muted">Valoración</dt>
-                <dd class="font-semibold text-warning">★ {{ Number(resource.rating || 0).toFixed(1) }}</dd>
+                <dd class="font-semibold text-warning inline-flex items-center gap-1"><Icon name="star" class="h-4 w-4 fill-current" aria-hidden="true" /> {{ Number(resource.rating || 0).toFixed(1) }}</dd>
               </div>
               <div class="flex justify-between gap-2">
                 <dt class="text-tx-muted">Versiones</dt>

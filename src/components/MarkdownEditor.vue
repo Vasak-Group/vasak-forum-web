@@ -1,13 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { 
-  faBold, faItalic, faStrikethrough, faCode, 
-  faHeading, faListUl, faListOl, faQuoteLeft,
-  faLink, faImage, faTable, faUndo, faRedo,
-  faEye, faCodeBranch, faColumns, faXmark
-} from '@fortawesome/free-solid-svg-icons'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import Icon from '@/components/Icon.vue'
+import type { IconName } from '@/lib/icons'
 
 interface Props {
   modelValue: string
@@ -36,7 +30,7 @@ const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0
 const modifierKey = isMac ? 'metaKey' : 'ctrlKey'
 
 interface ToolbarButton {
-  icon?: IconDefinition
+  icon?: IconName
   shortcut?: string
   title?: string
   tag?: string
@@ -46,22 +40,22 @@ interface ToolbarButton {
 }
 
 const toolbarButtons: ToolbarButton[] = [
-  { icon: faBold, shortcut: 'B', title: 'Negrita (Ctrl+B)', tag: '**', sample: 'texto en negrita' },
-  { icon: faItalic, shortcut: 'I', title: 'Cursiva (Ctrl+I)', tag: '*', sample: 'texto en cursiva' },
-  { icon: faStrikethrough, shortcut: 'S', title: 'Tachado (Ctrl+Shift+S)', tag: '~~', sample: 'texto tachado' },
-  { icon: faCode, shortcut: 'K', title: 'Código en línea (Ctrl+K)', tag: '`', sample: 'código' },
+  { icon: 'bold', shortcut: 'B', title: 'Negrita (Ctrl+B)', tag: '**', sample: 'texto en negrita' },
+  { icon: 'italic', shortcut: 'I', title: 'Cursiva (Ctrl+I)', tag: '*', sample: 'texto en cursiva' },
+  { icon: 'strikethrough', shortcut: 'S', title: 'Tachado (Ctrl+Shift+S)', tag: '~~', sample: 'texto tachado' },
+  { icon: 'code', shortcut: 'K', title: 'Código en línea (Ctrl+K)', tag: '`', sample: 'código' },
   { type: 'separator' },
-  { icon: faHeading, shortcut: '1', title: 'Encabezado 1 (Ctrl+1)', tag: '# ', sample: 'Encabezado' },
-  { icon: faListUl, shortcut: '2', title: 'Lista (Ctrl+2)', tag: '- ', sample: 'elemento' },
-  { icon: faListOl, shortcut: '3', title: 'Lista numerada (Ctrl+3)', tag: '1. ', sample: 'elemento' },
-  { icon: faQuoteLeft, shortcut: 'Q', title: 'Cita (Ctrl+Q)', tag: '> ', sample: 'cita' },
+  { icon: 'heading', shortcut: '1', title: 'Encabezado 1 (Ctrl+1)', tag: '# ', sample: 'Encabezado' },
+  { icon: 'list', shortcut: '2', title: 'Lista (Ctrl+2)', tag: '- ', sample: 'elemento' },
+  { icon: 'list-ordered', shortcut: '3', title: 'Lista numerada (Ctrl+3)', tag: '1. ', sample: 'elemento' },
+  { icon: 'quote', shortcut: 'Q', title: 'Cita (Ctrl+Q)', tag: '> ', sample: 'cita' },
   { type: 'separator' },
-  { icon: faLink, shortcut: 'L', title: 'Enlace (Ctrl+L)', tag: '[]()', sample: 'enlace' },
-  { icon: faImage, shortcut: 'P', title: 'Imagen (Ctrl+P)', tag: '![]()', sample: 'imagen' },
-  { icon: faTable, shortcut: 'T', title: 'Tabla (Ctrl+T)', tag: '\n| Encabezado 1 | Encabezado 2 |\n| --- | --- |\n| Celda 1 | Celda 2 |\n', sample: '' },
+  { icon: 'link', shortcut: 'L', title: 'Enlace (Ctrl+L)', tag: '[]()', sample: 'enlace' },
+  { icon: 'image', shortcut: 'P', title: 'Imagen (Ctrl+P)', tag: '![]()', sample: 'imagen' },
+  { icon: 'table', shortcut: 'T', title: 'Tabla (Ctrl+T)', tag: '\n| Encabezado 1 | Encabezado 2 |\n| --- | --- |\n| Celda 1 | Celda 2 |\n', sample: '' },
   { type: 'separator' },
-  { icon: faUndo, shortcut: 'Z', title: 'Deshacer (Ctrl+Z)', action: 'undo' },
-  { icon: faRedo, shortcut: 'Y', title: 'Rehacer (Ctrl+Y)', action: 'redo' },
+  { icon: 'undo', shortcut: 'Z', title: 'Deshacer (Ctrl+Z)', action: 'undo' },
+  { icon: 'redo', shortcut: 'Y', title: 'Rehacer (Ctrl+Y)', action: 'redo' },
 ]
 
 const history = ref<string[]>([])
@@ -289,7 +283,7 @@ const canRedo = computed(() => historyIndex.value < history.value.length - 1)
             :title="btn.title"
             :disabled="btn.action === 'undo' ? !canUndo : !canRedo"
           >
-            <FontAwesomeIcon :icon="btn.icon!" class="h-4 w-4" />
+            <Icon :name="btn.icon!" class="h-4 w-4" />
             <kbd class="hidden xs:inline ml-1 text-[10px] px-1 py-0.5 bg-veil rounded">{{ btn.shortcut }}</kbd>
           </button>
         </template>
@@ -300,7 +294,7 @@ const canRedo = computed(() => historyIndex.value < history.value.length - 1)
             @click="insertAtCursor(btn.tag || '', btn.sample)"
             :title="btn.title"
           >
-            <FontAwesomeIcon :icon="btn.icon!" class="h-4 w-4" />
+            <Icon :name="btn.icon!" class="h-4 w-4" />
             <kbd class="hidden xs:inline ml-1 text-[10px] px-1 py-0.5 bg-veil rounded">{{ btn.shortcut }}</kbd>
           </button>
         </template>
@@ -317,7 +311,7 @@ const canRedo = computed(() => historyIndex.value < history.value.length - 1)
           :class="{ 'bg-primary/10 text-primary': showPreview }"
           title="Vista previa"
         >
-          <FontAwesomeIcon :icon="showPreview ? faCodeBranch : faEye" class="h-4 w-4" />
+          <Icon :name="showPreview ? 'code' : 'eye'" class="h-4 w-4" />
         </button>
         <button
           type="button"
@@ -325,7 +319,7 @@ const canRedo = computed(() => historyIndex.value < history.value.length - 1)
           @click="showHelp = !showHelp"
           title="Ayuda Markdown"
         >
-          <FontAwesomeIcon :icon="faColumns" class="h-4 w-4" />
+          <Icon name="columns" class="h-4 w-4" />
         </button>
       </div>
     </div>
@@ -377,7 +371,7 @@ const canRedo = computed(() => historyIndex.value < history.value.length - 1)
           <div class="p-4 border-b border-line flex items-center justify-between">
             <h3 class="text-lg font-semibold text-tx">Guía rápida de Markdown</h3>
             <button @click="showHelp = false" class="text-tx-muted hover:text-tx">
-              <FontAwesomeIcon icon="xmark" class="h-5 w-5" />
+              <Icon name="x" class="h-5 w-5" />
             </button>
           </div>
           <div class="p-4 space-y-4 text-sm">

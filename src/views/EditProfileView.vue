@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const authStore = useAuthStore()
@@ -50,7 +51,7 @@ const goBack = () => { router.push({ name: 'profile' }) }
     <div class="flex items-center justify-between mb-6">
       <h1 class="text-2xl font-bold text-tx">Editar perfil</h1>
       <button @click="goBack" class="p-2 rounded-lg text-tx-muted hover:text-primary hover:bg-veil transition-colors touch-target">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h17.8" /></svg>
+        <Icon name="arrow-left" class="w-5 h-5" aria-hidden="true" />
       </button>
     </div>
 

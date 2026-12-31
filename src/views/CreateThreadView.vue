@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { categoryApi, threadApi } from '@/api/endpoints'
 import type { Category, ThreadType } from '@/types'
 import MarkdownEditor from '@/components/MarkdownEditor.vue'
+import Icon from '@/components/Icon.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,10 +25,10 @@ const pollClosesAt = ref<string>('')
 const pollPublicVotes = ref(false)
 
 const threadTypeOptions = [
-  { value: 'discussion', label: 'Discusión', icon: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' },
-  { value: 'question', label: 'Pregunta', icon: 'M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3c0 1.4 1.278 2.575 3.006 2.907.542.104.994.54.994 1.093m0 3c0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093' },
-  { value: 'poll', label: 'Encuesta', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 00-2 2v12a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2' },
-  { value: 'article', label: 'Artículo', icon: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v12a2 2 0 01-2 2zM9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z' },
+  { value: 'discussion', label: 'Discusión', icon: 'message-circle' },
+  { value: 'question', label: 'Pregunta', icon: 'help-circle' },
+  { value: 'poll', label: 'Encuesta', icon: 'clipboard-list' },
+  { value: 'article', label: 'Artículo', icon: 'file-text' },
 ] as const
 
 const isPollType = computed(() => threadType.value === 'poll')
@@ -145,9 +146,7 @@ const handleSubmit = async (e: Event) => {
             ]"
             @click="setThreadType(opt.value)"
           >
-            <svg class="h-6 w-6" :class="opt.isActive ? 'text-primary' : 'text-tx-muted'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="opt.icon" />
-            </svg>
+            <Icon :name="opt.icon" class="h-6 w-6" :class="opt.isActive ? 'text-primary' : 'text-tx-muted'" aria-hidden="true" />
             <span class="text-sm font-medium" :class="opt.isActive ? 'text-primary' : 'text-tx'">{{ opt.label }}</span>
           </button>
         </div>
@@ -198,15 +197,11 @@ const handleSubmit = async (e: Event) => {
             :disabled="pollOptions.length <= 2"
             aria-label="Eliminar opción"
           >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <Icon name="x" class="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         <button type="button" class="btn-secondary text-sm" @click="addPollOption" :disabled="pollOptions.length >= 10">
-          <svg class="h-4 w-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+          <Icon name="plus" class="h-4 w-4 mr-1" aria-hidden="true" />
           Añadir opción
         </button>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -224,9 +219,7 @@ const handleSubmit = async (e: Event) => {
       </div>
 
       <div v-else class="flex items-center gap-2 p-3 bg-veil/50 rounded-xl border border-line">
-        <svg class="h-6 w-6 text-tx-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2v2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-        </svg>
+        <Icon name="clipboard-list" class="h-6 w-6 text-tx-muted" aria-hidden="true" />
         <span class="text-sm text-tx">Añadir una encuesta a este hilo</span>
         <button type="button" class="btn-secondary text-sm ml-auto" @click="initPollOptions">
           Crear encuesta

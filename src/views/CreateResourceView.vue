@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import { resourceApi } from '@/api/endpoints'
 import MarkdownEditor from '@/components/MarkdownEditor.vue'
 import type { ResourceCategory } from '@/types'
@@ -98,9 +99,7 @@ onMounted(async () => {
   <div class="mx-auto max-w-3xl space-y-6">
     <nav class="flex items-center gap-1.5 text-xs text-tx-muted" aria-label="Ruta de navegación">
       <RouterLink to="/resources" class="transition-colors hover:text-primary">Recursos</RouterLink>
-      <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-      </svg>
+      <Icon name="chevron-right" class="h-3 w-3" aria-hidden="true" />
       <span class="text-tx">Publicar recurso</span>
     </nav>
 

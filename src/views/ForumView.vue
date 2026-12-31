@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { getWebSocket } from '@/composables/useWebSocket'
 import { RouterLink } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import ForumIcon from '@/components/ForumIcon.vue'
 import { categoryApi, threadApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
@@ -108,15 +109,11 @@ onMounted(() => {
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <RouterLink to="/resources" class="btn-secondary gap-2">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-            </svg>
+            <Icon name="box" class="h-4 w-4" aria-hidden="true" />
             Explorar recursos
           </RouterLink>
           <RouterLink v-if="isAuthenticated" to="/create-thread" class="btn-primary gap-2 shadow-sm">
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
+            <Icon name="plus" class="h-4 w-4" aria-hidden="true" />
             Nuevo hilo
           </RouterLink>
         </div>
@@ -263,16 +260,11 @@ onMounted(() => {
                 <span class="line-clamp-2 block text-sm font-medium text-tx">{{ thread.title }}</span>
                 <div class="mt-1 flex items-center gap-2 text-xs text-tx-muted">
                   <span class="flex items-center gap-1">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
+                    <Icon name="eye" class="w-3 h-3" aria-hidden="true" />
                     {{ thread.view_count }}
                   </span>
                   <span class="flex items-center gap-1">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                    </svg>
+                    <Icon name="comment" class="w-3 h-3" aria-hidden="true" />
                     {{ thread.reply_count }}
                   </span>
                   <span>{{ thread.category_name }}</span>
@@ -298,16 +290,11 @@ onMounted(() => {
                 <span class="line-clamp-2 block text-sm font-medium text-tx">{{ thread.title }}</span>
                 <div class="mt-1 flex items-center gap-2 text-xs text-tx-muted">
                   <span class="flex items-center gap-1">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
+                    <Icon name="eye" class="w-3 h-3" aria-hidden="true" />
                     {{ thread.view_count }}
                   </span>
                   <span class="flex items-center gap-1">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                    </svg>
+                    <Icon name="comment" class="w-3 h-3" aria-hidden="true" />
                     {{ thread.reply_count }}
                   </span>
                   <span>{{ thread.category_name }}</span>

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { getWebSocket } from '@/composables/useWebSocket'
 import { RouterLink, useRoute } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import { useAuthStore } from '@/stores/auth'
 import { userApi } from '@/api/endpoints'
 import { formatDate } from '@/utils/date'
@@ -157,15 +158,15 @@ const avatarStyle = computed(() => {
           <!-- Gamification summary in header -->
           <div v-if="gamification" class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-tx-muted sm:justify-start">
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-soft text-primary">
-              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+              <Icon name="trending-up" class="h-3 w-3" aria-hidden="true" />
               Nv. {{ gamification.current_level }}
             </span>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-soft text-yellow-700 dark:text-yellow-300">
-              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <Icon name="dollar" class="h-3 w-3" aria-hidden="true" />
               {{ gamification.total_xp.toLocaleString() }} XP
             </span>
             <span v-if="gamification.streak_days > 0" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-soft text-red-700 dark:text-red-300">
-              <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+              <Icon name="flame" class="h-3 w-3" aria-hidden="true" />
               Racha {{ gamification.streak_days }}d
             </span>
             <span v-if="gamification.gamification_rank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full" :style="{ backgroundColor: (gamification.gamification_rank.color || '') + '20', color: gamification.gamification_rank.color || '' }">
@@ -291,8 +292,8 @@ const avatarStyle = computed(() => {
                 <div class="flex items-start gap-3">
                   <div class="shrink-0 h-10 w-10 rounded-lg flex items-center justify-center" :style="{ backgroundColor: 'var(--color-tier-' + ach.tier + ')' }">
                     <span v-if="ach.icon_url" class="text-xl">{{ ach.icon_url }}</span>
-                    <span v-else class="text-xs font-medium" :style="{ color: 'var(--color-tier-' + ach.tier + '-text)' }">
-                      {{ ach.tier === 3 ? '🥇' : ach.tier === 2 ? '🥈' : '🥉' }}
+                    <span v-else :style="{ color: 'var(--color-tier-' + ach.tier + '-text)' }">
+                      <Icon name="medal" class="h-5 w-5" aria-hidden="true" />
                     </span>
                   </div>
                   <div class="min-w-0 flex-1">
@@ -310,7 +311,7 @@ const avatarStyle = computed(() => {
             <h3 class="text-sm font-semibold text-tx">Racha diaria</h3>
             <div class="mt-3 flex items-center gap-4">
               <div class="h-14 w-14 rounded-full flex items-center justify-center bg-red-soft">
-                <svg class="h-7 w-7 text-red-700 dark:text-red-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+                <Icon name="flame" class="h-7 w-7 text-red-700 dark:text-red-300" aria-hidden="true" />
               </div>
               <div>
                 <p class="text-3xl font-bold text-tx">{{ gamification.streak_days }}</p>

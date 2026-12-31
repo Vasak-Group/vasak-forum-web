@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import Icon from '@/components/Icon.vue'
 import ForumIcon from '@/components/ForumIcon.vue'
 import { categoryApi, forumApi, threadApi } from '@/api/endpoints'
 import { useAuthStore } from '@/stores/auth'
@@ -168,15 +169,11 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
     <section class="forum-stats rounded bg-surface/50 p-4 border border-line/60">
       <div class="flex flex-wrap items-center gap-4 text-xs text-tx-muted">
         <span class="flex items-center gap-1.5">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+          <Icon name="comment" class="h-4 w-4" aria-hidden="true" />
           {{ pagination.total }} hilos
         </span>
         <span class="flex items-center gap-1.5">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
+          <Icon name="comment" class="h-4 w-4" aria-hidden="true" />
           {{ forum?.thread_count || 0 }} threads
         </span>
       </div>
@@ -186,9 +183,7 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
     <section class="thread-list">
       <nav class="flex items-center gap-1.5 text-xs text-tx-muted" aria-label="Ruta de navegación">
         <RouterLink to="/forum" class="transition-colors hover:text-primary">Foro</RouterLink>
-        <svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
+        <Icon name="chevron-right" class="h-3 w-3" aria-hidden="true" />
         <RouterLink v-if="category?.slug" :to="{ name: 'category', params: { categorySlug: category.slug } }" class="transition-colors hover:text-primary">
           {{ category.name }}
         </RouterLink>
@@ -233,15 +228,11 @@ const tint = (color: string | null) => `${color ?? '#4F46E5'}1a`
 
               <div class="flex items-center gap-3 text-xs text-tx-muted">
                 <span class="flex items-center gap-1">
-                  <svg class="h-3.5 w-3.5 fill-current" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
+                  <Icon name="comment" class="h-3.5 w-3.5" aria-hidden="true" />
                   {{ thread.reply_count }} respuestas
                 </span>
                 <span class="flex items-center gap-1">
-                  <svg class="h-3.5 w-3.5 fill-current" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
+                  <Icon name="eye" class="h-3.5 w-3.5" aria-hidden="true" />
                   {{ thread.view_count }} vistas
                 </span>
 
